@@ -1717,6 +1717,37 @@ class Campana(models.Model):
         return self.type == self.TYPE_DIALER
 
 
+ANI_POOL_MAX = 10000
+ANI_NUMBER_REGEX = re.compile(r'^\+?\d{6,20}$')
+
+
+class CampanaAni(models.Model):
+    """Número ANI/CID rotativo asociado a una campaña saliente."""
+
+    campana = models.ForeignKey(
+        Campana,
+        related_name='anis',
+        on_delete=models.CASCADE,
+    )
+    numero = models.CharField(max_length=20)
+    creado = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=['campana', 'numero'],
+                name='campanaani_campana_numero_uniq',
+            ),
+        ]
+        indexes = [
+            models.Index(fields=['campana'], name='campanaani_campana_idx'),
+        ]
+        ordering = ['id']
+
+    def __str__(self):
+        return f'{self.campana_id}:{self.numero}'
+
+
 class OpcionCalificacion(models.Model):
     """
     Especifica el tipo de formulario al cual será redireccionada
