@@ -613,23 +613,23 @@ class CampaignButtonManager {
 }
 
 const ITEMS = [
-    'name', 'detail', 'database', 'start', 'activate', 'edit', 'queue', 'pause', 'recycle', 'end',
-    'grant', 'add-one', 'add-many', 'block', 'agendas', 'incidence', 'config', 'delete',
+    'name', 'detail', 'database', 'start', 'activate', 'edit', 'anis', 'queue', 'pause', 'recycle',
+    'end', 'grant', 'add-one', 'add-many', 'block', 'agendas', 'incidence', 'config', 'delete',
     'show', 'hide'];
 
 const STATE_ITEMS = {
     // Active
     '2': [
-        'detail', 'edit', 'queue', 'pause', 'end', 'grant', 'add-one', 'add-many',
+        'detail', 'edit', 'anis', 'queue', 'pause', 'end', 'grant', 'add-one', 'add-many',
         'block', 'agendas', 'incidence', 'config', 'delete'
     ],
     // Paused
-    '5': ['detail', 'activate', 'edit', 'queue', 'recycle', 'end', 'grant', 'incidence', 'config',
-        'delete'
+    '5': ['detail', 'activate', 'edit', 'anis', 'queue', 'recycle', 'end', 'grant', 'incidence',
+        'config', 'delete'
     ],
     // Inactive
-    '6': ['name', 'database', 'start', 'edit', 'queue', 'end', 'grant', 'incidence', 'config',
-        'delete'
+    '6': ['name', 'database', 'start', 'edit', 'anis', 'queue', 'end', 'grant', 'incidence',
+        'config', 'delete'
     ],
     // Ended
     '3': ['detail', 'database', 'start', 'recycle', 'grant', 'delete'

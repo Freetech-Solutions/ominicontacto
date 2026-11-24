@@ -35,6 +35,9 @@ along with this program.  If not, see http://www.gnu.org/licenses/.
                     {% trans 'Opciones' %}
                     </button>
                     <div class="dropdown-menu dropdown-menu-right" aria-labelledby="dropdownCampaignActive{{campana.pk}}">
+                        <a class="dropdown-item" href="{% url 'campana_asignar_anis' campana.pk %}">
+                            <span class="icon icon-phone"></span>{% trans 'Asignar ANIs' %}
+                        </a>
                         <a class="dropdown-item" href="{% url 'queue_member_campana' campana.pk %}">
                             <span class="icon icon-plus"></span>{% trans 'Agregar agentes' %}
                         </a>
