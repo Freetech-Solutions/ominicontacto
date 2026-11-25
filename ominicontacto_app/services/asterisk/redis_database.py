@@ -26,7 +26,8 @@ from django.utils.translation import gettext as _
 
 from ominicontacto_app.services.redis.connection import create_redis_connection
 from ominicontacto_app.models import (
-    AgenteProfile, Pausa, Campana, Blacklist, ConfiguracionDeAgentesDeCampana, QueueMember, )
+    AgenteProfile, Pausa, Campana, Blacklist, ConfiguracionDeAgentesDeCampana, QueueMember,
+    CampanaAni, )
 from ominicontacto_app.utiles import convert_audio_asterisk_path_astdb
 from reportes_app.services.redis.call_data_generation import CallDataGenerator
 from reportes_app.services.redis.disposition_cache import CampaignDispositionsCache
@@ -161,18 +162,32 @@ class AbstractRedisChanelPublisher(AbstractRedisFamily):
 class CampanaFamily(AbstractRedisFamily):
 
     def delete_family(self, family_member):
-        """Elimina OML:CAMP:{id} y OML:CAMP:{id}:STATUS de Redis."""
+        """Elimina OML:CAMP:{id}, :STATUS y :ANIS de Redis."""
         redis_connection = self.get_redis_connection()
         try:
             family = self._get_nombre_family(family_member)
             redis_connection.delete(family)
             status_key = f'{family}:STATUS'
             redis_connection.delete(status_key)
+            anis_key = f'{family}:ANIS'
+            redis_connection.delete(anis_key)
         except RedisError as e:
             raise e
         except ConnectionError as e:
             logger.exception(e)
             sys.exit(1)
+
+    def _create_family(self, family_member):
+        result = super(CampanaFamily, self)._create_family(family_member)
+        # Republicar lista de ANIs para que regenerar_asterisk no deje hash y lista desfasados.
+        try:
+            from ominicontacto_app.services.campana_ani import CampanaAniService
+            CampanaAniService().publish_redis(
+                family_member, redis_connection=self.get_redis_connection())
+        except Exception as e:
+            logger.exception(
+                'Error publicando pool ANI de campaña %s: %s', family_member.id, e)
+        return result
 
     def _create_dict(self, campana):
 
@@ -214,6 +229,9 @@ class CampanaFamily(AbstractRedisFamily):
         if campana.outcid:
             outcid = campana.outcid
             dict_campana.update({'OUTCID': outcid})
+
+        if CampanaAni.objects.filter(campana_id=campana.id).exists():
+            dict_campana['ANIPOOL'] = '1'
 
         if campana.queue_campana.audio_para_contestadores:
             dict_campana.update({'AMDPLAY': "{0}{1}".format(

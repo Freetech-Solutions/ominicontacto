@@ -1,0 +1,145 @@
+<!--
+Copyright (C) 2018 Freetech Solutions
+
+This file is part of OMniLeads
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU Lesser General Public License version 3, as published by
+the Free Software Foundation.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Lesser General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public License
+along with this program.  If not, see http://www.gnu.org/licenses/.
+
+-->
+{% extends "base.html" %}
+{% load static %}
+{% load i18n %}
+
+{% block content %}
+<nav>
+    <ul class="pagination">
+        <li class="page-item">
+            <a class="page-link" href="{{ list_url }}">
+                <span aria-hidden="true">&laquo;</span>
+                {% trans 'Atras' %}
+            </a>
+        </li>
+    </ul>
+</nav>
+
+<h1>{% trans 'Asignar ANIs' %}: {{ campana.nombre }}</h1>
+<p class="lead">
+    {% blocktrans with usados=total_anis max=ani_pool_max %}
+    ANIs en el pool: {{ usados }} / {{ max }}
+    {% endblocktrans %}
+</p>
+<p class="text-muted">
+    {% trans 'Si la campaña tiene ANIs en el pool, el ACD rota el Caller ID en cada llamada saliente (manual o dialer). Si el pool está vacío, se usa el CID de la campaña o el de la troncal.' %}
+</p>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-header">{% trans 'Agregar ANI' %}</div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="add">
+                    {% include "base_form_fields.html" with form=add_form %}
+                    <button type="submit" class="btn btn-primary">{% trans 'Agregar' %}</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-header">{% trans 'Cargar CSV' %}</div>
+            <div class="card-body">
+                <p class="small text-muted">
+                    {% trans 'El CSV suma números (primera columna). Duplicados e inválidos se omiten. Tope 10000.' %}
+                </p>
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="csv">
+                    {% include "base_form_fields.html" with form=csv_form %}
+                    <button type="submit" class="btn btn-primary">{% trans 'Subir CSV' %}</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if total_anis %}
+<form method="post" class="mb-3"
+      onsubmit="return confirm('{% trans "¿Vaciar todo el pool de ANIs de esta campaña?" %}');">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="clear">
+    <button type="submit" class="btn btn-danger btn-sm">{% trans 'Vaciar pool' %}</button>
+</form>
+{% endif %}
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>{% trans 'Número' %}</th>
+            <th>{% trans 'Creado' %}</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for ani in anis %}
+        <tr>
+            <td>{{ ani.numero }}</td>
+            <td>{{ ani.creado }}</td>
+            <td>
+                <form method="post" style="display:inline;">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="delete">
+                    <input type="hidden" name="ani_id" value="{{ ani.id }}">
+                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                        <span class="icon icon-trash"></span> {% trans 'Eliminar' %}
+                    </button>
+                </form>
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="3">{% trans 'No hay ANIs asignados a esta campaña.' %}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% if is_paginated %}
+<nav class="mt-3" aria-label="Page navigation">
+    <ul class="pagination pagination-centered">
+        {% if page_obj.has_previous %}
+        <li class="page-item">
+            <a class="page-link" href="{{ request.path }}?page=1">&laquo;</a>
+        </li>
+        <li class="page-item">
+            <a class="page-link" href="{{ request.path }}?page={{ page_obj.previous_page_number }}">&lt;</a>
+        </li>
+        {% endif %}
+        {% for i in pages %}
+        <li class="page-item {% if page_obj.number == i %}active{% endif %}">
+            <a class="page-link" href="{{ request.path }}?page={{ i }}">{{ i }}</a>
+        </li>
+        {% endfor %}
+        {% if page_obj.has_next %}
+        <li class="page-item">
+            <a class="page-link" href="{{ request.path }}?page={{ page_obj.next_page_number }}">&gt;</a>
+        </li>
+        <li class="page-item">
+            <a class="page-link" href="{{ request.path }}?page={{ page_obj.paginator.num_pages }}">&raquo;</a>
+        </li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+{% endblock %}

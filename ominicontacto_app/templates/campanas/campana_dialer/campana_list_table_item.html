@@ -38,6 +38,9 @@
                     <a id="camp-{{campana.pk}}-edit" class="dropdown-item" href="{% url 'campana_dialer_update' campana.pk %}">
                         <span class="icon icon-pencil"></span>{% trans 'Editar' %}
                     </a>
+                    <a id="camp-{{campana.pk}}-anis" class="dropdown-item" href="{% url 'campana_asignar_anis' campana.pk %}">
+                        <span class="icon icon-phone"></span>{% trans 'Asignar ANIs' %}
+                    </a>
                     <a id="camp-{{campana.pk}}-queue" class="dropdown-item" href="{% url 'queue_member_campana' campana.pk %}">
                         <span class="icon icon-plus"></span>{% trans 'Agregar agentes' %}
                     </a>

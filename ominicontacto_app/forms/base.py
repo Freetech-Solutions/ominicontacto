@@ -3129,3 +3129,23 @@ CalificacionTelefonoModelFormSetInit = modelformset_factory(
     form=CalificacionTelefonoForm,
     extra=0
 )
+
+
+class CampanaAniAddForm(forms.Form):
+    numero = forms.CharField(
+        required=True,
+        max_length=20,
+        label=_('Número ANI'),
+        widget=forms.TextInput(attrs={
+            'class': 'form-control',
+            'placeholder': _('Ej: +5491112345678'),
+        }),
+    )
+
+
+class CampanaAniCsvForm(forms.Form):
+    archivo_csv = forms.FileField(
+        required=True,
+        label=_('Archivo CSV'),
+        widget=forms.FileInput(attrs={'class': 'form-control', 'accept': '.csv'}),
+    )
