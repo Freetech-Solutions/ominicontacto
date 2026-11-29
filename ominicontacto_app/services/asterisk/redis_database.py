@@ -27,7 +27,7 @@ from django.utils.translation import gettext as _
 from ominicontacto_app.services.redis.connection import create_redis_connection
 from ominicontacto_app.models import (
     AgenteProfile, Pausa, Campana, Blacklist, ConfiguracionDeAgentesDeCampana, QueueMember,
-    CampanaAni, )
+    CampanaAni, PressOneConfig, )
 from ominicontacto_app.utiles import convert_audio_asterisk_path_astdb
 from reportes_app.services.redis.call_data_generation import CallDataGenerator
 from reportes_app.services.redis.disposition_cache import CampaignDispositionsCache
@@ -280,6 +280,11 @@ class CampanaFamily(AbstractRedisFamily):
                 dict_campana.update({'CUSTOMDIALERDST': '1', 'DIALERDST': dst})
         else:
             dict_campana.update({'CUSTOMDIALERDST': str(0)})
+
+        if getattr(campana.queue_campana, 'es_press_one', False):
+            dict_campana['PRESSONE'] = '1'
+        else:
+            dict_campana['PRESSONE'] = '0'
 
         if campana.queue_campana.ivr_breakdown:
             dict_campana.update(
@@ -637,6 +642,73 @@ class RutaSalienteFamily(AbstractRedisFamily):
 
     def get_nombre_families(self):
         return "OML:OUTR"
+
+
+class PressOneFamily(AbstractRedisFamily):
+    """Hash OML:PRESSONE:{campana_id} con un único field JSON."""
+
+    def _create_dict(self, config):
+        from ominicontacto_app.services.press_one.redis_payload import (
+            build_press_one_redis_payload)
+        payload = build_press_one_redis_payload(config)
+        return {'JSON': json.dumps(payload, ensure_ascii=False)}
+
+    def _obtener_todos(self):
+        return PressOneConfig.objects.filter(
+            campana__in=Campana.objects.obtener_actuales(),
+            campana__queue_campana__es_press_one=True,
+        ).select_related(
+            'campana', 'campana__queue_campana', 'audio_inicial', 'audio_final',
+            'pregunta_raiz',
+        ).prefetch_related(
+            'preguntas', 'preguntas__audio', 'preguntas__opciones',
+            'preguntas__opciones__opcion_calificacion',
+        )
+
+    def _get_nombre_family(self, config):
+        campana_id = config.campana_id if hasattr(config, 'campana_id') else config
+        return "{0}:{1}".format(self.get_nombre_families(), campana_id)
+
+    def get_nombre_families(self):
+        return "OML:PRESSONE"
+
+    def sincronizar_campana(self, campana):
+        """
+        Publica o elimina OML:PRESSONE:{campana_id} según es_press_one + config.
+        """
+        family_key_member = type('PressOneKey', (), {'campana_id': campana.id})()
+        try:
+            queue = campana.queue_campana
+        except Exception:
+            self.delete_family(family_key_member)
+            return None
+
+        if not getattr(queue, 'es_press_one', False):
+            self.delete_family(family_key_member)
+            return None
+
+        try:
+            config = campana.press_one_config
+        except PressOneConfig.DoesNotExist:
+            self.delete_family(family_key_member)
+            return None
+
+        # Genera WAV TTS faltantes en segmentos fijos antes de publicar paths a Redis.
+        try:
+            from ominicontacto_app.services.press_one.materialize_tts import (
+                materialize_press_one_config_tts)
+            n = materialize_press_one_config_tts(config)
+            if n:
+                logger.info(
+                    'PressOneFamily: materializados %s audios TTS campana=%s',
+                    n, campana.id)
+            config.refresh_from_db()
+        except Exception:
+            logger.exception(
+                'PressOneFamily: error materializando TTS campana=%s', campana.id)
+
+        self.regenerar_family(config)
+        return config
 
 
 class IVRFamily(AbstractRedisFamily):
@@ -1193,6 +1265,7 @@ class RegenerarAsteriskFamilysOML(object):
         redis_connection = create_redis_connection()
         redis_calldata_connection = create_redis_connection(2)
         self.campana_family = CampanaFamily(redis_connection=redis_connection)
+        self.press_one_family = PressOneFamily(redis_connection=redis_connection)
         self.agente_family = AgenteFamily(redis_connection=redis_connection)
         self.pausa_family = PausaFamily(redis_connection=redis_connection)
         self.blacklist_family = BlacklistFamily(redis_connection=redis_connection)
@@ -1204,6 +1277,7 @@ class RegenerarAsteriskFamilysOML(object):
 
     def regenerar_asterisk(self):
         self.campana_family.regenerar_families()
+        self.press_one_family.regenerar_families()
         self.agente_family.regenerar_families()
         self.pausa_family.regenerar_families()
         self.blacklist_family.regenerar_families()

@@ -971,6 +971,11 @@ urlpatterns = [
              views_archivo_de_audio.ArchivoAudioCreateView.as_view()),
          name='create_archivo_audio',
          ),
+    path('audios/tts/create/',
+         login_required(
+             views_archivo_de_audio.ArchivoAudioTTSCreateAjaxView.as_view()),
+         name='create_archivo_audio_tts',
+         ),
     path('audios/<int:pk>/update/',
          login_required(
              views_archivo_de_audio.ArchivoAudioUpdateView.as_view()),

@@ -108,7 +108,9 @@ from api_app.views.audios import ListadoAudiosView
 from api_app.views.wombat_dialer import (ReiniciarWombat, WombatState, WombatStart, WombatStop,
                                          SupervisionWombatDialerStats)
 from api_app.views.system import (
-    NotifyAttendedMultinumCall, NotifyCallBlocked, HealthCheckView)
+    AsteriskQueuesData, NotifyAttendedMultinumCall, NotifyCallBlocked, HealthCheckView)
+from api_app.views.press_one_tts import PressOneTtsView, PressOneTtsCleanupView
+from api_app.views.press_one_respuesta import PressOneRespuestaView
 
 from api_app.views.destino_entrante import DestinoEntranteView, DestinoEntranteTiposView
 from api_app.views.logging import TransferenciaAEncuestaLogCreateView
@@ -656,6 +658,12 @@ urlpatterns = [
          NotifyAttendedMultinumCall.as_view(), name='api_notify_attended_multinum_call'),
     path('api/v1/asterisk/notify_call_blocked/',
          NotifyCallBlocked.as_view(), name='api_notify_call_blocked'),
+    path('api/v1/asterisk/press_one_tts/',
+         PressOneTtsView.as_view(), name='api_press_one_tts'),
+    path('api/v1/asterisk/press_one_tts/cleanup/',
+         PressOneTtsCleanupView.as_view(), name='api_press_one_tts_cleanup'),
+    path('api/v1/asterisk/press_one_respuesta/',
+         PressOneRespuestaView.as_view(), name='api_press_one_respuesta'),
 
     # ###########  Inbound Destinations    ############ #
     re_path(r'^api/v1/inbound_destinations/(?P<type>\d+)/list/',

@@ -1936,6 +1936,10 @@ class Queue(models.Model):
     destino_dialer = models.ForeignKey('configuracion_telefonia_app.DestinoEntrante',
                                        related_name='campanas_destino_dialer',
                                        blank=True, null=True, on_delete=models.CASCADE)
+    # Destino dialer Press-One (menú DTMF nativo ARI; no usa DestinoEntrante)
+    DESTINO_DIALER_PRESS_ONE = 'press_one'
+    DESTINO_DIALER_PRESS_ONE_STR = _('Press-One')
+    es_press_one = models.BooleanField(default=False)
 
     # para permitir al usuario especificar el tiempo promedio  que deberá
     # esperar el llamante para ser atendido
@@ -1984,6 +1988,130 @@ class Queue(models.Model):
 
     class Meta:
         db_table = 'queue_table'
+
+
+# ---------------------------------------------------------------------------
+# Press-One (campañas dialer con menú DTMF nativo ARI)
+# ---------------------------------------------------------------------------
+
+class PressOneConfig(models.Model):
+    """Configuración Press-One asociada 1:1 a una campaña dialer."""
+
+    MODO_ARCHIVO = 1
+    MODO_TTS = 2
+    MODO_AUDIO_CHOICES = (
+        (MODO_ARCHIVO, _('Archivo')),
+        (MODO_TTS, _('TTS')),
+    )
+
+    campana = models.OneToOneField(
+        Campana, on_delete=models.CASCADE, related_name='press_one_config')
+    audio_inicial_modo = models.PositiveSmallIntegerField(
+        choices=MODO_AUDIO_CHOICES, default=MODO_ARCHIVO)
+    audio_inicial = models.ForeignKey(
+        ArchivoDeAudio, null=True, blank=True, on_delete=models.PROTECT,
+        related_name='press_one_inicial')
+    audio_inicial_tts = models.TextField(blank=True, default='')
+    audio_final_modo = models.PositiveSmallIntegerField(
+        choices=MODO_AUDIO_CHOICES, default=MODO_ARCHIVO)
+    audio_final = models.ForeignKey(
+        ArchivoDeAudio, null=True, blank=True, on_delete=models.PROTECT,
+        related_name='press_one_final')
+    audio_final_tts = models.TextField(blank=True, default='')
+    # Motor/voz TTS de campaña (formato form: espeak / espeak_es, gtts / gtts_es_es, …)
+    tts_service = models.CharField(max_length=32, blank=True, default='espeak')
+    tts_voice = models.CharField(max_length=64, blank=True, default='espeak_es')
+    pregunta_raiz = models.ForeignKey(
+        'PressOnePregunta', null=True, blank=True, on_delete=models.SET_NULL,
+        related_name='+')
+
+    def __str__(self):
+        return _('Press-One de {0}').format(self.campana.nombre)
+
+
+class PressOnePregunta(models.Model):
+    """Pregunta / nodo de menú DTMF dentro de un flujo Press-One."""
+
+    config = models.ForeignKey(
+        PressOneConfig, on_delete=models.CASCADE, related_name='preguntas')
+    nombre = models.CharField(max_length=80)
+    orden = models.PositiveIntegerField(default=1)
+    audio_modo = models.PositiveSmallIntegerField(
+        choices=PressOneConfig.MODO_AUDIO_CHOICES, default=PressOneConfig.MODO_ARCHIVO)
+    audio = models.ForeignKey(
+        ArchivoDeAudio, null=True, blank=True, on_delete=models.PROTECT,
+        related_name='press_one_preguntas')
+    audio_tts = models.TextField(blank=True, default='')
+    timeout = models.PositiveIntegerField(default=5)
+    max_reintentos = models.PositiveIntegerField(default=2)
+
+    class Meta:
+        ordering = ['orden', 'id']
+        unique_together = ('config', 'nombre')
+
+    def __str__(self):
+        return self.nombre
+
+
+class PressOneOpcion(models.Model):
+    """Opción DTMF: calificación + acción (finalizar / agentes / siguiente pregunta)."""
+
+    ACCION_FINALIZAR = 1
+    ACCION_DERIVAR_AGENTES = 2
+    ACCION_SIGUIENTE = 3
+    ACCION_CHOICES = (
+        (ACCION_FINALIZAR, _('Guardar respuesta y finalizar')),
+        (ACCION_DERIVAR_AGENTES, _('Derivar a agentes')),
+        (ACCION_SIGUIENTE, _('Guardar respuesta + próxima pregunta')),
+    )
+
+    pregunta = models.ForeignKey(
+        PressOnePregunta, on_delete=models.CASCADE, related_name='opciones')
+    dtmf = models.CharField(max_length=2)
+    etiqueta = models.CharField(max_length=120, blank=True, default='')
+    opcion_calificacion = models.ForeignKey(
+        'OpcionCalificacion', null=True, blank=True, on_delete=models.PROTECT,
+        related_name='press_one_opciones')
+    calificacion_nombre = models.CharField(max_length=50, blank=True, default='')
+    accion = models.PositiveSmallIntegerField(choices=ACCION_CHOICES)
+    siguiente_pregunta = models.ForeignKey(
+        PressOnePregunta, null=True, blank=True, on_delete=models.SET_NULL,
+        related_name='opciones_que_llegan')
+
+    class Meta:
+        unique_together = ('pregunta', 'dtmf')
+
+    def __str__(self):
+        return _('DTMF {0} → {1}').format(self.dtmf, self.get_accion_display())
+
+
+class PressOneRespuesta(models.Model):
+    """Historial append-only de respuestas DTMF Press-One (sin CalificacionCliente)."""
+
+    campana = models.ForeignKey(
+        Campana, on_delete=models.CASCADE, related_name='press_one_respuestas')
+    config = models.ForeignKey(PressOneConfig, on_delete=models.CASCADE)
+    pregunta = models.ForeignKey(
+        PressOnePregunta, on_delete=models.SET_NULL, null=True, blank=True)
+    opcion = models.ForeignKey(
+        PressOneOpcion, on_delete=models.SET_NULL, null=True, blank=True)
+    contacto = models.ForeignKey(
+        'Contacto', null=True, blank=True, on_delete=models.SET_NULL)
+    callid = models.CharField(max_length=64)
+    dtmf = models.CharField(max_length=2)
+    opcion_calificacion = models.ForeignKey(
+        'OpcionCalificacion', null=True, blank=True, on_delete=models.SET_NULL)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+        indexes = [
+            models.Index(fields=['campana', 'callid']),
+            models.Index(fields=['callid', '-created_at']),
+        ]
+
+    def __str__(self):
+        return _('Respuesta {0} callid={1}').format(self.dtmf, self.callid)
 
 
 class QueueMemberManager(models.Manager):

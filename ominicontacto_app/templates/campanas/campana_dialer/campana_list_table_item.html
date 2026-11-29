@@ -60,6 +60,11 @@
                     <a class="dropdown-item" href="{% url 'campana_reporte_calificacion' campana.pk %}">
                         <span class="icon icon-list"></span>{% trans 'Calificaciones' %}
                     </a>
+                    {% if campana.queue_campana.es_press_one %}
+                    <a class="dropdown-item" href="{% url 'campana_reporte_press_one' campana.pk %}">
+                        <span class="icon icon-list"></span>{% trans 'Respuestas Press-One' %}
+                    </a>
+                    {% endif %}
                     <a class="dropdown-item" href="{% url 'reporte_de_resultados' campana.pk %}">
                         <span class="icon icon-graph"></span>{% trans 'Resultados de Base' %}
                     </a>

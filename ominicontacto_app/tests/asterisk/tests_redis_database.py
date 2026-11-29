@@ -201,7 +201,7 @@ class DestinoPersonalizadoFamilyTest(RedisDatabaseTest):
 class CampanaFamilyTest(RedisDatabaseTest):
 
     def _expected_campana_dict(self, campana):
-        return {
+        expected = {
             'QNAME': campana.get_queue_id_name(),
             'TYPE': campana.type,
             'REC': str(campana.queue_campana.auto_grabacion),
@@ -228,8 +228,13 @@ class CampanaFamilyTest(RedisDatabaseTest):
             'IDEXTERNALURL': "",
             'FAILOVER': "0",
             'CUSTOMDIALERDST': "0",
+            'PRESSONE': '1' if getattr(campana.queue_campana, 'es_press_one', False) else '0',
             'VOICEBOT': 'False',
         }
+        wrapuptime = getattr(campana.queue_campana, 'wrapuptime', None)
+        if wrapuptime is not None:
+            expected['WRAPUPTIME'] = int(wrapuptime)
+        return expected
 
     def test_devuelve_diccionario_con_datos_correctos_entrante(self):
         family = CampanaFamily()
