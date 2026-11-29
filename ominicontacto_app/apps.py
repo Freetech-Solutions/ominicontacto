@@ -696,6 +696,8 @@ class OminicontactoAppConfig(AppConfig):
              'roles': ['Administrador', 'Gerente', 'Supervisor', ]},
             {'nombre': 'create_archivo_audio',
              'roles': ['Administrador', 'Gerente', 'Supervisor', ]},
+            {'nombre': 'create_archivo_audio_tts',
+             'roles': ['Administrador', 'Gerente', 'Supervisor', ]},
             {'nombre': 'edita_archivo_audio',
              'roles': ['Administrador', 'Gerente', 'Supervisor', ]},
             {'nombre': 'eliminar_archivo_audio',
@@ -1142,6 +1144,8 @@ class OminicontactoAppConfig(AppConfig):
             {'descripcion': _('Ver la lista de Archivos de Audio'), 'version': '1.7.0'},
         'create_archivo_audio':
             {'descripcion': _('Crear un Archivo de Audio'), 'version': '1.7.0'},
+        'create_archivo_audio_tts':
+            {'descripcion': _('Crear un Archivo de Audio vía TTS'), 'version': '1.42.0'},
         'edita_archivo_audio':
             {'descripcion': _('Editar un Archivo de Audio'), 'version': '1.7.0'},
         'eliminar_archivo_audio':
