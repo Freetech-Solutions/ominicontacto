@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block content %}
+<h1>{% trans 'Press-One' %} — {{ campana.nombre }}</h1>
+
+<p>
+  <strong>{% trans 'Total respuestas' %}:</strong> {{ total_respuestas }}
+  &nbsp;|&nbsp;
+  <a href="{% url 'exporta_campana_reporte_press_one' campana.pk %}">
+    {% trans 'Exportar CSV' %}
+  </a>
+</p>
+
+<div class="row">
+  <div class="col-md-6">
+    <h3>{% trans 'Por pregunta' %}</h3>
+    <table class="table table-sm">
+      <thead>
+        <tr>
+          <th>{% trans 'Pregunta' %}</th>
+          <th>{% trans 'Total' %}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in conteo_por_pregunta %}
+        <tr>
+          <td>{{ row.pregunta__nombre|default:"—" }}</td>
+          <td>{{ row.total }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="2">{% trans 'Sin datos' %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="col-md-6">
+    <h3>{% trans 'Por DTMF' %}</h3>
+    <table class="table table-sm">
+      <thead>
+        <tr>
+          <th>DTMF</th>
+          <th>{% trans 'Total' %}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in conteo_por_dtmf %}
+        <tr>
+          <td>{{ row.dtmf }}</td>
+          <td>{{ row.total }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="2">{% trans 'Sin datos' %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<h3>{% trans 'Últimas respuestas' %}</h3>
+<table class="table table-striped">
+  <thead>
+    <tr>
+      <th>{% trans 'Fecha' %}</th>
+      <th>Callid</th>
+      <th>{% trans 'Contacto' %}</th>
+      <th>{% trans 'Pregunta' %}</th>
+      <th>DTMF</th>
+      <th>{% trans 'Calificación' %}</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for r in respuestas %}
+    <tr>
+      <td>{{ r.created_at }}</td>
+      <td>{{ r.callid }}</td>
+      <td>{{ r.contacto_id|default:"—" }}</td>
+      <td>{% if r.pregunta %}{{ r.pregunta.nombre }}{% else %}—{% endif %}</td>
+      <td>{{ r.dtmf }}</td>
+      <td>{% if r.opcion_calificacion %}{{ r.opcion_calificacion.nombre }}{% else %}—{% endif %}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="6">{% trans 'Sin respuestas aún' %}</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

@@ -114,10 +114,8 @@ class PhoneJS {
             realm: this.KamailioHost,
             hack_ip_in_contact: true,
             session_timers: false,
-            register_expires: 120,
-            pcConfig: {
-                rtcpMuxPolicy: 'negotiate'
-            }
+            register_expires: 120
+            // JsSIP 3.x ignores UA-level pcConfig; pass it in session.answer()/connect() options.
         };
 
         // Inicializar Sesion de Websocket con Kamailio  'Hacer Login'
@@ -235,7 +233,6 @@ class PhoneJS {
                 }
             });
             // TODO: SACAR ESTO, SOLO ESTA PARA DEBUG
-            self.currentSession.on('addstream', function() {phone_logger.log('session: addstream');});
             self.currentSession.on('succeeded', function() {phone_logger.log('session: succeeded');});
 
             if (self.session_data.is_remote) {
@@ -251,12 +248,61 @@ class PhoneJS {
         });
     }
 
+    getPcConfig() {
+        // No STUN/TURN: media is always browser <-> RTPengine (no P2P).
+        // Empty iceServers keeps ICE gathering fast so JsSIP can send 200 OK
+        // before Asterisk cancels the INVITE.
+        return { iceServers: [] };
+    }
+
     subscribeToSessionConnectionEvents() {
         var self = this;
-        this.currentSession.connection.addEventListener('addstream', function (event) {
-            phone_logger.log('currentSession.connection: addstream');
-            self.remote_audio.srcObject = event.stream;
-        });
+        var pc = this.currentSession && this.currentSession.connection;
+        if (!pc) {
+            return;
+        }
+
+        var attachRemoteStream = function(stream) {
+            if (stream) {
+                self.remote_audio.srcObject = stream;
+            }
+        };
+
+        // Prefer RTCPeerConnection 'track' (WebRTC modern). 'addstream' is removed in
+        // Firefox and deprecated in Chromium — without it remote audio never attaches.
+        if (typeof pc.addEventListener === 'function' && 'ontrack' in pc) {
+            pc.addEventListener('track', function(event) {
+                phone_logger.log('currentSession.connection: track');
+                if (event.streams && event.streams[0]) {
+                    attachRemoteStream(event.streams[0]);
+                } else if (event.track) {
+                    attachRemoteStream(new MediaStream([event.track]));
+                }
+            });
+        } else {
+            pc.addEventListener('addstream', function(event) {
+                phone_logger.log('currentSession.connection: addstream');
+                attachRemoteStream(event.stream);
+            });
+        }
+
+        // Cover a race where track already fired during answer() before we subscribed.
+        if (typeof pc.getReceivers === 'function') {
+            var tracks = [];
+            pc.getReceivers().forEach(function(receiver) {
+                if (receiver.track) {
+                    tracks.push(receiver.track);
+                }
+            });
+            if (tracks.length) {
+                attachRemoteStream(new MediaStream(tracks));
+            }
+        } else if (typeof pc.getRemoteStreams === 'function') {
+            var remoteStreams = pc.getRemoteStreams();
+            if (remoteStreams && remoteStreams[0]) {
+                attachRemoteStream(remoteStreams[0]);
+            }
+        }
     }
 
     /* FUNCTIONS */
@@ -601,7 +647,8 @@ class PhoneJS {
             'mediaConstraints': {
                 'audio': true,
                 'video': false
-            }
+            },
+            'pcConfig': this.getPcConfig()
         };
         this.currentSession.answer(options);
         this.subscribeToSessionConnectionEvents();

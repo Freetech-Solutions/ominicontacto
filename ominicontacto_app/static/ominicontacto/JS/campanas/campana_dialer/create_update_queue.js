@@ -30,6 +30,8 @@ $(function() {
     var $tipoDestinoDialer = $('#tipo_destino_dialer');
     var $destinoDialer = $('#destino_dialer');
     nodosEntrantesCambioPorTipo($tipoDestinoDialer, $destinoDialer);
+    $tipoDestinoDialer.on('change', actualizarVisibilidadDestinoDialer);
+    actualizarVisibilidadDestinoDialer();
 });
 
 function actualizarEstadoDeSelectorDeAudios(){
@@ -38,4 +40,16 @@ function actualizarEstadoDeSelectorDeAudios(){
         $('#id_audio_para_contestadores').val('');
     }
     $('#id_audio_para_contestadores').prop('disabled', !detectar);
+}
+
+function actualizarVisibilidadDestinoDialer(){
+    var tipo = $('#tipo_destino_dialer').val();
+    var esPressOne = tipo === 'press_one';
+    var $destinoWrap = $('#destino_dialer').closest('.col-md-12');
+    if (esPressOne) {
+        $('#destino_dialer').val('');
+        $destinoWrap.hide();
+    } else {
+        $destinoWrap.show();
+    }
 }

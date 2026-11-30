@@ -94,9 +94,19 @@ class CampanaDialerTemplateCreateCampanaView(CampanaTemplateCreateCampanaMixin,
             initial['initial_predictive_model'] = queue.initial_predictive_model
             initial['initial_boost_factor'] = queue.initial_boost_factor
             initial['dial_timeout'] = queue.dial_timeout
+            if getattr(queue, 'es_press_one', False):
+                from ominicontacto_app.models import Queue
+                initial['tipo_destino_dialer'] = Queue.DESTINO_DIALER_PRESS_ONE
         else:
             initial = super(CampanaDialerTemplateCreateCampanaView, self).get_form_initial(step)
         return initial
+
+    def get_form_instance(self, step):
+        if step == self.PRESS_ONE:
+            from ominicontacto_app.models import PressOneConfig
+            pk = self.kwargs.get('pk_campana_template')
+            return PressOneConfig.objects.filter(campana_id=pk).first()
+        return super(CampanaDialerTemplateCreateCampanaView, self).get_form_instance(step)
 
     def get_context_data(self, form, *args, **kwargs):
         context = super(

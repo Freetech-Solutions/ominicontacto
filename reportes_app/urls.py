@@ -31,6 +31,7 @@ from reportes_app import (
     views_campanas_preview_reportes,
     views_campanas_dialer_reportes,
     views_reportes,
+    views_press_one,
 )
 from api_app.views.reports_centro_contacto import ReporteCentroContactoFormView
 from reportes_app.views_reportes import (
@@ -279,6 +280,14 @@ urlpatterns += [
              views_reportes.ExportaCampanaReporteCalificacionView.as_view()),
          name='exporta_campana_reporte_calificacion',
          ),
+    path('campana/<int:pk_campana>/reporte_press_one/',
+         login_required(
+             views_press_one.CampanaReportePressOneView.as_view()),
+         name='campana_reporte_press_one'),
+    path('campana/<int:pk_campana>/exporta/reporte_press_one/',
+         login_required(
+             views_press_one.ExportaCampanaReportePressOneView.as_view()),
+         name='exporta_campana_reporte_press_one'),
     path('campana/<int:pk_campana>/reporte_grafico/',
          login_required(
              views_reportes.CampanaReporteGraficoView.as_view()),

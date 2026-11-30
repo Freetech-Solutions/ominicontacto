@@ -18,11 +18,15 @@
 
 from __future__ import unicode_literals
 
+import json
+
 from django.contrib import messages
 from django.urls import reverse
 from django.forms import ValidationError
+from django.http import JsonResponse
 from django.http.response import HttpResponseRedirect
 from django.shortcuts import redirect
+from django.views import View
 from django.views.generic.edit import CreateView, UpdateView, DeleteView
 from django.views.generic.list import ListView
 from django.utils.translation import gettext_lazy as _
@@ -48,6 +52,48 @@ def convertir_archivo_audio(audio):
     conversor_audio.convertir_audio_de_archivo_de_audio_globales(audio)
     copiar_archivo_en_asterisk(audio)
     copiar_archivo_en_storage(audio)
+
+
+def crear_archivo_audio_desde_tts(descripcion, tts_service, tts_voice, tts_text):
+    """
+    Valida campos TTS, genera el wav con GeneradorTTS y crea un ArchivoDeAudio
+    en bitácora (misma secuencia que ArchivoAudioCreateView con usar_tts).
+
+    :return: ArchivoDeAudio persistido
+    :raises: ValidationError si la validación falla o el servicio TTS falla
+    """
+    form = ArchivoDeAudioForm(data={
+        'descripcion': descripcion or '',
+        'usar_tts': True,
+        'tts_service': tts_service or '',
+        'tts_voice': tts_voice or '',
+        'tts_text': tts_text or '',
+    })
+    if not form.is_valid():
+        mensajes = []
+        for field_errors in form.errors.values():
+            mensajes.extend(field_errors)
+        raise ValidationError(mensajes or [_('Datos TTS inválidos')])
+
+    cleaned = form.cleaned_data
+    servicio = cleaned.get('tts_service')
+    voz = form.get_tts_voice(servicio, cleaned.get('tts_voice'))
+    try:
+        filename = GeneradorTTS().generar_archivo(
+            servicio=servicio,
+            descripcion=cleaned.get('descripcion'),
+            texto=cleaned.get('tts_text'),
+            voz=voz,
+        )
+    except Exception as e:
+        logger.error('TTS Service Error: {0}'.format(e))
+        raise ValidationError(_('Error creando archivo TTS'))
+
+    audio = ArchivoDeAudio(descripcion=cleaned.get('descripcion'))
+    audio.audio_original = filename
+    audio.save()
+    convertir_archivo_audio(audio)
+    return audio
 
 
 def copiar_archivo_en_asterisk(audio):
@@ -125,30 +171,72 @@ class ArchivoAudioCreateView(ArchivoDeAudioMixin, CreateView):
     def form_valid(self, form):
         cleaned_data = form.cleaned_data
         if cleaned_data.get('usar_tts'):
-            servicio = cleaned_data.get('tts_service')
-            voz = form.get_tts_voice(servicio, cleaned_data.get('tts_voice'))
-            generador = GeneradorTTS()
             try:
-                filename = generador.generar_archivo(
-                    servicio=servicio,
+                crear_archivo_audio_desde_tts(
                     descripcion=cleaned_data.get('descripcion'),
-                    texto=cleaned_data.get('tts_text'),
-                    voz=voz,
+                    tts_service=cleaned_data.get('tts_service'),
+                    tts_voice=cleaned_data.get('tts_voice'),
+                    tts_text=cleaned_data.get('tts_text'),
                 )
-            except Exception as e:
-                logger.error('TTS Service Error: {0}'.format(e))
-                form.add_error(field=None, error=ValidationError(_('Error creando archivo TTS')))
+            except ValidationError as e:
+                form.add_error(field=None, error=e)
                 return super(ArchivoAudioCreateView, self).form_invalid(form)
-            form.save(commit=False)
-            form.instance.audio_original = filename
-        else:
-            form.save()
+            return redirect(self.get_success_url())
 
+        form.save()
         self._procesar_archivo_de_audio(form)
         return redirect(self.get_success_url())
 
     def get_success_url(self):
         return reverse('lista_archivo_audio')
+
+
+class ArchivoAudioTTSCreateAjaxView(View):
+    """
+    Endpoint AJAX para generar un ArchivoDeAudio vía TTS (bitácora).
+    Usado por el wizard Press-One y reutilizable desde otras pantallas.
+    """
+
+    http_method_names = ['post']
+
+    def _parse_payload(self, request):
+        content_type = request.META.get('CONTENT_TYPE', '') or ''
+        if 'application/json' in content_type:
+            try:
+                return json.loads(request.body.decode('utf-8'))
+            except (TypeError, ValueError):
+                return None
+        return {
+            'descripcion': request.POST.get('descripcion'),
+            'tts_service': request.POST.get('tts_service'),
+            'tts_voice': request.POST.get('tts_voice'),
+            'tts_text': request.POST.get('tts_text'),
+        }
+
+    def post(self, request, *args, **kwargs):
+        payload = self._parse_payload(request)
+        if payload is None:
+            return JsonResponse({'error': str(_('JSON inválido'))}, status=400)
+
+        try:
+            audio = crear_archivo_audio_desde_tts(
+                descripcion=payload.get('descripcion'),
+                tts_service=payload.get('tts_service'),
+                tts_voice=payload.get('tts_voice'),
+                tts_text=payload.get('tts_text'),
+            )
+        except ValidationError as e:
+            mensajes = e.messages if hasattr(e, 'messages') else [str(e)]
+            return JsonResponse(
+                {'error': mensajes[0] if mensajes else str(_('Datos TTS inválidos')),
+                 'errors': mensajes},
+                status=400,
+            )
+
+        return JsonResponse({
+            'id': audio.id,
+            'descripcion': audio.descripcion,
+        })
 
 
 class ArchivoAudioUpdateView(ArchivoDeAudioMixin, UpdateView):
