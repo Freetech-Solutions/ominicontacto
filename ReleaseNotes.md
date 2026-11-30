@@ -14,6 +14,7 @@ PRE-2.6.7
 - oml-3277 Dialers ended campaigns list pagination.
 - oml-3494 Supervision: bound Redis supervision streams memory and stop sending data of unassigned campaigns and agents.
 - oml-3493 Recording file API (/api/v1/grabacion/archivo/) accepts Bearer token authentication.
+- oml-3506 Sanitize media-url in email frontend.
 
 ## Fixed
 
