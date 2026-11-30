@@ -1,0 +1,155 @@
+<!--
+Copyright (C) 2026 Freetech Solutions
+
+This file is part of OMniLeads
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU Lesser General Public License version 3, as published by
+the Free Software Foundation.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Lesser General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public License
+along with this program.  If not, see http://www.gnu.org/licenses/.
+
+-->
+{% extends "campanas/wizard_base.html" %}
+{% load i18n %}
+{% load static %}
+{% load widget_tweaks %}
+
+{% block head_js %}
+    <script type="text/javascript">
+        window.PRESS_ONE_AUDIOS = {{ audios_choices_json|safe }};
+        window.PRESS_ONE_CALIFICACIONES = {{ calificaciones_choices_json|safe }};
+        window.PRESS_ONE_ACCIONES = [
+            {% for value, label in acciones_press_one %}
+            {"value": {{ value }}, "label": "{{ label|escapejs }}"}{% if not forloop.last %},{% endif %}
+            {% endfor %}
+        ];
+        window.PRESS_ONE_CAMPOS = {{ campos_contacto_json|default:"[]"|safe }};
+        window.PRESS_ONE_MODO_ARCHIVO = {{ press_one_modo_archivo|default:1 }};
+        window.PRESS_ONE_MODO_TTS = {{ press_one_modo_tts|default:2 }};
+        window.PRESS_ONE_TTS_SERVICES = {{ tts_services_json|default:"[]"|safe }};
+        window.PRESS_ONE_TTS_VOICES = {{ tts_voice_choices_json|default:"[]"|safe }};
+        window.PRESS_ONE_TTS_URL = "{% url 'create_archivo_audio_tts' %}";
+    </script>
+    <script type="text/javascript" src="{% static 'ominicontacto/JS/csrf.js' %}"></script>
+    <script type="text/javascript" src="{% static 'ominicontacto/JS/campanas/campana_dialer/press_one_config.js' %}?v=mvp1q"></script>
+{% endblock %}
+
+{% block nav %}
+    <h1>{% trans 'Campaña Dialer: Configuración Press-One' %}</h1>
+
+    <ul class="nav nav-indicators">
+        <li class="disabled"><a>{% trans 'Campaña' %}</a></li>
+        <li class="disabled"><a>{% trans 'Cola' %}</a></li>
+        {% if whatsapp_habilitado %}
+            <li class="disabled"><a>{% trans 'Configuración de Whatsapp' %}</a></li>
+        {% endif %}
+        {% if meta_facebook_habilitado %}
+            <li class="disabled"><a>{% trans 'Configuración de Meta/Facebook' %}</a></li>
+        {% endif %}
+        {% if instagram_habilitado %}
+            <li class="disabled"><a>{% trans 'Configuración de Instagram' %}</a></li>
+        {% endif %}
+        {% if email_habilitado %}
+            <li class="disabled"><a>{% trans 'Configuración de Email' %}</a></li>
+        {% endif %}
+        <li class="disabled"><a>{% trans 'Opciones de calificación' %}</a></li>
+        <li class="active"><a>{% trans 'Press-One' %}</a></li>
+        {% if interaccion_crm %}
+            <li class="disabled"><a>{% trans 'Interacción con Sitio Externo' %}</a></li>
+        {% endif %}
+        <li class="disabled"><a>{% trans 'Actuacion' %}</a></li>
+        {% if create %}
+            <li class="disabled"><a>{% trans 'Reglas Incidencias' %}</a></li>
+            {% if not es_template %}
+                <li class="disabled"><a>{% trans 'Dar permiso a supervisores' %}</a></li>
+                <li class="disabled"><a>{% trans 'Adicionar agentes' %}</a></li>
+                <li class="disabled"><a>{% trans 'Sincronizar' %}</a></li>
+            {% endif %}
+        {% endif %}
+    </ul>
+{% endblock %}
+
+{% block form_render %}
+    {{ form.non_field_errors }}
+    {{ form.arbol_json.errors }}
+    {{ form.arbol_json }}
+    {{ form.audio_inicial_modo }}
+    {{ form.audio_final_modo }}
+    {{ form.audio_inicial_tts }}
+    {{ form.audio_final_tts }}
+
+    <div class="row mt-3">
+        <div class="col-md-12">
+            <h3>{% trans 'Audios de campaña' %}</h3>
+            <p class="text-muted">
+                {% trans 'Modo archivo (bitácora) o secuencia TTS con segmentos fijos y dinámicos {{ campo }} de la base de contactos.' %}
+            </p>
+            {% if campos_contacto_press_one %}
+                <p class="small text-muted mb-2">
+                    {% trans 'Campos disponibles (usar como' %} <code>&#123;&#123; campo &#125;&#125;</code>):
+                    {% for c in campos_contacto_press_one %}
+                        <code>{{ c }}</code>{% if not forloop.last %}, {% endif %}
+                    {% endfor %}
+                </p>
+            {% else %}
+                <p class="small text-warning">
+                    {% trans 'No se detectaron campos de la base de contactos. Los segmentos dinámicos no podrán validarse hasta asignar una BD.' %}
+                </p>
+            {% endif %}
+        </div>
+        <div class="col-md-6">
+            <div class="form-group">
+                <label for="{{ form.tts_service.id_for_label }}">{{ form.tts_service.label }}</label>
+                {{ form.tts_service }}
+                {{ form.tts_service.errors }}
+                <small class="form-text text-muted">
+                    {% trans 'Motor usado para materializar audios fijos y sintetizar campos dinámicos en llamada.' %}
+                </small>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="form-group">
+                <label for="{{ form.tts_voice.id_for_label }}">{{ form.tts_voice.label }}</label>
+                {{ form.tts_voice }}
+                {{ form.tts_voice.errors }}
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="form-group press-one-audio-slot" data-slot="inicial"
+                 data-select-id="{{ form.audio_inicial.id_for_label }}"
+                 data-modo-input="{{ form.audio_inicial_modo.id_for_label }}"
+                 data-tts-input="{{ form.audio_inicial_tts.id_for_label }}">
+                <label>{{ form.audio_inicial.label }}</label>
+                {{ form.audio_inicial }}
+                {{ form.audio_inicial.errors }}
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="form-group press-one-audio-slot" data-slot="final"
+                 data-select-id="{{ form.audio_final.id_for_label }}"
+                 data-modo-input="{{ form.audio_final_modo.id_for_label }}"
+                 data-tts-input="{{ form.audio_final_tts.id_for_label }}">
+                <label>{{ form.audio_final.label }}</label>
+                {{ form.audio_final }}
+                {{ form.audio_final.errors }}
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-3">
+        <div class="col-md-12">
+            <h3>{% trans 'Pregunta' %}</h3>
+            <p class="small text-muted">
+                {% trans 'MVP: una sola pregunta por campaña. Las opciones DTMF solo pueden finalizar o derivar a agentes.' %}
+            </p>
+        </div>
+        <div class="col-md-12" id="preguntas-root"></div>
+    </div>
+{% endblock %}

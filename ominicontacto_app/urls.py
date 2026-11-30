@@ -30,7 +30,7 @@ from ominicontacto_app import (
     views_black_list, views_sitio_externo, views_sitio_externo_autenticacion, views_queue_member,
     views_campana_dialer_template, views_campana_manual_creacion, views_campana_manual,
     views_campana_preview, views_archivo_de_audio, views_user_profiles, views_sistema_externo,
-    views_auditorias, views_lista_rapida
+    views_auditorias, views_lista_rapida, views_campana_ani
 )
 
 from ominicontacto_app.views import base, grupos, instancia, autenticacion_externa
@@ -624,6 +624,9 @@ urlpatterns = [
     path('agenda_contacto/list',
          login_required(views_agenda_contacto.AgendaContactosView.as_view()),
          name="agenda_contactos"),
+    path('campana/<int:pk_campana>/anis/',
+         login_required(views_campana_ani.CampanaAsignarAnisView.as_view()),
+         name="campana_asignar_anis"),
 
     # ==========================================================================
     # Campana Dialer
@@ -967,6 +970,11 @@ urlpatterns = [
          login_required(
              views_archivo_de_audio.ArchivoAudioCreateView.as_view()),
          name='create_archivo_audio',
+         ),
+    path('audios/tts/create/',
+         login_required(
+             views_archivo_de_audio.ArchivoAudioTTSCreateAjaxView.as_view()),
+         name='create_archivo_audio_tts',
          ),
     path('audios/<int:pk>/update/',
          login_required(

@@ -544,6 +544,8 @@ class OminicontactoAppConfig(AppConfig):
              'roles': ['Administrador', 'Gerente', 'Supervisor', ]},
             {'nombre': 'campana_dialer_update',
              'roles': ['Administrador', 'Gerente', 'Supervisor', ]},
+            {'nombre': 'campana_asignar_anis',
+             'roles': ['Administrador', 'Gerente', 'Supervisor', ]},
             {'nombre': 'start_campana_dialer',
              'roles': ['Administrador', 'Gerente', 'Supervisor', ]},
             {'nombre': 'pausar_campana_dialer',
@@ -693,6 +695,8 @@ class OminicontactoAppConfig(AppConfig):
             {'nombre': 'lista_archivo_audio',
              'roles': ['Administrador', 'Gerente', 'Supervisor', ]},
             {'nombre': 'create_archivo_audio',
+             'roles': ['Administrador', 'Gerente', 'Supervisor', ]},
+            {'nombre': 'create_archivo_audio_tts',
              'roles': ['Administrador', 'Gerente', 'Supervisor', ]},
             {'nombre': 'edita_archivo_audio',
              'roles': ['Administrador', 'Gerente', 'Supervisor', ]},
@@ -967,6 +971,8 @@ class OminicontactoAppConfig(AppConfig):
             {'descripcion': _('Crear campaña Dialer'), 'version': '1.7.0'},
         'campana_dialer_update':
             {'descripcion': _('Editar campana Dialer'), 'version': '1.7.0'},
+        'campana_asignar_anis':
+            {'descripcion': _('Asignar ANIs rotativos a una campaña'), 'version': '1.42.0'},
         'start_campana_dialer':
             {'descripcion': _('Dar inicio a una campaña Dialer'), 'version': '1.7.0'},
         'pausar_campana_dialer':
@@ -1138,6 +1144,8 @@ class OminicontactoAppConfig(AppConfig):
             {'descripcion': _('Ver la lista de Archivos de Audio'), 'version': '1.7.0'},
         'create_archivo_audio':
             {'descripcion': _('Crear un Archivo de Audio'), 'version': '1.7.0'},
+        'create_archivo_audio_tts':
+            {'descripcion': _('Crear un Archivo de Audio vía TTS'), 'version': '1.42.0'},
         'edita_archivo_audio':
             {'descripcion': _('Editar un Archivo de Audio'), 'version': '1.7.0'},
         'eliminar_archivo_audio':

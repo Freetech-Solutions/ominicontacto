@@ -37,11 +37,19 @@ from crispy_forms.helper import FormHelper
 from crispy_forms.layout import Field, Layout, MultiField
 from django.contrib.auth.models import Group
 from ominicontacto_app.services.dialer import wombat_habilitado
+from ominicontacto_app.forms.audio import ArchivoDeAudioForm
+from ominicontacto_app.services.press_one.audio_segments import (
+    dumps_segmentos, loads_segmentos, validate_segmentos)
+from ominicontacto_app.services.press_one.tts_settings import (
+    DEFAULT_TTS_SERVICE, DEFAULT_TTS_VOICE_FORM, normalize_tts_choice)
+from ominicontacto_app.services.tts.generador import (
+    ESPEAK_ID, GTTS_ID, PICOTTS_ID)
 
 from constance import config
 
 from ominicontacto_app.models import (
-    User, AgenteProfile, Queue, QueueMember, BaseDatosContacto, ContactoBlacklist,
+    User, AgenteProfile, Queue, QueueMember, PressOneConfig, PressOnePregunta,
+    PressOneOpcion, BaseDatosContacto, ContactoBlacklist,
     Campana, Contacto, CalificacionCliente, Grupo, FieldFormulario,
     RespuestaFormularioGestion, AgendaContacto, ActuacionVigente, Blacklist, SitioExterno,
     SistemaExterno, ReglasIncidencia, ReglaIncidenciaPorCalificacion, SupervisorProfile,
@@ -2274,6 +2282,8 @@ class QueueDialerForm(forms.ModelForm):
     def clean_destino_dialer(self):
         tipo_destino_dialer = self.cleaned_data.get('tipo_destino_dialer', None)
         destino_dialer = self.cleaned_data.get('destino_dialer', None)
+        if tipo_destino_dialer == Queue.DESTINO_DIALER_PRESS_ONE:
+            return None
         if tipo_destino_dialer:
             if not destino_dialer:
                 raise forms.ValidationError(
@@ -2295,7 +2305,7 @@ class QueueDialerForm(forms.ModelForm):
         tipo_destino_dialer_choices = [
             ('', DestinoEntrante.AGENTE_STR),
             (DestinoEntrante.SURVEY, DestinoEntrante.SURVEY_STR),
-            (DestinoEntrante.REMOTE_AGENT, DestinoEntrante.REMOTE_AGENT_STR),
+            (Queue.DESTINO_DIALER_PRESS_ONE, Queue.DESTINO_DIALER_PRESS_ONE_STR),
         ]
         self.fields['tipo_destino_dialer'].choices = tipo_destino_dialer_choices
         self.fields['audio_previo_conexion_llamada'].queryset = ArchivoDeAudio.objects.all()
@@ -2313,7 +2323,9 @@ class QueueDialerForm(forms.ModelForm):
                 destino_failover_choices = [EMPTY_CHOICE] + [(dest_entr.id, str(dest_entr))
                                                              for dest_entr in destinos_failover_qs]
                 self.fields['destino_failover'].choices = destino_failover_choices
-            if instance.destino_dialer:
+            if getattr(instance, 'es_press_one', False):
+                self.initial['tipo_destino_dialer'] = Queue.DESTINO_DIALER_PRESS_ONE
+            elif instance.destino_dialer:
                 tipo_dialer = instance.destino_dialer.tipo
                 self.initial['tipo_destino_dialer'] = tipo_dialer
                 destinos_dialer_qs = DestinoEntrante.get_destinos_por_tipo(tipo_dialer)
@@ -2326,6 +2338,453 @@ class QueueDialerForm(forms.ModelForm):
             self.initial['auto_grabacion'] = True
             self.initial['summarize_percentage'] = 0
             self.initial['transcription_percentage'] = 0
+
+
+class PressOneConfigForm(forms.Form):
+    """
+    Paso wizard Press-One: audio bitácora **o** secuencia TTS (fijo + dinámico)
+    + árbol de preguntas/DTMF en JSON.
+
+    Schema de ``arbol_json``::
+
+        {
+          "pregunta_raiz_temp_id": "q1",
+          "preguntas": [
+            {
+              "temp_id": "q1",
+              "nombre": "Pregunta 1",
+              "orden": 1,
+              "audio_modo": 1,
+              "audio_id": 12,
+              "audio_secuencia": [],
+              "timeout": 5,
+              "max_reintentos": 2,
+              "opciones": [...]
+            }
+          ]
+        }
+
+    Con ``audio_modo=2`` (TTS), ``audio_secuencia`` es lista de segmentos::
+
+        [{"tipo": "fijo", "texto": "Estimado", "audio_id": null},
+         {"tipo": "dinamico", "campo": "nombre"}]
+    """
+
+    audio_inicial = forms.ModelChoiceField(
+        queryset=ArchivoDeAudio.objects.none(), required=False,
+        empty_label='---------',
+        widget=forms.Select(attrs={'class': 'form-control'}),
+        label=_('Audio inicial'),
+        help_text=_('Seleccione un audio de la bitácora (modo archivo)'))
+    audio_final = forms.ModelChoiceField(
+        queryset=ArchivoDeAudio.objects.none(), required=False,
+        empty_label='---------',
+        widget=forms.Select(attrs={'class': 'form-control'}),
+        label=_('Audio final'),
+        help_text=_('Seleccione un audio de la bitácora (modo archivo)'))
+    audio_inicial_modo = forms.IntegerField(
+        required=False, initial=PressOneConfig.MODO_ARCHIVO,
+        widget=forms.HiddenInput())
+    audio_final_modo = forms.IntegerField(
+        required=False, initial=PressOneConfig.MODO_ARCHIVO,
+        widget=forms.HiddenInput())
+    audio_inicial_tts = forms.CharField(
+        required=False, initial='[]', widget=forms.HiddenInput())
+    audio_final_tts = forms.CharField(
+        required=False, initial='[]', widget=forms.HiddenInput())
+    tts_service = forms.ChoiceField(
+        required=False,
+        choices=(
+            (ESPEAK_ID, 'ESPeak-NG'),
+            (GTTS_ID, 'gTTS'),
+            (PICOTTS_ID, 'PicoTTS'),
+        ),
+        initial=DEFAULT_TTS_SERVICE,
+        label=_('Motor TTS'),
+        widget=forms.Select(attrs={'class': 'form-control', 'id': 'id_tts_service'}),
+    )
+    tts_voice = forms.ChoiceField(
+        required=False,
+        choices=(),
+        initial=DEFAULT_TTS_VOICE_FORM,
+        label=_('Voz TTS'),
+        widget=forms.Select(attrs={'class': 'form-control', 'id': 'id_tts_voice'}),
+    )
+
+    arbol_json = forms.CharField(widget=forms.HiddenInput(), required=True)
+
+    def __init__(self, *args, **kwargs):
+        instance = kwargs.pop('instance', None)
+        calificaciones_choices = kwargs.pop('calificaciones_choices', None) or []
+        campos_contacto = kwargs.pop('campos_contacto', None) or []
+        super(PressOneConfigForm, self).__init__(*args, **kwargs)
+        audios = ArchivoDeAudio.objects.all()
+        self.fields['audio_inicial'].queryset = audios
+        self.fields['audio_final'].queryset = audios
+        self.fields['tts_voice'].choices = ArchivoDeAudioForm()._get_voice_choices()
+        self.instance = instance
+        self.calificaciones_choices = [
+            (c or '').strip() for c in calificaciones_choices if (c or '').strip()]
+        self.campos_contacto = [
+            (c or '').strip() for c in campos_contacto if (c or '').strip()]
+        if instance is not None and not self.is_bound:
+            self.initial.update(self._initial_from_instance(instance))
+        elif not self.is_bound and 'arbol_json' not in self.initial:
+            self.initial.setdefault('audio_inicial_modo', PressOneConfig.MODO_ARCHIVO)
+            self.initial.setdefault('audio_final_modo', PressOneConfig.MODO_ARCHIVO)
+            self.initial.setdefault('audio_inicial_tts', '[]')
+            self.initial.setdefault('audio_final_tts', '[]')
+            self.initial.setdefault('tts_service', DEFAULT_TTS_SERVICE)
+            self.initial.setdefault('tts_voice', DEFAULT_TTS_VOICE_FORM)
+            self.initial['arbol_json'] = json.dumps({
+                'pregunta_raiz_temp_id': 'q1',
+                'preguntas': [{
+                    'temp_id': 'q1',
+                    'nombre': 'Pregunta 1',
+                    'orden': 1,
+                    'audio_modo': PressOneConfig.MODO_ARCHIVO,
+                    'audio_id': None,
+                    'audio_secuencia': [],
+                    'timeout': 5,
+                    'max_reintentos': 2,
+                    'opciones': [{
+                        'dtmf': '1',
+                        'etiqueta': '',
+                        'calificacion_nombre': '',
+                        'accion': PressOneOpcion.ACCION_DERIVAR_AGENTES,
+                        'siguiente_temp_id': None,
+                    }],
+                }],
+            })
+
+    @classmethod
+    def _initial_from_instance(cls, config):
+        preguntas = []
+        temp_by_pk = {}
+        for idx, pregunta in enumerate(config.preguntas.all().prefetch_related('opciones')):
+            temp_id = 'q{0}'.format(idx + 1)
+            temp_by_pk[pregunta.pk] = temp_id
+            try:
+                secuencia = loads_segmentos(pregunta.audio_tts)
+            except Exception:
+                secuencia = []
+            preguntas.append({
+                'temp_id': temp_id,
+                'nombre': pregunta.nombre,
+                'orden': pregunta.orden,
+                'audio_modo': pregunta.audio_modo or PressOneConfig.MODO_ARCHIVO,
+                'audio_id': pregunta.audio_id,
+                'audio_secuencia': secuencia,
+                'timeout': pregunta.timeout,
+                'max_reintentos': pregunta.max_reintentos,
+                'opciones': [],
+            })
+        pregunta_map = {p['temp_id']: p for p in preguntas}
+        for pregunta in config.preguntas.all().prefetch_related('opciones'):
+            temp_id = temp_by_pk[pregunta.pk]
+            for opcion in pregunta.opciones.all():
+                siguiente = None
+                if opcion.siguiente_pregunta_id:
+                    siguiente = temp_by_pk.get(opcion.siguiente_pregunta_id)
+                nombre_calif = opcion.calificacion_nombre
+                if not nombre_calif and opcion.opcion_calificacion_id:
+                    nombre_calif = opcion.opcion_calificacion.nombre
+                pregunta_map[temp_id]['opciones'].append({
+                    'dtmf': opcion.dtmf,
+                    'etiqueta': opcion.etiqueta or '',
+                    'calificacion_nombre': nombre_calif or '',
+                    'accion': opcion.accion,
+                    'siguiente_temp_id': siguiente,
+                })
+        raiz = None
+        if config.pregunta_raiz_id:
+            raiz = temp_by_pk.get(config.pregunta_raiz_id)
+        if not raiz and preguntas:
+            raiz = preguntas[0]['temp_id']
+        try:
+            inicial_seq = loads_segmentos(config.audio_inicial_tts)
+        except Exception:
+            inicial_seq = []
+        try:
+            final_seq = loads_segmentos(config.audio_final_tts)
+        except Exception:
+            final_seq = []
+        svc, voice_form, _engine = normalize_tts_choice(
+            getattr(config, 'tts_service', None),
+            getattr(config, 'tts_voice', None),
+        )
+        return {
+            'audio_inicial': config.audio_inicial_id,
+            'audio_final': config.audio_final_id,
+            'audio_inicial_modo': config.audio_inicial_modo or PressOneConfig.MODO_ARCHIVO,
+            'audio_final_modo': config.audio_final_modo or PressOneConfig.MODO_ARCHIVO,
+            'audio_inicial_tts': dumps_segmentos(inicial_seq),
+            'audio_final_tts': dumps_segmentos(final_seq),
+            'tts_service': svc,
+            'tts_voice': voice_form,
+            'arbol_json': json.dumps({
+                'pregunta_raiz_temp_id': raiz,
+                'preguntas': preguntas,
+            }),
+        }
+
+    def _parse_modo(self, value, default=PressOneConfig.MODO_ARCHIVO):
+        try:
+            modo = int(value)
+        except (TypeError, ValueError):
+            return default
+        if modo not in (PressOneConfig.MODO_ARCHIVO, PressOneConfig.MODO_TTS):
+            return default
+        return modo
+
+    def _validar_audio_slot(self, modo, audio_obj, secuencia_raw, etiqueta, audio_ids):
+        modo = self._parse_modo(modo)
+        if modo == PressOneConfig.MODO_ARCHIVO:
+            if not audio_obj:
+                raise forms.ValidationError(
+                    _('Debe seleccionar un audio de bitácora para {0}').format(etiqueta))
+            return modo, audio_obj, []
+        segmentos = validate_segmentos(
+            loads_segmentos(secuencia_raw),
+            self.campos_contacto,
+            audio_ids_validos=audio_ids,
+            etiqueta=etiqueta,
+        )
+        return modo, None, segmentos
+
+    def clean(self):
+        cleaned = super(PressOneConfigForm, self).clean()
+        audio_ids = set(ArchivoDeAudio.objects.values_list('id', flat=True))
+        try:
+            modo_i, audio_i, seg_i = self._validar_audio_slot(
+                cleaned.get('audio_inicial_modo'),
+                cleaned.get('audio_inicial'),
+                cleaned.get('audio_inicial_tts'),
+                _('Audio inicial'),
+                audio_ids,
+            )
+            cleaned['audio_inicial_modo'] = modo_i
+            cleaned['audio_inicial'] = audio_i
+            cleaned['audio_inicial_tts'] = dumps_segmentos(seg_i)
+        except forms.ValidationError as e:
+            self.add_error(None, e)
+
+        try:
+            modo_f, audio_f, seg_f = self._validar_audio_slot(
+                cleaned.get('audio_final_modo'),
+                cleaned.get('audio_final'),
+                cleaned.get('audio_final_tts'),
+                _('Audio final'),
+                audio_ids,
+            )
+            cleaned['audio_final_modo'] = modo_f
+            cleaned['audio_final'] = audio_f
+            cleaned['audio_final_tts'] = dumps_segmentos(seg_f)
+        except forms.ValidationError as e:
+            self.add_error(None, e)
+
+        raw_svc = (cleaned.get('tts_service') or '').strip()
+        raw_voice = (cleaned.get('tts_voice') or '').strip()
+        if raw_svc and raw_voice:
+            from ominicontacto_app.services.press_one.tts_settings import (
+                voice_engine_from_form)
+            try:
+                voice_engine_from_form(raw_svc, raw_voice)
+            except ValueError:
+                self.add_error(
+                    'tts_voice',
+                    _('Voz incorrecta para el motor TTS seleccionado'))
+                return cleaned
+        svc, voice_form, _engine = normalize_tts_choice(raw_svc, raw_voice)
+        cleaned['tts_service'] = svc
+        cleaned['tts_voice'] = voice_form
+        return cleaned
+
+    def clean_arbol_json(self):
+        raw = self.cleaned_data.get('arbol_json') or ''
+        try:
+            data = json.loads(raw)
+        except (TypeError, ValueError):
+            raise forms.ValidationError(_('Árbol Press-One inválido'))
+        if not isinstance(data, dict):
+            raise forms.ValidationError(_('Árbol Press-One inválido'))
+        preguntas = data.get('preguntas') or []
+        if not preguntas:
+            raise forms.ValidationError(_('Debe configurar al menos una pregunta'))
+        if len(preguntas) != 1:
+            raise forms.ValidationError(
+                _('Press-One MVP admite una sola pregunta'))
+        audio_ids_validos = set(
+            ArchivoDeAudio.objects.values_list('id', flat=True))
+        temp_ids = []
+        for pregunta in preguntas:
+            temp_id = (pregunta.get('temp_id') or '').strip()
+            nombre = (pregunta.get('nombre') or '').strip()
+            if not temp_id or not nombre:
+                raise forms.ValidationError(
+                    _('Cada pregunta debe tener identificador y nombre'))
+            if temp_id in temp_ids:
+                raise forms.ValidationError(
+                    _('Identificadores de pregunta duplicados'))
+            temp_ids.append(temp_id)
+
+            modo = self._parse_modo(pregunta.get('audio_modo'))
+            pregunta['audio_modo'] = modo
+            try:
+                audio_id = int(pregunta.get('audio_id')) if pregunta.get('audio_id') else None
+            except (TypeError, ValueError):
+                audio_id = None
+
+            if modo == PressOneConfig.MODO_ARCHIVO:
+                if not audio_id or audio_id not in audio_ids_validos:
+                    raise forms.ValidationError(
+                        _('La pregunta "{0}" requiere un audio de la bitácora').format(nombre))
+                pregunta['audio_id'] = audio_id
+                pregunta['audio_secuencia'] = []
+            else:
+                secuencia = pregunta.get('audio_secuencia')
+                if secuencia in (None, ''):
+                    # compat: audio_tts como JSON string
+                    secuencia = pregunta.get('audio_tts') or []
+                try:
+                    pregunta['audio_secuencia'] = validate_segmentos(
+                        loads_segmentos(secuencia),
+                        self.campos_contacto,
+                        audio_ids_validos=audio_ids_validos,
+                        etiqueta=_('Pregunta "{0}"').format(nombre),
+                    )
+                except forms.ValidationError as e:
+                    raise e
+                pregunta['audio_id'] = None
+
+            opciones = pregunta.get('opciones') or []
+            if not opciones:
+                raise forms.ValidationError(
+                    _('La pregunta "{0}" debe tener al menos una opción DTMF').format(nombre))
+            dtmfs = set()
+            for opcion in opciones:
+                dtmf = str(opcion.get('dtmf') or '').strip()
+                if not dtmf or not dtmf.isdigit() or not (1 <= int(dtmf) <= 99):
+                    raise forms.ValidationError(
+                        _('DTMF inválido en pregunta "{0}" (use 1-99)').format(nombre))
+                if dtmf in dtmfs:
+                    raise forms.ValidationError(
+                        _('DTMF duplicado en pregunta "{0}"').format(nombre))
+                dtmfs.add(dtmf)
+                calif = (opcion.get('calificacion_nombre') or '').strip()
+                if not calif:
+                    raise forms.ValidationError(
+                        _('Cada DTMF debe tener una calificación'))
+                if self.calificaciones_choices and calif not in self.calificaciones_choices:
+                    raise forms.ValidationError(
+                        _('La calificación "{0}" no pertenece a la campaña').format(calif))
+                try:
+                    accion = int(opcion.get('accion'))
+                except (TypeError, ValueError):
+                    raise forms.ValidationError(_('Acción DTMF inválida'))
+                if accion == PressOneOpcion.ACCION_SIGUIENTE:
+                    raise forms.ValidationError(
+                        _('Press-One MVP no admite anidar preguntas'))
+                if accion not in (
+                        PressOneOpcion.ACCION_FINALIZAR,
+                        PressOneOpcion.ACCION_DERIVAR_AGENTES):
+                    raise forms.ValidationError(_('Acción DTMF inválida'))
+                opcion['siguiente_temp_id'] = None
+        raiz = (data.get('pregunta_raiz_temp_id') or '').strip()
+        if not raiz or raiz not in temp_ids:
+            data['pregunta_raiz_temp_id'] = temp_ids[0]
+        return data
+
+    def save(self, campana):
+        """Persiste el árbol Press-One para ``campana`` (crea o reemplaza)."""
+        data = self.cleaned_data['arbol_json']
+        config, _created = PressOneConfig.objects.get_or_create(campana=campana)
+
+        prev_svc = (config.tts_service or DEFAULT_TTS_SERVICE).strip()
+        prev_voice = (config.tts_voice or DEFAULT_TTS_VOICE_FORM).strip()
+        new_svc = self.cleaned_data.get('tts_service') or DEFAULT_TTS_SERVICE
+        new_voice = self.cleaned_data.get('tts_voice') or DEFAULT_TTS_VOICE_FORM
+        tts_changed = (prev_svc != new_svc or prev_voice != new_voice) and not _created
+
+        config.audio_inicial_modo = self.cleaned_data['audio_inicial_modo']
+        config.audio_inicial = self.cleaned_data.get('audio_inicial')
+        config.audio_inicial_tts = self.cleaned_data.get('audio_inicial_tts') or '[]'
+        config.audio_final_modo = self.cleaned_data['audio_final_modo']
+        config.audio_final = self.cleaned_data.get('audio_final')
+        config.audio_final_tts = self.cleaned_data.get('audio_final_tts') or '[]'
+        config.tts_service = new_svc
+        config.tts_voice = new_voice
+        config.pregunta_raiz = None
+        config.save()
+
+        config.preguntas.all().delete()
+
+        temp_to_pregunta = {}
+        for pregunta_data in data['preguntas']:
+            modo = self._parse_modo(pregunta_data.get('audio_modo'))
+            secuencia = pregunta_data.get('audio_secuencia') or []
+            pregunta = PressOnePregunta.objects.create(
+                config=config,
+                nombre=pregunta_data['nombre'].strip(),
+                orden=int(pregunta_data.get('orden') or 1),
+                audio_modo=modo,
+                audio_id=(
+                    pregunta_data.get('audio_id')
+                    if modo == PressOneConfig.MODO_ARCHIVO else None),
+                audio_tts=(
+                    dumps_segmentos(secuencia)
+                    if modo == PressOneConfig.MODO_TTS else ''),
+                timeout=int(pregunta_data.get('timeout') or 5),
+                max_reintentos=int(pregunta_data.get('max_reintentos') or 2),
+            )
+            temp_to_pregunta[pregunta_data['temp_id']] = pregunta
+
+        for pregunta_data in data['preguntas']:
+            pregunta = temp_to_pregunta[pregunta_data['temp_id']]
+            for opcion_data in pregunta_data.get('opciones') or []:
+                calif_nombre = (opcion_data.get('calificacion_nombre') or '').strip()
+                try:
+                    opcion_calificacion = OpcionCalificacion.objects.get(
+                        campana=campana, nombre=calif_nombre)
+                except OpcionCalificacion.DoesNotExist:
+                    opcion_calificacion, _ = OpcionCalificacion.objects.get_or_create(
+                        campana=campana,
+                        nombre=calif_nombre,
+                        defaults={'tipo': OpcionCalificacion.NO_ACCION},
+                    )
+                siguiente = None
+                siguiente_temp = opcion_data.get('siguiente_temp_id')
+                if siguiente_temp:
+                    siguiente = temp_to_pregunta.get(siguiente_temp)
+                PressOneOpcion.objects.create(
+                    pregunta=pregunta,
+                    dtmf=str(opcion_data['dtmf']).strip(),
+                    etiqueta=(opcion_data.get('etiqueta') or '').strip(),
+                    opcion_calificacion=opcion_calificacion,
+                    calificacion_nombre=calif_nombre,
+                    accion=int(opcion_data['accion']),
+                    siguiente_pregunta=siguiente,
+                )
+
+        raiz_temp = data.get('pregunta_raiz_temp_id')
+        config.pregunta_raiz = temp_to_pregunta.get(raiz_temp) or list(temp_to_pregunta.values())[0]
+        config.save(update_fields=['pregunta_raiz'])
+
+        # Materializa TTS de segmentos fijos (ArchivoDeAudio) para Redis/ACD.
+        # Si cambió motor/voz, fuerza regeneración de WAV fijos.
+        try:
+            from ominicontacto_app.services.press_one.materialize_tts import (
+                materialize_press_one_config_tts)
+            materialize_press_one_config_tts(
+                config, force_regenerate=tts_changed)
+            config.refresh_from_db()
+        except Exception:
+            import logging
+            logging.getLogger(__name__).exception(
+                'PressOneConfigForm: error materializando TTS campana=%s',
+                campana.id)
+
+        return config
 
 
 ROL_CHOICES = ((SupervisorProfile.ROL_GERENTE, _('Supervisor Gerente')),
@@ -3129,3 +3588,23 @@ CalificacionTelefonoModelFormSetInit = modelformset_factory(
     form=CalificacionTelefonoForm,
     extra=0
 )
+
+
+class CampanaAniAddForm(forms.Form):
+    numero = forms.CharField(
+        required=True,
+        max_length=20,
+        label=_('Número ANI'),
+        widget=forms.TextInput(attrs={
+            'class': 'form-control',
+            'placeholder': _('Ej: +5491112345678'),
+        }),
+    )
+
+
+class CampanaAniCsvForm(forms.Form):
+    archivo_csv = forms.FileField(
+        required=True,
+        label=_('Archivo CSV'),
+        widget=forms.FileInput(attrs={'class': 'form-control', 'accept': '.csv'}),
+    )

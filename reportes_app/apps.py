@@ -85,6 +85,10 @@ class ReportesAppConfig(AppConfig):
              'roles': ['Administrador', 'Gerente', 'Supervisor', 'Referente', ]},
             {'nombre': 'exporta_campana_reporte_calificacion',
              'roles': ['Administrador', 'Gerente', 'Supervisor', 'Referente', ]},
+            {'nombre': 'campana_reporte_press_one',
+             'roles': ['Administrador', 'Gerente', 'Supervisor', 'Referente', ]},
+            {'nombre': 'exporta_campana_reporte_press_one',
+             'roles': ['Administrador', 'Gerente', 'Supervisor', 'Referente', ]},
             {'nombre': 'campana_reporte_grafico',
              'roles': ['Administrador', 'Gerente', 'Supervisor', 'Referente', ]},
             {'nombre': 'campana_reporte_grafico_pdf',
@@ -223,6 +227,12 @@ class ReportesAppConfig(AppConfig):
         'exporta_campana_reporte_calificacion':
             {'descripcion': _('Descargar Reporte de calificaciones de campaña'),
              'version': '1.7.0'},
+        'campana_reporte_press_one':
+            {'descripcion': _('Reporte de respuestas Press-One de campaña'),
+             'version': '1.28.0'},
+        'exporta_campana_reporte_press_one':
+            {'descripcion': _('Descargar CSV de respuestas Press-One de campaña'),
+             'version': '1.28.0'},
         'campana_reporte_grafico':
             {'descripcion': _('Reporte Grafico de campaña'), 'version': '1.7.0'},
         'campana_reporte_grafico_pdf':
