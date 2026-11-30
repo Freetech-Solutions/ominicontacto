@@ -2,7 +2,7 @@
 
 ########################################################################
 # Stage build python pip requirements and utils
-FROM python:3.9-alpine as dev
+FROM python:3.9-alpine AS dev
 
 ENV INSTALL_PREFIX /opt/omnileads
 
