@@ -34,6 +34,7 @@
 30. [Agent and Interaction Reports](#agent-and-interaction-reports)
 31. [Transfers](#transfers)
 32. [Voicebot Webhooks](#voicebot-webhooks)
+33. [Reporte centro de contacto (KPIs y CSV)](#reporte-centro-de-contacto-kpis-y-csv)
 
 ---
 
@@ -4011,6 +4012,47 @@ Each endpoint publishes a different action in the stream:
 ### Asynchronous Processing
 
 Commands are processed asynchronously by the `acd.py` process which consumes messages from the Redis Stream. Status code 202 only indicates that the command was accepted and queued, not that the transfer has completed.
+
+---
+
+## Reporte centro de contacto (KPIs y CSV)
+
+El procedimiento completo (autenticación por sesión, fórmulas de los KPIs, filtros, tabla de CSV y ejemplo) está en [`docs/api/reporte_centro_de_contacto.md`](../../docs/api/reporte_centro_de_contacto.md).
+
+Estos endpoints no aceptan el token `Bearer` de `POST /api/v1/login`, salvo dos exportaciones indicadas abajo. Hay que usar la cookie de sesión de `POST /accounts/login/` y, en los `POST`, el header `X-CSRFToken`.
+
+### KPIs
+
+#### `GET /api/reporte/centro_de_contacto/`
+
+JSON agregado desde `interactions_summary`. No devuelve CSV.
+
+**Query:** `campaign_id` (entero, opcional), `start_date` y `end_date` (datetime ISO 8601 con offset, opcionales). Una fecha solo día (`2026-11-01`) se ignora. Sin fechas, el cálculo abarca todo el histórico.
+
+Administrador: todas las interacciones. Cualquier otro usuario con perfil de supervisor: solo sus campañas asignadas actuales (incluidas las finalizadas).
+
+### CSV
+
+Cada tabla es asíncrona y comparte el mismo cuerpo JSON.
+
+1. `POST /api/v1/exportar_csv_<tabla>_centro_contacto/` con `task_id` (lo elige el cliente), `desde` y `hasta` en `DD/MM/YYYY`. Respuesta `200`: `{"status":"OK","id":"<task_id>"}`. El archivo todavía no está.
+2. `GET /reporte/centro_de_contacto/exportar_<tabla>_csv/<task_id>/` con la misma sesión. `404` si sigue generándose o falló. `302` al CSV en `/media/reporte_centro_contacto/<prefijo>_<task_id>.csv`.
+
+Roles del `POST`: Administrador, Gerente, Supervisor, Referente. La descarga exige sesión. Solo `POST /api/v1/exportar_csv_llamadas_atendidas_egresos_centro_contacto/` y `POST /api/v1/exportar_csv_llamadas_no_atendidas_egresos_centro_contacto/` aceptan además `Authorization: Bearer`.
+
+Filtros opcionales del cuerpo: `campana` (`__all__` o ids), `grupo_agente` (`__all_groups__`), `agente` (`__all_agents__`), `campana_id`, `contacto_id`, `address`, `callid`, `incluir_finalizadas`, `hora_desde`, `hora_hasta`, `duracion_agente_min` y `duracion_bot_min` (mínimo en segundos).
+
+| Tabla | POST `exportar_csv_…_centro_contacto` | GET `exportar_…_csv/<task_id>/` | Prefijo |
+|---|---|---|---|
+| Canalidades por campaña | `canalidades` | `canalidades` | `canalidades_por_campana` |
+| Canalidades por hora / día / mes | `canalidades_por_hora`, `_por_dia`, `_por_mes` | igual | `canalidades_por_hora`, `_por_dia`, `_por_mes` |
+| Llamadas de voz por campaña | `llamadas_voz` | `llamadas_voz` | `llamadas_voz_por_campana` |
+| Llamadas por hora / día / mes | `llamadas_por_hora`, `_por_dia`, `_por_mes` | igual | `llamadas_por_hora`, `_por_dia`, `_por_mes` |
+| Llamadas atendidas / no atendidas | `llamadas_atendidas`, `llamadas_no_atendidas` | igual | `llamadas_atendidas`, `llamadas_no_atendidas` |
+| Conversaciones respondidas / no respondidas | `conversaciones_respondidas`, `conversaciones_no_respondidas` | igual | igual |
+| WhatsApp por campaña / hora / día / mes | `whatsapp_mensajes_por_campana`, `_por_hora`, `_por_dia`, `_por_mes` | igual | igual |
+
+Cada fila tiene la variante de egresos: `_egresos` antes de `_centro_contacto` en el `POST`, `_egresos_csv` en el `GET`, y `_egresos` en el prefijo (`llamadas_voz_egresos_por_campana`, `canalidades_egresos_por_campana`).
 
 ---
 
