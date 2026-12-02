@@ -537,7 +537,9 @@ class RutaSalienteFamily(AbstractRedisFamily):
                 prefix_value = ''
             clave_prefix = "PREFIX-{0}".format(orden)
             clave_prepend = "PREPEND-{0}".format(orden)
+            clave_caller_id = "ROUTECID-{0}".format(orden)
             prepend = patron.prepend if patron.prepend is not None else ''
+            caller_id = patron.caller_id if patron.caller_id is not None else ''
             # Nuevas claves específicas del patrón para consumo desde el dialer
             clave_dp_prefix = "DP-{0}-PREFIX".format(orden)
             clave_dp_prepend = "DP-{0}-PREPEND".format(orden)
@@ -547,6 +549,7 @@ class RutaSalienteFamily(AbstractRedisFamily):
             dict_ruta.update({
                 clave_prefix: len_prefix,
                 clave_prepend: prepend,
+                clave_caller_id: caller_id,
                 clave_dp_prefix: prefix_value,
                 clave_dp_prepend: prepend,
                 clave_dp_match: match_pattern,

@@ -35,6 +35,10 @@ CONSTANCE_ADDITIONAL_FIELDS = {
         'disabled': False,
         'required': True,
     }],
+    'text_field': ['django.forms.fields.CharField', {
+        'widget': 'django.forms.Textarea',
+        'required': False,
+    }],
 }
 
 CONSTANCE_CONFIG = {
@@ -56,6 +60,9 @@ CONSTANCE_CONFIG = {
     'EXTERNAL_AUTH_DN': ('', 'EXTERNAL_AUTH_DN', str),
     'EXTERNAL_AUTH_ACTIVATION': ('', 'EXTERNAL_AUTH_ACTIVATION', str),
     'EXTERNAL_AUTH_MS_SIMPLE_AUTH': (False, 'EXTERNAL_AUTH_MS_SIMPLE_AUTH', bool),
+    # Hosts y/o CIDRs internos habilitados como destino de Sitios Externos, separados por coma.
+    # Ej: "crm.intranet.local, 10.20.5.0/24, 192.168.1.10"
+    'SITIO_EXTERNO_ALLOWLIST': ('', 'SITIO_EXTERNO_ALLOWLIST', 'text_field'),
 
     # Addons configs
     'WEBPHONE_CLIENT_ENABLED': (False, 'WEBPHONE_CLIENT_ENABLED', bool),
@@ -65,6 +72,7 @@ CONSTANCE_CONFIG = {
     'LIMIT_USERS_TO': (2, 'LIMIT_USERS_TO', int),
     'LIMIT_AGENTS_CONCURRENT_ACTIVE': (False, 'LIMIT_AGENTS_CONCURRENT_ACTIVE', bool),
     'LIMIT_AGENTS_CONCURRENT_NUMBER': (1, 'LIMIT_AGENTS_CONCURRENT_NUMBER', int),
+    'AGENT_CONCURRENCY_STATE': ('', 'AGENT_CONCURRENCY_STATE', 'disabled_str'),
 
     # white-label
     "ASTERISK_TM": ("Asterisk", "", "char_field"),
@@ -101,6 +109,7 @@ CONSTANCE_CONFIG_FIELDSETS = {
                    'WOMBAT_DIALER_UPDATE_DATETIME',
                    'EXTERNAL_AUTH_TYPE', 'EXTERNAL_AUTH_SERVER', 'EXTERNAL_AUTH_DN',
                    'EXTERNAL_AUTH_ACTIVATION', 'EXTERNAL_AUTH_MS_SIMPLE_AUTH',
+                   'SITIO_EXTERNO_ALLOWLIST',
                    ),
         'collapse': True
     },
@@ -120,10 +129,13 @@ MIDDLEWARE_APPEND = []
 TEMPLATES_CONTEXT_PROCESORS_APPEND = []
 
 ADDON_URLPATTERNS = []
+# Módulos de URLs con vistas del core que un addon redefine: se cargan antes que las del core
+ADDON_URL_OVERRIDES = []
 
 if os.getenv('ENTERPRISE_VERSION'):
     ADDONS_APPS.append("enterprise_app.apps.AppConfig")
     ADDON_URLPATTERNS.append((r"enterprise", "enterprise_app.urls"))
+    ADDON_URL_OVERRIDES.append("enterprise_app.urls_override")
     ADDONS_LOCALE_PATHS += (os.path.join(BASE_DIR, 'enterprise_app/locale'), )
 if not os.getenv('LIMIT_USERS_VERSION', '') == '':
     ADDONS_APPS.append('limit_users_app.apps.LimitUsersAppConfig')

@@ -30,6 +30,9 @@ from orquestador_app.meta_webhook_signature import verify_meta_webhook_signature
 logger = logging.getLogger(__name__)
 
 
+logger = logging.getLogger(__name__)
+
+
 class WebhookFacebookMessengerView(APIView):
     permission_classes = [AllowAny]
 
@@ -73,14 +76,13 @@ class WebhookFacebookMessengerView(APIView):
             return HttpResponse(status=status.HTTP_200_OK)
 
         pagina = self._get_page_from_payload(payload, app_id)
-        app_secret = pagina.app_secret if pagina else None
-        if not verify_meta_webhook_signature(
-                request, app_secret, app_id, 'Facebook'):
-            return HttpResponse(status=status.HTTP_403_FORBIDDEN)
         if pagina is None:
             logger.warning(
-                "Webhook Facebook: no se encontro pagina activa app_id=%s", app_id)
-            return HttpResponse(status=status.HTTP_200_OK)
+                "Webhook Facebook Messenger: no se encontro pagina activa para app_id=%s", app_id)
+            return HttpResponse(status=status.HTTP_403_FORBIDDEN)
+        if not verify_meta_webhook_signature(
+                request, pagina.app_secret, app_id, 'Facebook'):
+            return HttpResponse(status=status.HTTP_403_FORBIDDEN)
 
         self.redis_stream.write_stream(
             pagina.get_stream_name, request.body, max_stream_length=100000)

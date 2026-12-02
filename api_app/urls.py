@@ -23,6 +23,7 @@ from rest_framework import routers
 from django.contrib.auth.decorators import login_required
 
 from api_app.views.base import login
+from api_app.views.ws_auth import ws_auth
 from api_app.views.base_de_contactos import (
     CampaingsOnDB, ContactoDeCampanaCreateView, ContactoCampanaDetalleView,
     CampaignDatabaseMetadataView, CamposDireccionView,
@@ -107,7 +108,7 @@ from api_app.views.audios import ListadoAudiosView
 from api_app.views.wombat_dialer import (ReiniciarWombat, WombatState, WombatStart, WombatStop,
                                          SupervisionWombatDialerStats)
 from api_app.views.system import (
-    AsteriskQueuesData, NotifyAttendedMultinumCall, NotifyCallBlocked, HealthCheckView)
+    NotifyAttendedMultinumCall, NotifyCallBlocked, HealthCheckView)
 
 from api_app.views.destino_entrante import DestinoEntranteView, DestinoEntranteTiposView
 from api_app.views.logging import TransferenciaAEncuestaLogCreateView
@@ -651,8 +652,6 @@ urlpatterns = [
          SupervisionWombatDialerStats.as_view(), name='supervision_wombat_dialer_stats'),
 
     # ###########  ASTERISK    ############ #
-    path('api/v1/asterisk/queues_data/',
-         AsteriskQueuesData.as_view(), name='api_asterisk_queues_data'),
     path('api/v1/asterisk/notify_attended_multinum_call/',
          NotifyAttendedMultinumCall.as_view(), name='api_notify_attended_multinum_call'),
     path('api/v1/asterisk/notify_call_blocked/',
@@ -835,4 +834,7 @@ urlpatterns = [
     # ###########  VOICEBOT AGENDA WEBHOOK (genérico SIP)    ############ #
     path('api/v1/webhook/voicebot/agenda/',
          VoicebotAgendaWebhookView.as_view(), name='api_voicebot_agenda_webhook'),
+
+    # ######  Servidor de websockets    ############ #
+    path('api/v1/ws-auth/', ws_auth, name='api_ws_auth'),
 ]

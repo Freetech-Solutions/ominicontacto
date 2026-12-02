@@ -103,6 +103,7 @@ export default {
         order: 'Order'
     },
     dial_pattern: {
+        caller_id: 'Caller ID',
         id: 'ID',
         prepend: 'Prepend',
         prefix: 'Prefix',
@@ -308,7 +309,7 @@ export default {
             access_token: 'Access Token',
             app_id: 'App ID',
             app_secret: 'App Secret',
-            app_secret_help: 'Recommended to secure webhook',
+            app_secret_help: 'Required to validate the webhook signature',
             schedule: 'Schedule',
             destino: 'Destination',
             tipo_de_destino: 'Destination type',

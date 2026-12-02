@@ -18,9 +18,6 @@
 
 from __future__ import unicode_literals
 
-import os
-
-from django.urls import resolve
 from django.conf import settings
 from django.forms import ValidationError
 from django.utils.translation import gettext as _
@@ -61,9 +58,6 @@ def validar_estructura_csv(data_csv_memory, err_message, logger):
             raise OmlArchivoImportacionInvalidoError(err_message)
 
 
-interface = os.popen("ip route list | awk '/^default/ {print $5}'").read().strip("\n")
-
-
 def adicionar_render_unicode(pygal_object):
     """Adiciona metodo que llama al metodo render
     del objeto de pygal con argumento que permite renderizarlo
@@ -76,11 +70,6 @@ def adicionar_render_unicode(pygal_object):
 
     pygal_object.render_unicode = render_unicode
     return pygal_object
-
-
-def request_url_name(request):
-    resolver = resolve(request.path_info)
-    return resolver.url_name
 
 
 def obtener_request_host_port(request):

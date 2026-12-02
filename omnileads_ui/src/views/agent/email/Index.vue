@@ -121,9 +121,20 @@
             <!-- eslint-disable-next-line vue/no-v-html -->
             <div class="bubble-body" v-html="sanitizedBody(m)"></div>
             <div v-if="m.attachments && m.attachments.length" class="bubble-attachments">
-              <a v-for="a in m.attachments" :key="a.cid || a.name" :href="a.url" target="_blank" class="attachment">
-                <i class="pi pi-paperclip"></i> {{ a.name }}
-              </a>
+              <template v-for="a in m.attachments" :key="a.cid || a.name">
+                <a
+                  v-if="getSafeMediaUrl(a.url)"
+                  :href="getSafeMediaUrl(a.url)"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="attachment"
+                >
+                  <i class="pi pi-paperclip"></i> {{ a.name }}
+                </a>
+                <span v-else class="attachment">
+                  <i class="pi pi-paperclip"></i> {{ a.name }}
+                </span>
+              </template>
             </div>
           </div>
         </div>
@@ -261,6 +272,7 @@
 import Editor from 'primevue/editor';
 import 'quill/dist/quill.snow.css';
 import DOMPurify from 'dompurify';
+import { getSafeMediaUrl } from '@/utils';
 import EmailConversationService from '@/services/agent/email/conversation_service';
 import { EmailConsumer } from '@/web_sockets/email_consumer';
 import ConversationInfo from '@/components/agent/email/shared/ConversationInfo';
@@ -350,6 +362,7 @@ export default {
         this.setParentReading(false);
     },
     methods: {
+        getSafeMediaUrl,
         fmtDate (value) {
             if (!value) return '';
             try {

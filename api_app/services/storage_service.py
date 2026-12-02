@@ -4,6 +4,7 @@ import os
 import boto3
 import logging
 from urllib.parse import urlparse
+from django.conf import settings
 from botocore.client import Config
 
 logger = logging.getLogger(__name__)
@@ -101,7 +102,6 @@ class StorageService(object):
                 return None
 
             if expires_in is None:
-                from django.conf import settings
                 expires_in = getattr(
                     settings, 'STORAGE_PRESIGNED_URL_TTL', settings.SESSION_COOKIE_AGE
                 )
