@@ -217,6 +217,12 @@ LOGGING = {
             'level': LOG_LEVEL,
             'propagate': False,
         },
+        # Addon enterprise_app (si está instalado): sin este bloque se descartan sus INFO.
+        'enterprise_app': {
+            'handlers': ['console'],
+            'level': LOG_LEVEL,
+            'propagate': False,
+        },
     },
 }
 
