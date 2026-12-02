@@ -32,6 +32,7 @@ import redis
 from django.conf import settings
 from django.utils.encoding import force_str
 from django.utils.translation import gettext as _
+from ominicontacto_app.services.redis.connection import create_redis_connection
 
 logger = logging.getLogger(__name__)
 
@@ -75,11 +76,7 @@ def generar_csv_whatsapp_mensajes_por_mes_egresos_centro_contacto(
     """
     from api_app.views.reports_centro_contacto import obtener_whatsapp_egresos_mensajes_por_mes
 
-    redis_conn = redis.Redis(
-        host=settings.REDIS_HOSTNAME,
-        port=settings.CONSTANCE_REDIS_CONNECTION['port'],
-        decode_responses=True,
-    )
+    redis_conn = create_redis_connection()
 
     try:
         redis_conn.publish(key_task, 0)

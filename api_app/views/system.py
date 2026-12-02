@@ -29,9 +29,9 @@ from rest_framework.authentication import SessionAuthentication
 from api_app.authentication import (
     ExpiringTokenAuthentication, InternalSecretAuthentication, IsInternalComponent)
 from api_app.views.permissions import TienePermisoOML
-from ominicontacto_app.services.redis.connection import create_redis_connection
 from ominicontacto_app.models import AgenteProfile
 from notification_app.notification import AgentNotifier
+from ominicontacto_app.services.redis.connection import create_redis_connection
 
 logger = logging.getLogger(__name__)
 

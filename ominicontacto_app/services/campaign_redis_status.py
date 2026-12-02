@@ -22,8 +22,8 @@ Valores permitidos: active, paused, finalized, created, other.
 """
 
 import logging
-
 from ominicontacto_app.services.redis.connection import create_redis_connection
+
 
 logger = logging.getLogger(__name__)
 

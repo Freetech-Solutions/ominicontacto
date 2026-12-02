@@ -56,7 +56,6 @@ from reportes_app.models import AgentActivityEventV2
 from ominicontacto_app.services.asterisk.agent_activity import AgentActivityAmiManager
 from ominicontacto_app.services.agent.presence import AgentPresenceManager
 from ominicontacto_app.services.click2call import Click2CallOriginator
-from ominicontacto_app.services.redis.connection import create_redis_connection
 
 from ominicontacto_app.services.kamailio_service import KamailioService
 from api_app.services.calificacion_llamada import CalificacionLLamada
@@ -64,6 +63,7 @@ from ominicontacto_app.services.asterisk.supervisor_activity import (
     SupervisorActivityAmiManager)
 
 from notification_app.notification import AgentNotifier
+from ominicontacto_app.services.redis.connection import create_redis_connection
 
 if apps.is_installed("enterprise_app"):
     from enterprise_app.services import conference_mute

@@ -37,16 +37,14 @@ from rest_framework.response import Response
 from api_app.views.permissions import TienePermisoOML
 from ominicontacto_app.services.reporte_auditoria_csv import ExportacionArchivoCSV
 from ominicontacto_app.models import CalificacionCliente
+from ominicontacto_app.services.redis.connection import create_redis_connection
 
 logger = _logging.getLogger(__name__)
 
 
 class ReporteCSV:
 
-    redis_connection = redis.Redis(
-        host=settings.REDIS_HOSTNAME,
-        port=settings.CONSTANCE_REDIS_CONNECTION['port'],
-        decode_responses=True)
+    redis_connection = create_redis_connection()
 
 
 class ReporteCalificacionesCampanaCSV(ReporteCSV):

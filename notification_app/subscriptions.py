@@ -1,3 +1,4 @@
+from ominicontacto_app.services.redis.connection import create_redis_connection
 # -*- coding: utf-8 -*-
 # Copyright (C) 2018 Freetech Solutions
 
@@ -15,7 +16,6 @@
 # You should have received a copy of the GNU Lesser General Public License
 # along with this program.  If not, see http://www.gnu.org/licenses/.
 #
-from ominicontacto_app.services.redis.connection import create_redis_connection
 
 # Manejo las suscripciones por servicio
 SUBSCRIBERS_KEY = "OML:SUPERVISION:SUBSCRIBERS:{0}"

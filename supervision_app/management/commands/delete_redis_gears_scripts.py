@@ -16,8 +16,8 @@
 # along with this program.  If not, see http://www.gnu.org/licenses/.
 
 from django.core.management.base import BaseCommand
-from ominicontacto_app.services.redis.connection import create_redis_connection
 import logging
+from ominicontacto_app.services.redis.connection import create_redis_connection
 logger = logging.getLogger(__name__)
 
 

@@ -23,6 +23,7 @@ import time
 from django.conf import settings
 import redis
 
+from ominicontacto_app.services.redis.connection import create_redis_connection
 from supervision_app.services.voicebot_stream_events import (
     VOICEBOT_FANOUT_LOCK_KEY,
     VOICEBOT_FANOUT_LOCK_RETRIES,
@@ -51,11 +52,7 @@ class SupervisionStreamService(object):
         if conn is not None:
             self.conn = conn
         else:
-            self.conn = redis.Redis(
-                host=settings.REDIS_HOSTNAME,
-                port=settings.CONSTANCE_REDIS_CONNECTION['port'],
-                decode_responses=True,
-            )
+            self.conn = create_redis_connection()
         self._stream_buffer_cache_until = 0
         self._stream_buffer_cache_value = self.DEFAULT_STREAM_BUFFER
 

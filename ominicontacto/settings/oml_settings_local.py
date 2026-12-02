@@ -16,6 +16,8 @@
 # along with this program.  If not, see http://www.gnu.org/licenses/.
 #
 import os
+from urllib.parse import quote
+
 from django.core.exceptions import ImproperlyConfigured
 
 AMI_USER = os.getenv('AMI_USER')
@@ -31,6 +33,8 @@ POSTGRES_DATABASE = os.getenv('PGDATABASE')
 POSTGRES_USER = os.getenv('PGUSER')
 POSTGRES_PORT = os.getenv('PGPORT')
 REDIS_HOSTNAME = os.getenv('REDIS_HOSTNAME')
+REDIS_USERNAME = os.getenv('REDIS_USERNAME', 'omnileads')
+REDIS_PASSWORD = os.getenv('REDIS_PASSWORD', '')
 SESSION_COOKIE_AGE = int(os.getenv('SESSION_COOKIE_AGE'))
 STORAGE_PRESIGNED_URL_TTL = int(
     os.getenv('STORAGE_PRESIGNED_URL_TTL', SESSION_COOKIE_AGE)
@@ -129,11 +133,16 @@ DATABASES = {
     }
 }
 
+_CHANNEL_REDIS_HOST = {"host": REDIS_HOSTNAME, "port": 6379, "db": 4}
+if REDIS_PASSWORD:
+    _CHANNEL_REDIS_HOST["username"] = REDIS_USERNAME
+    _CHANNEL_REDIS_HOST["password"] = REDIS_PASSWORD
+
 CHANNEL_LAYERS = {
     'default': {
         'BACKEND': 'channels_redis.core.RedisChannelLayer',
         'CONFIG': {
-            "hosts": [{"host": REDIS_HOSTNAME, "port": 6379, "db": 4}],
+            "hosts": [_CHANNEL_REDIS_HOST],
             "prefix": "",
             "expiry": 120,
             "group_expiry": 86400,
@@ -231,7 +240,14 @@ DEFENDER_BEHIND_REVERSE_PROXY = True
 DEFENDER_LOGIN_FAILURE_LIMIT = int(os.getenv('LOGIN_FAILURE_LIMIT'))
 DEFENDER_DISABLE_IP_LOCKOUT = True
 DURACION_ASIGNACION_CONTACTO_PREVIEW = 30
-DEFENDER_REDIS_URL = "redis://{0}:6379/0".format(REDIS_HOSTNAME)
+if REDIS_PASSWORD:
+    DEFENDER_REDIS_URL = "redis://{user}:{password}@{host}:6379/0".format(
+        user=quote(REDIS_USERNAME, safe=''),
+        password=quote(REDIS_PASSWORD, safe=''),
+        host=REDIS_HOSTNAME,
+    )
+else:
+    DEFENDER_REDIS_URL = "redis://{0}:6379/0".format(REDIS_HOSTNAME)
 
 # Comando y paths de audios del sistema
 TMPL_OML_AUDIO_CONVERSOR = ["sox", "-t", "wav", "<INPUT_FILE>",
@@ -252,6 +268,9 @@ CONSTANCE_REDIS_CONNECTION = {
     'port': 6379,
     'db': 0,
 }
+if REDIS_PASSWORD:
+    CONSTANCE_REDIS_CONNECTION['username'] = REDIS_USERNAME
+    CONSTANCE_REDIS_CONNECTION['password'] = REDIS_PASSWORD
 
 # configuraciones de django_sendfile para grabaciones
 SENDFILE_ROOT = '/opt/omnileads/asterisk/var/spool/asterisk/monitor'

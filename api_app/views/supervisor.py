@@ -69,11 +69,11 @@ from ominicontacto_app.services.reporte_respuestas_formulario import (
     ReporteFormularioGestionCampanaCSV)
 from ominicontacto_app.services.reporte_campana_calificacion import ReporteCalificacionesCampanaCSV
 from ominicontacto_app.services.reporte_campana_csv import ExportacionArchivoCampanaCSV
-from ominicontacto_app.services.redis.connection import create_redis_connection
 
 from ominicontacto_app.utiles import (
     datetime_hora_minima_dia, datetime_hora_maxima_dia, convert_fecha_datetime)
 from notification_app.notification import RedisStreamNotifier, AgentNotifier
+from ominicontacto_app.services.redis.connection import create_redis_connection
 
 
 logger = _logging.getLogger(__name__)

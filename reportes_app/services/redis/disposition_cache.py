@@ -20,7 +20,6 @@ import logging as _logging
 import uuid
 from datetime import date
 from redis.exceptions import RedisError
-from ominicontacto_app.services.redis.connection import create_redis_connection
 from ominicontacto_app.services.redis.redis_streams import (
     STREAM_DISPOSITIONEVENTS,
     RedisStreams,
@@ -29,6 +28,7 @@ from ominicontacto_app.services.redis.redis_streams import (
 from ominicontacto_app.models import CalificacionCliente
 from ominicontacto_app.models import OpcionCalificacion
 from django.db import models
+from ominicontacto_app.services.redis.connection import create_redis_connection
 
 logger = _logging.getLogger(__name__)
 

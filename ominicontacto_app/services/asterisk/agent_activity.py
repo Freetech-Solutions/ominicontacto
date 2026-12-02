@@ -29,6 +29,7 @@ from ominicontacto_app.services.dialer import acw_metrics
 from notification_app.notification import RedisStreamNotifier, AgentNotifier
 
 import logging
+from ominicontacto_app.services.redis.connection import create_redis_connection
 logger = logging.getLogger(__name__)
 
 
@@ -234,10 +235,7 @@ class AgentActivityAmiManager(object):
 
     def get_redis_connection(self):
         if self.redis_connection is None:
-            self.redis_connection = redis.Redis(
-                host=settings.REDIS_HOSTNAME,
-                port=settings.CONSTANCE_REDIS_CONNECTION['port'],
-                decode_responses=True)
+            self.redis_connection = create_redis_connection()
         return self.redis_connection
 
     def _save_agent_data(self, agente_profile, data):

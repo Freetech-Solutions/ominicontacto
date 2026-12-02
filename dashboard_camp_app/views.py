@@ -26,8 +26,8 @@ from django.http import JsonResponse
 from django.views.generic import TemplateView
 
 from ominicontacto_app.models import Campana, AgenteProfile
-from ominicontacto_app.services.redis.connection import create_redis_connection
 from utiles_globales import AddSettingsContextMixin
+from ominicontacto_app.services.redis.connection import create_redis_connection
 
 logger = logging.getLogger(__name__)
 

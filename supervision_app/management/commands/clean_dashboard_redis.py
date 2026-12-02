@@ -26,8 +26,8 @@ from django.core.management.base import BaseCommand
 from apscheduler.schedulers.background import BackgroundScheduler
 from apscheduler.executors.pool import ThreadPoolExecutor
 from apscheduler.triggers.cron import CronTrigger
-
 from ominicontacto_app.services.redis.connection import create_redis_connection
+
 
 logger = logging.getLogger(__name__)
 

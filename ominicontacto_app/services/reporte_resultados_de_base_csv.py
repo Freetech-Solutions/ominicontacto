@@ -32,16 +32,13 @@ from django.conf import settings
 from django.utils.encoding import force_str
 from django.utils.translation import gettext as _
 from ominicontacto_app.utiles import crear_archivo_en_media_root
+from ominicontacto_app.services.redis.connection import create_redis_connection
 
 logger = logging.getLogger(__name__)
 
 
 class ReporteCSV:
-    redis_connection = redis.Redis(
-        host=settings.REDIS_HOSTNAME,
-        port=settings.CONSTANCE_REDIS_CONNECTION['port'],
-        decode_responses=True
-    )
+    redis_connection = create_redis_connection()
 
 
 class CrearArchivoDeReporteCsv(object):

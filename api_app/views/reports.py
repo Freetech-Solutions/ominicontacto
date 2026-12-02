@@ -28,11 +28,11 @@ from rest_framework.views import APIView
 from rest_framework import status
 from api_app.authentication import ExpiringTokenAuthentication
 from api_app.views.permissions import TienePermisoOML
-from ominicontacto_app.services.redis.connection import create_redis_connection
 from ominicontacto_app.services.asterisk.redis_database import CampaignAgentsFamily, AgenteFamily
 from ominicontacto_app.models import Campana
 from ominicontacto_app.utiles import datetime_hora_minima_dia, datetime_hora_maxima_dia
 from reportes_app.models import LlamadaLog, InteractionsSummary, InteractionTransfers
+from ominicontacto_app.services.redis.connection import create_redis_connection
 
 
 class AgentStatusView(APIView):
@@ -45,9 +45,7 @@ class AgentStatusView(APIView):
         campaign = get_object_or_404(Campana, pk=campaign_id)
         campaign_agents = campaign.obtener_agentes().values_list('id', flat=True)
         data = dict.fromkeys(['ready', 'oncall', 'pause'], 0)
-        redis_connection = redis.Redis(
-            host=settings.REDIS_HOSTNAME, port=settings.CONSTANCE_REDIS_CONNECTION['port'],
-            decode_responses=True)
+        redis_connection = create_redis_connection()
         keys_agentes = redis_connection.keys('OML:AGENT:*')
         for key in keys_agentes:
             if int(key.split('OML:AGENT:')[1]) in campaign_agents:

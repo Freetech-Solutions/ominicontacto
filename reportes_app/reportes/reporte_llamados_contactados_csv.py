@@ -45,6 +45,7 @@ from ominicontacto_app.services.estadisticas_campana import EstadisticasBaseCamp
 from ominicontacto_app.services.estadisticas_campana_v2 import EstadisticasServiceV2
 
 from reportes_app.models import LlamadaResumen
+from ominicontacto_app.services.redis.connection import create_redis_connection
 
 logger = logging.getLogger(__name__)
 
@@ -88,11 +89,7 @@ NO_CONECTADO_DESCRIPCION = {
 
 class ReporteCSV:
 
-    redis_connection = redis.Redis(
-        host=settings.REDIS_HOSTNAME,
-        # FIXME: debería existir un setting para REDIS_PORT
-        port=settings.CONSTANCE_REDIS_CONNECTION['port'],
-        decode_responses=True)
+    redis_connection = create_redis_connection()
 
     def _obtener_datos_contacto(self, contacto_id, campos_contacto, contactos_dict):
         contacto = contactos_dict.get(contacto_id, -1)

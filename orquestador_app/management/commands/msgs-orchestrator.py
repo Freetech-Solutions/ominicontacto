@@ -31,6 +31,7 @@ from django.db import models
 
 from redis.asyncio import Redis
 from redis.exceptions import ResponseError
+from ominicontacto_app.services.redis.connection import redis_auth_kwargs
 from ominicontacto_app.services.redis.ha_lock import node_id, run_once
 from orquestador_app.core.facebook.message_handler import (
     facebook_messenger_handler_messages)
@@ -78,7 +79,13 @@ class EventsProcessor(object):
     async def __aenter__(self):
         while not self.shutdown.is_set():
             try:
-                self.redis_client = Redis(host=settings.REDIS_HOSTNAME, decode_responses=True)
+                redis_kwargs = {
+                    'host': settings.REDIS_HOSTNAME,
+                    'port': settings.CONSTANCE_REDIS_CONNECTION.get('port', 6379),
+                    'decode_responses': True,
+                }
+                redis_kwargs.update(redis_auth_kwargs())
+                self.redis_client = Redis(**redis_kwargs)
                 await self.redis_client.ping()
                 logger.info("connect-to-redis %r", self.redis_client)
                 break

@@ -20,9 +20,9 @@ import os
 import logging
 from django.core.management.base import BaseCommand
 
-from ominicontacto_app.services.redis.connection import create_redis_connection
 from reportes_app.services.redis.call_data_generation import CallDataGenerator
 from reportes_app.services.redis.disposition_cache import CampaignDispositionsCache
+from ominicontacto_app.services.redis.connection import create_redis_connection
 
 
 logger = logging.getLogger(__name__)

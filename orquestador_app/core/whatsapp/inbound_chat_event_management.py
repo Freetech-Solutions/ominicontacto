@@ -22,7 +22,6 @@ from asgiref.sync import sync_to_async
 from django.contrib.contenttypes.models import ContentType
 from configuracion_telefonia_app.models import DestinoEntrante
 from ominicontacto_app.models import Campana
-from ominicontacto_app.services.redis.connection import create_redis_connection
 from whatsapp_app.models import ConversacionWhatsapp, MensajeWhatsapp, PlantillaMensaje
 
 from .send_message import (
@@ -34,6 +33,7 @@ from orquestador_app.core.conversation_lock import (
     hold_conversation_lock,
 )
 from orquestador_app.core.notify_agents import send_notify
+from ominicontacto_app.services.redis.connection import create_redis_connection
 
 redis_2 = create_redis_connection(db=2)
 

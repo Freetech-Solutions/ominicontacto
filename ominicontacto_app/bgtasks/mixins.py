@@ -19,6 +19,7 @@ from ominicontacto_app.models import CalificacionCliente
 from reportes_app.models import InteractionsSummary
 from ominicontacto_app.utiles import convert_fecha_datetime
 from channels.db import database_sync_to_async
+from ominicontacto_app.services.redis.connection import create_redis_connection
 
 SEARCH_RECORDINGS_STATUS_QUEUED = "queued"
 SEARCH_RECORDINGS_STATUS_RUNNING = "running"
@@ -46,11 +47,7 @@ class SearchRecordingTaskRegister(object):
 
     @classmethod
     def _connection(cls):
-        return redis.Redis(
-            host=settings.REDIS_HOSTNAME,
-            port=settings.CONSTANCE_REDIS_CONNECTION["port"],
-            decode_responses=True,
-        )
+        return create_redis_connection()
 
     @classmethod
     def store(cls, task_id, user_id, status, result=None, error_message=None):

@@ -24,7 +24,6 @@ from django.conf import settings
 from django.db import models
 from django.utils.translation import gettext as _
 
-from ominicontacto_app.services.redis.connection import create_redis_connection
 from ominicontacto_app.models import (
     AgenteProfile, Pausa, Campana, Blacklist, ConfiguracionDeAgentesDeCampana, QueueMember,
     CampanaAni, PressOneConfig, )
@@ -38,6 +37,7 @@ from configuracion_telefonia_app.models import (
 
 import logging as _logging
 from redis.exceptions import RedisError, ConnectionError
+from ominicontacto_app.services.redis.connection import create_redis_connection
 
 logger = _logging.getLogger(__name__)
 

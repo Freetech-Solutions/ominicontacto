@@ -34,8 +34,8 @@ from ominicontacto_app.services.agent.presence import (
     NON_ACTIVE_STATUSES,
 )
 from ominicontacto_app.services.asterisk.agent_activity import AgentActivityAmiManager
-from ominicontacto_app.services.redis.connection import create_redis_connection
 from ominicontacto_app.services.redis.ha_lock import run_once
+from ominicontacto_app.services.redis.connection import create_redis_connection
 
 logger = logging.getLogger(__name__)
 

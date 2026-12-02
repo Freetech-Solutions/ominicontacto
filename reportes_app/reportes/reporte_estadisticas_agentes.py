@@ -43,9 +43,9 @@ except ImportError:
     ConversacionWhatsapp = None
 
 from ominicontacto_app.services.asterisk.redis_database import AbstractRedisChanelPublisher
-from ominicontacto_app.services.redis.connection import create_redis_connection
 
 import logging as _logging
+from ominicontacto_app.services.redis.connection import create_redis_connection
 
 logger = _logging.getLogger(__name__)
 

@@ -32,6 +32,7 @@ import logging
 
 from api_app.services.storage_service import StorageService
 from ominicontacto_app.models import Contacto
+from ominicontacto_app.services.redis.connection import create_redis_connection
 
 logger = logging.getLogger(__name__)
 
@@ -47,10 +48,7 @@ class GeneracionZipGrabaciones:
             os.makedirs(self.zip_path, mode=0o755)
         self.zip_name = os.path.join(self.zip_path, self._generar_zip_name(self.username))
 
-        self.redis_connection = redis.Redis(
-            host=settings.REDIS_HOSTNAME,
-            port=settings.CONSTANCE_REDIS_CONNECTION['port'],
-            decode_responses=True)
+        self.redis_connection = create_redis_connection()
 
     def genera_zip(self):
         compression = zipfile.ZIP_DEFLATED

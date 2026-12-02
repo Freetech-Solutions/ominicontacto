@@ -108,7 +108,7 @@ from api_app.views.audios import ListadoAudiosView
 from api_app.views.wombat_dialer import (ReiniciarWombat, WombatState, WombatStart, WombatStop,
                                          SupervisionWombatDialerStats)
 from api_app.views.system import (
-    AsteriskQueuesData, NotifyAttendedMultinumCall, NotifyCallBlocked, HealthCheckView)
+    NotifyAttendedMultinumCall, NotifyCallBlocked, HealthCheckView)
 from api_app.views.press_one_tts import PressOneTtsView, PressOneTtsCleanupView
 from api_app.views.press_one_respuesta import PressOneRespuestaView
 

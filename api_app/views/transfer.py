@@ -32,10 +32,10 @@ from rest_framework.authentication import SessionAuthentication
 from api_app.authentication import ExpiringTokenAuthentication
 from api_app.views.permissions import TienePermisoOML
 from ominicontacto_app.models import SupervisorProfile
-from ominicontacto_app.services.redis.connection import create_redis_connection
 from supervision_app.services.voicebot_calls import get_voicebot_call_from_hash
 from reportes_app.agent_activity_dual_write import write_hold_activity_event_v2
 from reportes_app.models import AgentActivityEventV2
+from ominicontacto_app.services.redis.connection import create_redis_connection
 
 logger = logging.getLogger(__name__)
 

@@ -235,10 +235,19 @@ class EventStreamConsumer(object):
 def create_async_redis(db=EVENT_STREAM_DB):
     """Build redis.asyncio client for event streams (DB 2 by default)."""
     from django.conf import settings
+    from ominicontacto_app.services.redis.connection import redis_auth_kwargs
+
     host = getattr(settings, 'REDIS_HOSTNAME', 'redis')
     port = 6379
     try:
         port = settings.CONSTANCE_REDIS_CONNECTION['port']
     except Exception:
         port = int(os.getenv('REDIS_PORT', '6379'))
-    return Redis(host=host, port=port, db=db, decode_responses=True)
+    kwargs = {
+        'host': host,
+        'port': port,
+        'db': db,
+        'decode_responses': True,
+    }
+    kwargs.update(redis_auth_kwargs())
+    return Redis(**kwargs)

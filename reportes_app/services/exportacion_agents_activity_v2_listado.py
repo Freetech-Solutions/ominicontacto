@@ -32,6 +32,7 @@ import redis
 from django.conf import settings
 from django.utils.encoding import force_str
 from django.utils.translation import gettext as _
+from ominicontacto_app.services.redis.connection import create_redis_connection
 
 logger = logging.getLogger(__name__)
 
@@ -160,11 +161,7 @@ def generar_csv_agents_activity_v2_listado(
     Genera el archivo CSV de Listado (agents_activity_v2) y publica progreso
     en Redis (0 y 100).
     """
-    redis_conn = redis.Redis(
-        host=settings.REDIS_HOSTNAME,
-        port=settings.CONSTANCE_REDIS_CONNECTION['port'],
-        decode_responses=True,
-    )
+    redis_conn = create_redis_connection()
 
     try:
         redis_conn.publish(key_task, 0)
