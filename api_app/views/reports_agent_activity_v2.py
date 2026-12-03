@@ -60,6 +60,7 @@ from reportes_app.services.agent_interactions_kpis import (
     get_agent_transfer_in_counts,
     _get_agent_whatsapp_act_avg,
 )
+from reportes_app.services.tarea_exportacion import id_archivo, task_id_valido
 from reportes_app.services.exportacion_agents_activity_v2_listado import (
     KEY_TASK_TEMPLATE,
     generar_csv_agents_activity_v2_listado,
@@ -561,6 +562,11 @@ def _parse_export_filters(request):
             status=status.HTTP_400_BAD_REQUEST,
         )
     task_id = str(task_id).strip()
+    if not task_id_valido(task_id):
+        return None, Response(
+            {'error': _('task_id inválido')},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
 
     desde_str = (data.get('desde') or '').strip()
     hasta_str = (data.get('hasta') or '').strip()
@@ -702,12 +708,12 @@ class ExportarCSVAgentsActivityV2Listado(APIView):
             return err_response
 
         task_id, date_start, date_end, allowed_agent_ids = parsed
-        key_task = KEY_TASK_TEMPLATE.format(task_id=task_id)
+        key_task = KEY_TASK_TEMPLATE.format(user_id=request.user.id, task_id=task_id)
         thread = threading.Thread(
             target=generar_csv_agents_activity_v2_listado,
             kwargs={
                 'key_task': key_task,
-                'task_id': task_id,
+                'task_id': id_archivo(request.user.id, task_id),
                 'date_start': date_start,
                 'date_end': date_end,
                 'allowed_agent_ids': allowed_agent_ids,

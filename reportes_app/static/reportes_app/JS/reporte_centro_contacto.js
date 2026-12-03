@@ -533,7 +533,7 @@
             $csvCanalidadesDescarga.prop('disabled', true);
             $barraCSVCanalidades.removeClass('hidden').find('.progress-bar').width('0%').text('0%');
 
-            var wsPath = '/consumers/reporte_grafico_campana/canalidades_cc/cc/' + taskId;
+            var wsPath = '/consumers/reporte_grafico_campana/canalidades_cc/' + $('#csv_ws_user_id').val() + '/' + taskId;
             if (window.location.protocol === 'https:') {
                 wsPath = 'wss://' + window.location.host + wsPath;
             } else {
@@ -2481,7 +2481,7 @@
             $csvWaMsgDescarga.prop('disabled', true);
             $barraCSVWaMsg.removeClass('hidden').find('.progress-bar').width('0%').text('0%');
 
-            var wsPath = '/consumers/reporte_grafico_campana/wa_mensajes_por_hora/cc/' + taskId;
+            var wsPath = '/consumers/reporte_grafico_campana/wa_mensajes_por_hora/' + $('#csv_ws_user_id').val() + '/' + taskId;
             if (window.location.protocol === 'https:') {
                 wsPath = 'wss://' + window.location.host + wsPath;
             } else {
@@ -2659,7 +2659,7 @@
             $csvWaCampanaDescarga.prop('disabled', true);
             $barraCSVWaCampana.removeClass('hidden').find('.progress-bar').width('0%').text('0%');
 
-            var wsPath = '/consumers/reporte_grafico_campana/wa_mensajes_por_campana/cc/' + taskId;
+            var wsPath = '/consumers/reporte_grafico_campana/wa_mensajes_por_campana/' + $('#csv_ws_user_id').val() + '/' + taskId;
             if (window.location.protocol === 'https:') {
                 wsPath = 'wss://' + window.location.host + wsPath;
             } else {

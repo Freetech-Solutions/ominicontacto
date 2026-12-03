@@ -37,7 +37,7 @@ logger = logging.getLogger(__name__)
 
 DIRECTORIO_REPORTE = 'reporte_centro_contacto'
 PREFIJO_ARCHIVO = 'llamadas_por_mes'
-KEY_TASK_TEMPLATE = 'OML:STATUS_CSV_REPORT:LLAMADAS_POR_MES_CC:cc:{task_id}'
+KEY_TASK_TEMPLATE = 'OML:STATUS_CSV_REPORT:LLAMADAS_POR_MES_CC:{user_id}:{task_id}'
 
 
 def _to_str(value):
@@ -74,7 +74,7 @@ def generar_csv_llamadas_por_mes_centro_contacto(
 ):
     """
     Genera el archivo CSV de Llamadas por mes (Ingresos/Voz/Mes) y publica
-    progreso en Redis (0 y 100). key_task debe ser OML:STATUS_CSV_REPORT:LLAMADAS_POR_MES_CC:cc:{task_id}.  # noqa: E501
+    progreso en Redis (0 y 100). key_task debe ser OML:STATUS_CSV_REPORT:LLAMADAS_POR_MES_CC:{user_id}:{task_id}.  # noqa: E501
     """
     from api_app.views.reports_centro_contacto import obtener_llamadas_por_mes
 

@@ -44,7 +44,8 @@ class ExportCSVInteraccionesPorAgenteAPITest(OMLBaseTest):
 
         self.assertEqual(
             thread_args[0],
-            'OML:STATUS_CSV_REPORT:INTERACCIONES_POR_AGENTE:cc:{0}'.format(task_id),
+            'OML:STATUS_CSV_REPORT:INTERACCIONES_POR_AGENTE:{0}:{1}'.format(
+                self.campana.id, task_id),
         )
         self.assertEqual(thread_args[1], self.campana)
         self.assertTrue(callable(thread_kwargs.get('target')))

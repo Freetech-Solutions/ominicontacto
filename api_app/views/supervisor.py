@@ -759,8 +759,9 @@ class ExportarCSVPerformanceAgentes(ExportarCSVMixin, APIView):
         fecha_hasta = datetime_hora_maxima_dia(convert_fecha_datetime(hasta))
         campana = Campana.objects.get(pk=campana_id)
 
-        key_task = 'OML:STATUS_CSV_REPORT:PERFORMANCE_AGENTES:cc:{0}'.format(
-            task_id
+        # Mismo canal que arma el servidor de websockets: /<clave>/<campana_id>/<task_id>
+        key_task = 'OML:STATUS_CSV_REPORT:PERFORMANCE_AGENTES:{0}:{1}'.format(
+            campana_id, task_id
         )
 
         thread_exportacion = threading.Thread(
@@ -807,8 +808,9 @@ class ExportarCSVInteraccionesPorAgente(ExportarCSVMixin, APIView):
         fecha_hasta = datetime_hora_maxima_dia(convert_fecha_datetime(hasta))
         campana = Campana.objects.get(pk=campana_id)
 
-        key_task = 'OML:STATUS_CSV_REPORT:INTERACCIONES_POR_AGENTE:cc:{0}'.format(
-            task_id
+        # Mismo canal que arma el servidor de websockets: /<clave>/<campana_id>/<task_id>
+        key_task = 'OML:STATUS_CSV_REPORT:INTERACCIONES_POR_AGENTE:{0}:{1}'.format(
+            campana_id, task_id
         )
 
         thread_exportacion = threading.Thread(

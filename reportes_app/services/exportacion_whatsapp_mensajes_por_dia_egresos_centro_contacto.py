@@ -37,7 +37,7 @@ logger = logging.getLogger(__name__)
 
 DIRECTORIO_REPORTE = 'reporte_centro_contacto'
 PREFIJO_ARCHIVO = 'whatsapp_mensajes_por_dia_egresos'
-KEY_TASK_TEMPLATE = 'OML:STATUS_CSV_REPORT:WA_MSG_DIA_EGRESOS_CC:cc:{task_id}'
+KEY_TASK_TEMPLATE = 'OML:STATUS_CSV_REPORT:WA_MSG_DIA_EGRESOS_CC:{user_id}:{task_id}'
 
 
 def _to_str(value):
@@ -71,7 +71,7 @@ def generar_csv_whatsapp_mensajes_por_dia_egresos_centro_contacto(
 ):
     """
     Genera el archivo CSV de Mensajes por día (WhatsApp Egresos) y publica
-    progreso en Redis (0 y 100). key_task debe ser OML:STATUS_CSV_REPORT:WA_MSG_DIA_EGRESOS_CC:cc:{task_id}.  # noqa: E501
+    progreso en Redis (0 y 100). key_task debe ser OML:STATUS_CSV_REPORT:WA_MSG_DIA_EGRESOS_CC:{user_id}:{task_id}.  # noqa: E501
     """
     from api_app.views.reports_centro_contacto import obtener_whatsapp_egresos_mensajes_por_dia
 

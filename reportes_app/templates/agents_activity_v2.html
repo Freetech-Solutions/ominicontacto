@@ -111,6 +111,7 @@
         <div class="tab-content" id="agentsActivityTabsL1Content">
             <div class="tab-pane fade show active" id="tab-listado" role="tabpanel" aria-labelledby="tab-listado-link">
                 <input type="hidden" id="csv_agents_activity_listado_task_id" value="">
+                <input type="hidden" id="csv_ws_user_id" value="{{ request.user.id }}">
                 <div class="d-flex flex-wrap align-items-center mb-3">
                     <input type="button" class="btn btn-outline-primary btn-sm mr-2 mb-2" id="csvAgentsActivityListadoDescarga" value="{% trans 'Generar reporte Listado (CSV)' %}">
                     <a class="btn btn-outline-primary btn-sm hidden mb-2" id="csvAgentsActivityListadoDescargaLink" href="">{% trans 'Descargar Listado (CSV)' %}</a>

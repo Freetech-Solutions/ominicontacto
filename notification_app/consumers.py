@@ -25,6 +25,7 @@ from ominicontacto_app.services.dialer.notification.subscription \
     import DialerStatsSubscriptionManager
 from notification_app.subscriptions import SupervisorNotificationSubscriptionManager
 from supervision_app.services.data_management import SupervisionDataManager
+from reportes_app.services.tarea_exportacion import task_id_valido
 from ominicontacto_app.services.redis.connection import create_redis_connection
 
 logger = logging.getLogger(__name__)
@@ -291,7 +292,7 @@ class ReporteCentroContactoCanalidadesCSVConsumer(AsyncJsonWebsocketConsumer):
     Al conectar envía 'Subscribed!', luego reenvía cada mensaje del canal Redis
     (porcentaje 0-100) al cliente.
     """
-    KEY_TASK_TEMPLATE = 'OML:STATUS_CSV_REPORT:CANALIDADES_CC:cc:{task_id}'
+    KEY_TASK_TEMPLATE = 'OML:STATUS_CSV_REPORT:CANALIDADES_CC:{user_id}:{task_id}'
 
     async def connect(self):
         self.user = self.scope['user']
@@ -301,7 +302,7 @@ class ReporteCentroContactoCanalidadesCSVConsumer(AsyncJsonWebsocketConsumer):
         if not has_perm:
             return await self.close()
         self.task_id = self.scope['url_route']['kwargs'].get('task_id', '')
-        if not self.task_id:
+        if not task_id_valido(self.task_id):
             return await self.close()
         await self.accept()
         await self.send(text_data=SUBSCRIBED_MESSAGE)
@@ -312,7 +313,7 @@ class ReporteCentroContactoCanalidadesCSVConsumer(AsyncJsonWebsocketConsumer):
 
     async def _listen_redis(self):
         loop = asyncio.get_event_loop()
-        key_task = self.KEY_TASK_TEMPLATE.format(task_id=self.task_id)
+        key_task = self.KEY_TASK_TEMPLATE.format(user_id=self.user.id, task_id=self.task_id)
         pubsub = None
         try:
             redis_conn = create_redis_connection(db=0)
@@ -358,7 +359,7 @@ class ReporteCentroContactoCanalidadesEgresosCSVConsumer(AsyncJsonWebsocketConsu
     Al conectar envía 'Subscribed!', luego reenvía cada mensaje del canal Redis
     (porcentaje 0-100) al cliente.
     """
-    KEY_TASK_TEMPLATE = 'OML:STATUS_CSV_REPORT:CANALIDADES_EGRESOS_CC:cc:{task_id}'
+    KEY_TASK_TEMPLATE = 'OML:STATUS_CSV_REPORT:CANALIDADES_EGRESOS_CC:{user_id}:{task_id}'
 
     async def connect(self):
         self.user = self.scope['user']
@@ -368,7 +369,7 @@ class ReporteCentroContactoCanalidadesEgresosCSVConsumer(AsyncJsonWebsocketConsu
         if not has_perm:
             return await self.close()
         self.task_id = self.scope['url_route']['kwargs'].get('task_id', '')
-        if not self.task_id:
+        if not task_id_valido(self.task_id):
             return await self.close()
         await self.accept()
         await self.send(text_data=SUBSCRIBED_MESSAGE)
@@ -379,7 +380,7 @@ class ReporteCentroContactoCanalidadesEgresosCSVConsumer(AsyncJsonWebsocketConsu
 
     async def _listen_redis(self):
         loop = asyncio.get_event_loop()
-        key_task = self.KEY_TASK_TEMPLATE.format(task_id=self.task_id)
+        key_task = self.KEY_TASK_TEMPLATE.format(user_id=self.user.id, task_id=self.task_id)
         pubsub = None
         try:
             redis_conn = create_redis_connection(db=0)
@@ -425,7 +426,7 @@ class ReporteCentroContactoCanalidadesPorHoraCSVConsumer(AsyncJsonWebsocketConsu
     Al conectar envía 'Subscribed!', luego reenvía cada mensaje del canal Redis
     (porcentaje 0-100) al cliente.
     """
-    KEY_TASK_TEMPLATE = 'OML:STATUS_CSV_REPORT:CANALIDADES_POR_HORA_CC:cc:{task_id}'
+    KEY_TASK_TEMPLATE = 'OML:STATUS_CSV_REPORT:CANALIDADES_POR_HORA_CC:{user_id}:{task_id}'
 
     async def connect(self):
         self.user = self.scope['user']
@@ -435,7 +436,7 @@ class ReporteCentroContactoCanalidadesPorHoraCSVConsumer(AsyncJsonWebsocketConsu
         if not has_perm:
             return await self.close()
         self.task_id = self.scope['url_route']['kwargs'].get('task_id', '')
-        if not self.task_id:
+        if not task_id_valido(self.task_id):
             return await self.close()
         await self.accept()
         await self.send(text_data=SUBSCRIBED_MESSAGE)
@@ -446,7 +447,7 @@ class ReporteCentroContactoCanalidadesPorHoraCSVConsumer(AsyncJsonWebsocketConsu
 
     async def _listen_redis(self):
         loop = asyncio.get_event_loop()
-        key_task = self.KEY_TASK_TEMPLATE.format(task_id=self.task_id)
+        key_task = self.KEY_TASK_TEMPLATE.format(user_id=self.user.id, task_id=self.task_id)
         pubsub = None
         try:
             redis_conn = create_redis_connection(db=0)
@@ -492,7 +493,7 @@ class ReporteCentroContactoCanalidadesPorDiaCSVConsumer(AsyncJsonWebsocketConsum
     Al conectar envía 'Subscribed!', luego reenvía cada mensaje del canal Redis
     (porcentaje 0-100) al cliente.
     """
-    KEY_TASK_TEMPLATE = 'OML:STATUS_CSV_REPORT:CANALIDADES_POR_DIA_CC:cc:{task_id}'
+    KEY_TASK_TEMPLATE = 'OML:STATUS_CSV_REPORT:CANALIDADES_POR_DIA_CC:{user_id}:{task_id}'
 
     async def connect(self):
         self.user = self.scope['user']
@@ -502,7 +503,7 @@ class ReporteCentroContactoCanalidadesPorDiaCSVConsumer(AsyncJsonWebsocketConsum
         if not has_perm:
             return await self.close()
         self.task_id = self.scope['url_route']['kwargs'].get('task_id', '')
-        if not self.task_id:
+        if not task_id_valido(self.task_id):
             return await self.close()
         await self.accept()
         await self.send(text_data=SUBSCRIBED_MESSAGE)
@@ -513,7 +514,7 @@ class ReporteCentroContactoCanalidadesPorDiaCSVConsumer(AsyncJsonWebsocketConsum
 
     async def _listen_redis(self):
         loop = asyncio.get_event_loop()
-        key_task = self.KEY_TASK_TEMPLATE.format(task_id=self.task_id)
+        key_task = self.KEY_TASK_TEMPLATE.format(user_id=self.user.id, task_id=self.task_id)
         pubsub = None
         try:
             redis_conn = create_redis_connection(db=0)
@@ -559,7 +560,7 @@ class ReporteCentroContactoCanalidadesPorDiaEgresosCSVConsumer(AsyncJsonWebsocke
     Al conectar envía 'Subscribed!', luego reenvía cada mensaje del canal Redis
     (porcentaje 0-100) al cliente.
     """
-    KEY_TASK_TEMPLATE = 'OML:STATUS_CSV_REPORT:CANALIDADES_POR_DIA_EGRESOS_CC:cc:{task_id}'
+    KEY_TASK_TEMPLATE = 'OML:STATUS_CSV_REPORT:CANALIDADES_POR_DIA_EGRESOS_CC:{user_id}:{task_id}'
 
     async def connect(self):
         self.user = self.scope['user']
@@ -569,7 +570,7 @@ class ReporteCentroContactoCanalidadesPorDiaEgresosCSVConsumer(AsyncJsonWebsocke
         if not has_perm:
             return await self.close()
         self.task_id = self.scope['url_route']['kwargs'].get('task_id', '')
-        if not self.task_id:
+        if not task_id_valido(self.task_id):
             return await self.close()
         await self.accept()
         await self.send(text_data=SUBSCRIBED_MESSAGE)
@@ -580,7 +581,7 @@ class ReporteCentroContactoCanalidadesPorDiaEgresosCSVConsumer(AsyncJsonWebsocke
 
     async def _listen_redis(self):
         loop = asyncio.get_event_loop()
-        key_task = self.KEY_TASK_TEMPLATE.format(task_id=self.task_id)
+        key_task = self.KEY_TASK_TEMPLATE.format(user_id=self.user.id, task_id=self.task_id)
         pubsub = None
         try:
             redis_conn = create_redis_connection(db=0)
@@ -626,7 +627,7 @@ class ReporteCentroContactoCanalidadesPorMesCSVConsumer(AsyncJsonWebsocketConsum
     Al conectar envía 'Subscribed!', luego reenvía cada mensaje del canal Redis
     (porcentaje 0-100) al cliente.
     """
-    KEY_TASK_TEMPLATE = 'OML:STATUS_CSV_REPORT:CANALIDADES_POR_MES_CC:cc:{task_id}'
+    KEY_TASK_TEMPLATE = 'OML:STATUS_CSV_REPORT:CANALIDADES_POR_MES_CC:{user_id}:{task_id}'
 
     async def connect(self):
         self.user = self.scope['user']
@@ -636,7 +637,7 @@ class ReporteCentroContactoCanalidadesPorMesCSVConsumer(AsyncJsonWebsocketConsum
         if not has_perm:
             return await self.close()
         self.task_id = self.scope['url_route']['kwargs'].get('task_id', '')
-        if not self.task_id:
+        if not task_id_valido(self.task_id):
             return await self.close()
         await self.accept()
         await self.send(text_data=SUBSCRIBED_MESSAGE)
@@ -647,7 +648,7 @@ class ReporteCentroContactoCanalidadesPorMesCSVConsumer(AsyncJsonWebsocketConsum
 
     async def _listen_redis(self):
         loop = asyncio.get_event_loop()
-        key_task = self.KEY_TASK_TEMPLATE.format(task_id=self.task_id)
+        key_task = self.KEY_TASK_TEMPLATE.format(user_id=self.user.id, task_id=self.task_id)
         pubsub = None
         try:
             redis_conn = create_redis_connection(db=0)
@@ -693,7 +694,7 @@ class ReporteCentroContactoCanalidadesPorMesEgresosCSVConsumer(AsyncJsonWebsocke
     Al conectar envía 'Subscribed!', luego reenvía cada mensaje del canal Redis
     (porcentaje 0-100) al cliente.
     """
-    KEY_TASK_TEMPLATE = 'OML:STATUS_CSV_REPORT:CANALIDADES_POR_MES_EGRESOS_CC:cc:{task_id}'
+    KEY_TASK_TEMPLATE = 'OML:STATUS_CSV_REPORT:CANALIDADES_POR_MES_EGRESOS_CC:{user_id}:{task_id}'
 
     async def connect(self):
         self.user = self.scope['user']
@@ -703,7 +704,7 @@ class ReporteCentroContactoCanalidadesPorMesEgresosCSVConsumer(AsyncJsonWebsocke
         if not has_perm:
             return await self.close()
         self.task_id = self.scope['url_route']['kwargs'].get('task_id', '')
-        if not self.task_id:
+        if not task_id_valido(self.task_id):
             return await self.close()
         await self.accept()
         await self.send(text_data=SUBSCRIBED_MESSAGE)
@@ -714,7 +715,7 @@ class ReporteCentroContactoCanalidadesPorMesEgresosCSVConsumer(AsyncJsonWebsocke
 
     async def _listen_redis(self):
         loop = asyncio.get_event_loop()
-        key_task = self.KEY_TASK_TEMPLATE.format(task_id=self.task_id)
+        key_task = self.KEY_TASK_TEMPLATE.format(user_id=self.user.id, task_id=self.task_id)
         pubsub = None
         try:
             redis_conn = create_redis_connection(db=0)
@@ -760,7 +761,7 @@ class ReporteCentroContactoCanalidadesPorHoraEgresosCSVConsumer(AsyncJsonWebsock
     Al conectar envía 'Subscribed!', luego reenvía cada mensaje del canal Redis
     (porcentaje 0-100) al cliente.
     """
-    KEY_TASK_TEMPLATE = 'OML:STATUS_CSV_REPORT:CANALIDADES_POR_HORA_EGRESOS_CC:cc:{task_id}'
+    KEY_TASK_TEMPLATE = 'OML:STATUS_CSV_REPORT:CANALIDADES_POR_HORA_EGRESOS_CC:{user_id}:{task_id}'
 
     async def connect(self):
         self.user = self.scope['user']
@@ -770,7 +771,7 @@ class ReporteCentroContactoCanalidadesPorHoraEgresosCSVConsumer(AsyncJsonWebsock
         if not has_perm:
             return await self.close()
         self.task_id = self.scope['url_route']['kwargs'].get('task_id', '')
-        if not self.task_id:
+        if not task_id_valido(self.task_id):
             return await self.close()
         await self.accept()
         await self.send(text_data=SUBSCRIBED_MESSAGE)
@@ -781,7 +782,7 @@ class ReporteCentroContactoCanalidadesPorHoraEgresosCSVConsumer(AsyncJsonWebsock
 
     async def _listen_redis(self):
         loop = asyncio.get_event_loop()
-        key_task = self.KEY_TASK_TEMPLATE.format(task_id=self.task_id)
+        key_task = self.KEY_TASK_TEMPLATE.format(user_id=self.user.id, task_id=self.task_id)
         pubsub = None
         try:
             redis_conn = create_redis_connection(db=0)
@@ -827,7 +828,7 @@ class ReporteCentroContactoWhatsappMensajesPorHoraEgresosCSVConsumer(AsyncJsonWe
     Al conectar envía 'Subscribed!', luego reenvía cada mensaje del canal Redis
     (porcentaje 0-100) al cliente.
     """
-    KEY_TASK_TEMPLATE = 'OML:STATUS_CSV_REPORT:WA_MSG_HORA_EGRESOS_CC:cc:{task_id}'
+    KEY_TASK_TEMPLATE = 'OML:STATUS_CSV_REPORT:WA_MSG_HORA_EGRESOS_CC:{user_id}:{task_id}'
 
     async def connect(self):
         self.user = self.scope['user']
@@ -837,7 +838,7 @@ class ReporteCentroContactoWhatsappMensajesPorHoraEgresosCSVConsumer(AsyncJsonWe
         if not has_perm:
             return await self.close()
         self.task_id = self.scope['url_route']['kwargs'].get('task_id', '')
-        if not self.task_id:
+        if not task_id_valido(self.task_id):
             return await self.close()
         await self.accept()
         await self.send(text_data=SUBSCRIBED_MESSAGE)
@@ -848,7 +849,7 @@ class ReporteCentroContactoWhatsappMensajesPorHoraEgresosCSVConsumer(AsyncJsonWe
 
     async def _listen_redis(self):
         loop = asyncio.get_event_loop()
-        key_task = self.KEY_TASK_TEMPLATE.format(task_id=self.task_id)
+        key_task = self.KEY_TASK_TEMPLATE.format(user_id=self.user.id, task_id=self.task_id)
         pubsub = None
         try:
             redis_conn = create_redis_connection(db=0)
@@ -894,7 +895,7 @@ class ReporteCentroContactoLlamadasAtendidasCSVConsumer(AsyncJsonWebsocketConsum
     Al conectar envía 'Subscribed!', luego reenvía cada mensaje del canal Redis
     (porcentaje 0-100) al cliente.
     """
-    KEY_TASK_TEMPLATE = 'OML:STATUS_CSV_REPORT:LLAMADAS_ATENDIDAS_CC:cc:{task_id}'
+    KEY_TASK_TEMPLATE = 'OML:STATUS_CSV_REPORT:LLAMADAS_ATENDIDAS_CC:{user_id}:{task_id}'
 
     async def connect(self):
         self.user = self.scope['user']
@@ -904,7 +905,7 @@ class ReporteCentroContactoLlamadasAtendidasCSVConsumer(AsyncJsonWebsocketConsum
         if not has_perm:
             return await self.close()
         self.task_id = self.scope['url_route']['kwargs'].get('task_id', '')
-        if not self.task_id:
+        if not task_id_valido(self.task_id):
             return await self.close()
         await self.accept()
         await self.send(text_data=SUBSCRIBED_MESSAGE)
@@ -915,7 +916,7 @@ class ReporteCentroContactoLlamadasAtendidasCSVConsumer(AsyncJsonWebsocketConsum
 
     async def _listen_redis(self):
         loop = asyncio.get_event_loop()
-        key_task = self.KEY_TASK_TEMPLATE.format(task_id=self.task_id)
+        key_task = self.KEY_TASK_TEMPLATE.format(user_id=self.user.id, task_id=self.task_id)
         pubsub = None
         try:
             redis_conn = create_redis_connection(db=0)
@@ -962,7 +963,7 @@ class ReporteCentroContactoLlamadasAtendidasEgresosCSVConsumer(AsyncJsonWebsocke
     Al conectar envía 'Subscribed!', luego reenvía cada mensaje del canal Redis
     (porcentaje 0-100) al cliente.
     """
-    KEY_TASK_TEMPLATE = 'OML:STATUS_CSV_REPORT:LLAMADAS_ATENDIDAS_EGRESOS_CC:cc:{task_id}'
+    KEY_TASK_TEMPLATE = 'OML:STATUS_CSV_REPORT:LLAMADAS_ATENDIDAS_EGRESOS_CC:{user_id}:{task_id}'
 
     async def connect(self):
         self.user = self.scope['user']
@@ -972,7 +973,7 @@ class ReporteCentroContactoLlamadasAtendidasEgresosCSVConsumer(AsyncJsonWebsocke
         if not has_perm:
             return await self.close()
         self.task_id = self.scope['url_route']['kwargs'].get('task_id', '')
-        if not self.task_id:
+        if not task_id_valido(self.task_id):
             return await self.close()
         await self.accept()
         await self.send(text_data=SUBSCRIBED_MESSAGE)
@@ -983,7 +984,7 @@ class ReporteCentroContactoLlamadasAtendidasEgresosCSVConsumer(AsyncJsonWebsocke
 
     async def _listen_redis(self):
         loop = asyncio.get_event_loop()
-        key_task = self.KEY_TASK_TEMPLATE.format(task_id=self.task_id)
+        key_task = self.KEY_TASK_TEMPLATE.format(user_id=self.user.id, task_id=self.task_id)
         pubsub = None
         try:
             redis_conn = create_redis_connection(db=0)
@@ -1030,7 +1031,7 @@ class ReporteCentroContactoLlamadasNoAtendidasCSVConsumer(AsyncJsonWebsocketCons
     Al conectar envía 'Subscribed!', luego reenvía cada mensaje del canal Redis
     (porcentaje 0-100) al cliente.
     """
-    KEY_TASK_TEMPLATE = 'OML:STATUS_CSV_REPORT:LLAMADAS_NO_ATENDIDAS_CC:cc:{task_id}'
+    KEY_TASK_TEMPLATE = 'OML:STATUS_CSV_REPORT:LLAMADAS_NO_ATENDIDAS_CC:{user_id}:{task_id}'
 
     async def connect(self):
         self.user = self.scope['user']
@@ -1040,7 +1041,7 @@ class ReporteCentroContactoLlamadasNoAtendidasCSVConsumer(AsyncJsonWebsocketCons
         if not has_perm:
             return await self.close()
         self.task_id = self.scope['url_route']['kwargs'].get('task_id', '')
-        if not self.task_id:
+        if not task_id_valido(self.task_id):
             return await self.close()
         await self.accept()
         await self.send(text_data=SUBSCRIBED_MESSAGE)
@@ -1051,7 +1052,7 @@ class ReporteCentroContactoLlamadasNoAtendidasCSVConsumer(AsyncJsonWebsocketCons
 
     async def _listen_redis(self):
         loop = asyncio.get_event_loop()
-        key_task = self.KEY_TASK_TEMPLATE.format(task_id=self.task_id)
+        key_task = self.KEY_TASK_TEMPLATE.format(user_id=self.user.id, task_id=self.task_id)
         pubsub = None
         try:
             redis_conn = create_redis_connection(db=0)
@@ -1098,7 +1099,7 @@ class ReporteCentroContactoLlamadasNoAtendidasEgresosCSVConsumer(AsyncJsonWebsoc
     Al conectar envía 'Subscribed!', luego reenvía cada mensaje del canal Redis
     (porcentaje 0-100) al cliente.
     """
-    KEY_TASK_TEMPLATE = 'OML:STATUS_CSV_REPORT:LLAMADAS_NO_ATENDIDAS_EGRESOS_CC:cc:{task_id}'
+    KEY_TASK_TEMPLATE = 'OML:STATUS_CSV_REPORT:LLAMADAS_NO_ATENDIDAS_EGRESOS_CC:{user_id}:{task_id}'
 
     async def connect(self):
         self.user = self.scope['user']
@@ -1108,7 +1109,7 @@ class ReporteCentroContactoLlamadasNoAtendidasEgresosCSVConsumer(AsyncJsonWebsoc
         if not has_perm:
             return await self.close()
         self.task_id = self.scope['url_route']['kwargs'].get('task_id', '')
-        if not self.task_id:
+        if not task_id_valido(self.task_id):
             return await self.close()
         await self.accept()
         await self.send(text_data=SUBSCRIBED_MESSAGE)
@@ -1119,7 +1120,7 @@ class ReporteCentroContactoLlamadasNoAtendidasEgresosCSVConsumer(AsyncJsonWebsoc
 
     async def _listen_redis(self):
         loop = asyncio.get_event_loop()
-        key_task = self.KEY_TASK_TEMPLATE.format(task_id=self.task_id)
+        key_task = self.KEY_TASK_TEMPLATE.format(user_id=self.user.id, task_id=self.task_id)
         pubsub = None
         try:
             redis_conn = create_redis_connection(db=0)
@@ -1166,7 +1167,7 @@ class ReporteCentroContactoLlamadasVozCSVConsumer(AsyncJsonWebsocketConsumer):
     Al conectar envía 'Subscribed!', luego reenvía cada mensaje del canal Redis
     (porcentaje 0-100) al cliente.
     """
-    KEY_TASK_TEMPLATE = 'OML:STATUS_CSV_REPORT:LLAMADAS_VOZ_CC:cc:{task_id}'
+    KEY_TASK_TEMPLATE = 'OML:STATUS_CSV_REPORT:LLAMADAS_VOZ_CC:{user_id}:{task_id}'
 
     async def connect(self):
         self.user = self.scope['user']
@@ -1176,7 +1177,7 @@ class ReporteCentroContactoLlamadasVozCSVConsumer(AsyncJsonWebsocketConsumer):
         if not has_perm:
             return await self.close()
         self.task_id = self.scope['url_route']['kwargs'].get('task_id', '')
-        if not self.task_id:
+        if not task_id_valido(self.task_id):
             return await self.close()
         await self.accept()
         await self.send(text_data=SUBSCRIBED_MESSAGE)
@@ -1187,7 +1188,7 @@ class ReporteCentroContactoLlamadasVozCSVConsumer(AsyncJsonWebsocketConsumer):
 
     async def _listen_redis(self):
         loop = asyncio.get_event_loop()
-        key_task = self.KEY_TASK_TEMPLATE.format(task_id=self.task_id)
+        key_task = self.KEY_TASK_TEMPLATE.format(user_id=self.user.id, task_id=self.task_id)
         pubsub = None
         try:
             redis_conn = create_redis_connection(db=0)
@@ -1234,7 +1235,7 @@ class ReporteCentroContactoLlamadasVozEgresosCSVConsumer(AsyncJsonWebsocketConsu
     Al conectar envía 'Subscribed!', luego reenvía cada mensaje del canal Redis
     (porcentaje 0-100) al cliente.
     """
-    KEY_TASK_TEMPLATE = 'OML:STATUS_CSV_REPORT:LLAMADAS_VOZ_EGRESOS_CC:cc:{task_id}'
+    KEY_TASK_TEMPLATE = 'OML:STATUS_CSV_REPORT:LLAMADAS_VOZ_EGRESOS_CC:{user_id}:{task_id}'
 
     async def connect(self):
         self.user = self.scope['user']
@@ -1244,7 +1245,7 @@ class ReporteCentroContactoLlamadasVozEgresosCSVConsumer(AsyncJsonWebsocketConsu
         if not has_perm:
             return await self.close()
         self.task_id = self.scope['url_route']['kwargs'].get('task_id', '')
-        if not self.task_id:
+        if not task_id_valido(self.task_id):
             return await self.close()
         await self.accept()
         await self.send(text_data=SUBSCRIBED_MESSAGE)
@@ -1255,7 +1256,7 @@ class ReporteCentroContactoLlamadasVozEgresosCSVConsumer(AsyncJsonWebsocketConsu
 
     async def _listen_redis(self):
         loop = asyncio.get_event_loop()
-        key_task = self.KEY_TASK_TEMPLATE.format(task_id=self.task_id)
+        key_task = self.KEY_TASK_TEMPLATE.format(user_id=self.user.id, task_id=self.task_id)
         pubsub = None
         try:
             redis_conn = create_redis_connection(db=0)
@@ -1302,7 +1303,7 @@ class ReporteCentroContactoLlamadasPorHoraCSVConsumer(AsyncJsonWebsocketConsumer
     Al conectar envía 'Subscribed!', luego reenvía cada mensaje del canal Redis
     (porcentaje 0-100) al cliente.
     """
-    KEY_TASK_TEMPLATE = 'OML:STATUS_CSV_REPORT:LLAMADAS_POR_HORA_CC:cc:{task_id}'
+    KEY_TASK_TEMPLATE = 'OML:STATUS_CSV_REPORT:LLAMADAS_POR_HORA_CC:{user_id}:{task_id}'
 
     async def connect(self):
         self.user = self.scope['user']
@@ -1312,7 +1313,7 @@ class ReporteCentroContactoLlamadasPorHoraCSVConsumer(AsyncJsonWebsocketConsumer
         if not has_perm:
             return await self.close()
         self.task_id = self.scope['url_route']['kwargs'].get('task_id', '')
-        if not self.task_id:
+        if not task_id_valido(self.task_id):
             return await self.close()
         await self.accept()
         await self.send(text_data=SUBSCRIBED_MESSAGE)
@@ -1323,7 +1324,7 @@ class ReporteCentroContactoLlamadasPorHoraCSVConsumer(AsyncJsonWebsocketConsumer
 
     async def _listen_redis(self):
         loop = asyncio.get_event_loop()
-        key_task = self.KEY_TASK_TEMPLATE.format(task_id=self.task_id)
+        key_task = self.KEY_TASK_TEMPLATE.format(user_id=self.user.id, task_id=self.task_id)
         pubsub = None
         try:
             redis_conn = create_redis_connection(db=0)
@@ -1370,7 +1371,7 @@ class ReporteCentroContactoLlamadasPorHoraEgresosCSVConsumer(AsyncJsonWebsocketC
     Al conectar envía 'Subscribed!', luego reenvía cada mensaje del canal Redis
     (porcentaje 0-100) al cliente.
     """
-    KEY_TASK_TEMPLATE = 'OML:STATUS_CSV_REPORT:LLAMADAS_POR_HORA_EGRESOS_CC:cc:{task_id}'
+    KEY_TASK_TEMPLATE = 'OML:STATUS_CSV_REPORT:LLAMADAS_POR_HORA_EGRESOS_CC:{user_id}:{task_id}'
 
     async def connect(self):
         self.user = self.scope['user']
@@ -1380,7 +1381,7 @@ class ReporteCentroContactoLlamadasPorHoraEgresosCSVConsumer(AsyncJsonWebsocketC
         if not has_perm:
             return await self.close()
         self.task_id = self.scope['url_route']['kwargs'].get('task_id', '')
-        if not self.task_id:
+        if not task_id_valido(self.task_id):
             return await self.close()
         await self.accept()
         await self.send(text_data=SUBSCRIBED_MESSAGE)
@@ -1391,7 +1392,7 @@ class ReporteCentroContactoLlamadasPorHoraEgresosCSVConsumer(AsyncJsonWebsocketC
 
     async def _listen_redis(self):
         loop = asyncio.get_event_loop()
-        key_task = self.KEY_TASK_TEMPLATE.format(task_id=self.task_id)
+        key_task = self.KEY_TASK_TEMPLATE.format(user_id=self.user.id, task_id=self.task_id)
         pubsub = None
         try:
             redis_conn = create_redis_connection(db=0)
@@ -1438,7 +1439,7 @@ class ReporteCentroContactoLlamadasPorDiaCSVConsumer(AsyncJsonWebsocketConsumer)
     Al conectar envía 'Subscribed!', luego reenvía cada mensaje del canal Redis
     (porcentaje 0-100) al cliente.
     """
-    KEY_TASK_TEMPLATE = 'OML:STATUS_CSV_REPORT:LLAMADAS_POR_DIA_CC:cc:{task_id}'
+    KEY_TASK_TEMPLATE = 'OML:STATUS_CSV_REPORT:LLAMADAS_POR_DIA_CC:{user_id}:{task_id}'
 
     async def connect(self):
         self.user = self.scope['user']
@@ -1448,7 +1449,7 @@ class ReporteCentroContactoLlamadasPorDiaCSVConsumer(AsyncJsonWebsocketConsumer)
         if not has_perm:
             return await self.close()
         self.task_id = self.scope['url_route']['kwargs'].get('task_id', '')
-        if not self.task_id:
+        if not task_id_valido(self.task_id):
             return await self.close()
         await self.accept()
         await self.send(text_data=SUBSCRIBED_MESSAGE)
@@ -1459,7 +1460,7 @@ class ReporteCentroContactoLlamadasPorDiaCSVConsumer(AsyncJsonWebsocketConsumer)
 
     async def _listen_redis(self):
         loop = asyncio.get_event_loop()
-        key_task = self.KEY_TASK_TEMPLATE.format(task_id=self.task_id)
+        key_task = self.KEY_TASK_TEMPLATE.format(user_id=self.user.id, task_id=self.task_id)
         pubsub = None
         try:
             redis_conn = create_redis_connection(db=0)
@@ -1506,7 +1507,7 @@ class ReporteCentroContactoLlamadasPorDiaEgresosCSVConsumer(AsyncJsonWebsocketCo
     Al conectar envía 'Subscribed!', luego reenvía cada mensaje del canal Redis
     (porcentaje 0-100) al cliente.
     """
-    KEY_TASK_TEMPLATE = 'OML:STATUS_CSV_REPORT:LLAMADAS_POR_DIA_EGRESOS_CC:cc:{task_id}'
+    KEY_TASK_TEMPLATE = 'OML:STATUS_CSV_REPORT:LLAMADAS_POR_DIA_EGRESOS_CC:{user_id}:{task_id}'
 
     async def connect(self):
         self.user = self.scope['user']
@@ -1516,7 +1517,7 @@ class ReporteCentroContactoLlamadasPorDiaEgresosCSVConsumer(AsyncJsonWebsocketCo
         if not has_perm:
             return await self.close()
         self.task_id = self.scope['url_route']['kwargs'].get('task_id', '')
-        if not self.task_id:
+        if not task_id_valido(self.task_id):
             return await self.close()
         await self.accept()
         await self.send(text_data=SUBSCRIBED_MESSAGE)
@@ -1527,7 +1528,7 @@ class ReporteCentroContactoLlamadasPorDiaEgresosCSVConsumer(AsyncJsonWebsocketCo
 
     async def _listen_redis(self):
         loop = asyncio.get_event_loop()
-        key_task = self.KEY_TASK_TEMPLATE.format(task_id=self.task_id)
+        key_task = self.KEY_TASK_TEMPLATE.format(user_id=self.user.id, task_id=self.task_id)
         pubsub = None
         try:
             redis_conn = create_redis_connection(db=0)
@@ -1574,7 +1575,7 @@ class ReporteCentroContactoLlamadasPorMesCSVConsumer(AsyncJsonWebsocketConsumer)
     Al conectar envía 'Subscribed!', luego reenvía cada mensaje del canal Redis
     (porcentaje 0-100) al cliente.
     """
-    KEY_TASK_TEMPLATE = 'OML:STATUS_CSV_REPORT:LLAMADAS_POR_MES_CC:cc:{task_id}'
+    KEY_TASK_TEMPLATE = 'OML:STATUS_CSV_REPORT:LLAMADAS_POR_MES_CC:{user_id}:{task_id}'
 
     async def connect(self):
         self.user = self.scope['user']
@@ -1584,7 +1585,7 @@ class ReporteCentroContactoLlamadasPorMesCSVConsumer(AsyncJsonWebsocketConsumer)
         if not has_perm:
             return await self.close()
         self.task_id = self.scope['url_route']['kwargs'].get('task_id', '')
-        if not self.task_id:
+        if not task_id_valido(self.task_id):
             return await self.close()
         await self.accept()
         await self.send(text_data=SUBSCRIBED_MESSAGE)
@@ -1595,7 +1596,7 @@ class ReporteCentroContactoLlamadasPorMesCSVConsumer(AsyncJsonWebsocketConsumer)
 
     async def _listen_redis(self):
         loop = asyncio.get_event_loop()
-        key_task = self.KEY_TASK_TEMPLATE.format(task_id=self.task_id)
+        key_task = self.KEY_TASK_TEMPLATE.format(user_id=self.user.id, task_id=self.task_id)
         pubsub = None
         try:
             redis_conn = create_redis_connection(db=0)
@@ -1642,7 +1643,7 @@ class ReporteCentroContactoLlamadasPorMesEgresosCSVConsumer(AsyncJsonWebsocketCo
     Al conectar envía 'Subscribed!', luego reenvía cada mensaje del canal Redis
     (porcentaje 0-100) al cliente.
     """
-    KEY_TASK_TEMPLATE = 'OML:STATUS_CSV_REPORT:LLAMADAS_POR_MES_EGRESOS_CC:cc:{task_id}'
+    KEY_TASK_TEMPLATE = 'OML:STATUS_CSV_REPORT:LLAMADAS_POR_MES_EGRESOS_CC:{user_id}:{task_id}'
 
     async def connect(self):
         self.user = self.scope['user']
@@ -1652,7 +1653,7 @@ class ReporteCentroContactoLlamadasPorMesEgresosCSVConsumer(AsyncJsonWebsocketCo
         if not has_perm:
             return await self.close()
         self.task_id = self.scope['url_route']['kwargs'].get('task_id', '')
-        if not self.task_id:
+        if not task_id_valido(self.task_id):
             return await self.close()
         await self.accept()
         await self.send(text_data=SUBSCRIBED_MESSAGE)
@@ -1663,7 +1664,7 @@ class ReporteCentroContactoLlamadasPorMesEgresosCSVConsumer(AsyncJsonWebsocketCo
 
     async def _listen_redis(self):
         loop = asyncio.get_event_loop()
-        key_task = self.KEY_TASK_TEMPLATE.format(task_id=self.task_id)
+        key_task = self.KEY_TASK_TEMPLATE.format(user_id=self.user.id, task_id=self.task_id)
         pubsub = None
         try:
             redis_conn = create_redis_connection(db=0)
@@ -1710,7 +1711,7 @@ class ReporteCentroContactoConversacionesRespondidasCSVConsumer(AsyncJsonWebsock
     Al conectar envía 'Subscribed!', luego reenvía cada mensaje del canal Redis
     (porcentaje 0-100) al cliente.
     """
-    KEY_TASK_TEMPLATE = 'OML:STATUS_CSV_REPORT:CONV_RESP_CC:cc:{task_id}'
+    KEY_TASK_TEMPLATE = 'OML:STATUS_CSV_REPORT:CONV_RESP_CC:{user_id}:{task_id}'
 
     async def connect(self):
         self.user = self.scope['user']
@@ -1720,7 +1721,7 @@ class ReporteCentroContactoConversacionesRespondidasCSVConsumer(AsyncJsonWebsock
         if not has_perm:
             return await self.close()
         self.task_id = self.scope['url_route']['kwargs'].get('task_id', '')
-        if not self.task_id:
+        if not task_id_valido(self.task_id):
             return await self.close()
         await self.accept()
         await self.send(text_data=SUBSCRIBED_MESSAGE)
@@ -1731,7 +1732,7 @@ class ReporteCentroContactoConversacionesRespondidasCSVConsumer(AsyncJsonWebsock
 
     async def _listen_redis(self):
         loop = asyncio.get_event_loop()
-        key_task = self.KEY_TASK_TEMPLATE.format(task_id=self.task_id)
+        key_task = self.KEY_TASK_TEMPLATE.format(user_id=self.user.id, task_id=self.task_id)
         pubsub = None
         try:
             redis_conn = create_redis_connection(db=0)
@@ -1778,7 +1779,7 @@ class ReporteCentroContactoConversacionesRespondidasEgresosCSVConsumer(AsyncJson
     Al conectar envía 'Subscribed!', luego reenvía cada mensaje del canal Redis
     (porcentaje 0-100) al cliente.
     """
-    KEY_TASK_TEMPLATE = 'OML:STATUS_CSV_REPORT:CONV_RESP_EGRESOS_CC:cc:{task_id}'
+    KEY_TASK_TEMPLATE = 'OML:STATUS_CSV_REPORT:CONV_RESP_EGRESOS_CC:{user_id}:{task_id}'
 
     async def connect(self):
         self.user = self.scope['user']
@@ -1788,7 +1789,7 @@ class ReporteCentroContactoConversacionesRespondidasEgresosCSVConsumer(AsyncJson
         if not has_perm:
             return await self.close()
         self.task_id = self.scope['url_route']['kwargs'].get('task_id', '')
-        if not self.task_id:
+        if not task_id_valido(self.task_id):
             return await self.close()
         await self.accept()
         await self.send(text_data=SUBSCRIBED_MESSAGE)
@@ -1799,7 +1800,7 @@ class ReporteCentroContactoConversacionesRespondidasEgresosCSVConsumer(AsyncJson
 
     async def _listen_redis(self):
         loop = asyncio.get_event_loop()
-        key_task = self.KEY_TASK_TEMPLATE.format(task_id=self.task_id)
+        key_task = self.KEY_TASK_TEMPLATE.format(user_id=self.user.id, task_id=self.task_id)
         pubsub = None
         try:
             redis_conn = create_redis_connection(db=0)
@@ -1846,7 +1847,7 @@ class ReporteCentroContactoConversacionesNoRespondidasCSVConsumer(AsyncJsonWebso
     Al conectar envía 'Subscribed!', luego reenvía cada mensaje del canal Redis
     (porcentaje 0-100) al cliente.
     """
-    KEY_TASK_TEMPLATE = 'OML:STATUS_CSV_REPORT:CONV_NO_RESP_CC:cc:{task_id}'
+    KEY_TASK_TEMPLATE = 'OML:STATUS_CSV_REPORT:CONV_NO_RESP_CC:{user_id}:{task_id}'
 
     async def connect(self):
         self.user = self.scope['user']
@@ -1856,7 +1857,7 @@ class ReporteCentroContactoConversacionesNoRespondidasCSVConsumer(AsyncJsonWebso
         if not has_perm:
             return await self.close()
         self.task_id = self.scope['url_route']['kwargs'].get('task_id', '')
-        if not self.task_id:
+        if not task_id_valido(self.task_id):
             return await self.close()
         await self.accept()
         await self.send(text_data=SUBSCRIBED_MESSAGE)
@@ -1867,7 +1868,7 @@ class ReporteCentroContactoConversacionesNoRespondidasCSVConsumer(AsyncJsonWebso
 
     async def _listen_redis(self):
         loop = asyncio.get_event_loop()
-        key_task = self.KEY_TASK_TEMPLATE.format(task_id=self.task_id)
+        key_task = self.KEY_TASK_TEMPLATE.format(user_id=self.user.id, task_id=self.task_id)
         pubsub = None
         try:
             redis_conn = create_redis_connection(db=0)
@@ -1914,7 +1915,7 @@ class ReporteCentroContactoConversacionesNoRespondidasEgresosCSVConsumer(AsyncJs
     Al conectar envía 'Subscribed!', luego reenvía cada mensaje del canal Redis
     (porcentaje 0-100) al cliente.
     """
-    KEY_TASK_TEMPLATE = 'OML:STATUS_CSV_REPORT:CONV_NO_RESP_EGRESOS_CC:cc:{task_id}'
+    KEY_TASK_TEMPLATE = 'OML:STATUS_CSV_REPORT:CONV_NO_RESP_EGRESOS_CC:{user_id}:{task_id}'
 
     async def connect(self):
         self.user = self.scope['user']
@@ -1924,7 +1925,7 @@ class ReporteCentroContactoConversacionesNoRespondidasEgresosCSVConsumer(AsyncJs
         if not has_perm:
             return await self.close()
         self.task_id = self.scope['url_route']['kwargs'].get('task_id', '')
-        if not self.task_id:
+        if not task_id_valido(self.task_id):
             return await self.close()
         await self.accept()
         await self.send(text_data=SUBSCRIBED_MESSAGE)
@@ -1935,7 +1936,7 @@ class ReporteCentroContactoConversacionesNoRespondidasEgresosCSVConsumer(AsyncJs
 
     async def _listen_redis(self):
         loop = asyncio.get_event_loop()
-        key_task = self.KEY_TASK_TEMPLATE.format(task_id=self.task_id)
+        key_task = self.KEY_TASK_TEMPLATE.format(user_id=self.user.id, task_id=self.task_id)
         pubsub = None
         try:
             redis_conn = create_redis_connection(db=0)
@@ -1982,7 +1983,7 @@ class ReporteCentroContactoWhatsappMensajesPorCampanaCSVConsumer(AsyncJsonWebsoc
     Al conectar envía 'Subscribed!', luego reenvía cada mensaje del canal Redis
     (porcentaje 0-100) al cliente.
     """
-    KEY_TASK_TEMPLATE = 'OML:STATUS_CSV_REPORT:WA_MSG_CAMPANA:cc:{task_id}'
+    KEY_TASK_TEMPLATE = 'OML:STATUS_CSV_REPORT:WA_MSG_CAMPANA:{user_id}:{task_id}'
 
     async def connect(self):
         self.user = self.scope['user']
@@ -1992,7 +1993,7 @@ class ReporteCentroContactoWhatsappMensajesPorCampanaCSVConsumer(AsyncJsonWebsoc
         if not has_perm:
             return await self.close()
         self.task_id = self.scope['url_route']['kwargs'].get('task_id', '')
-        if not self.task_id:
+        if not task_id_valido(self.task_id):
             return await self.close()
         await self.accept()
         await self.send(text_data=SUBSCRIBED_MESSAGE)
@@ -2003,7 +2004,7 @@ class ReporteCentroContactoWhatsappMensajesPorCampanaCSVConsumer(AsyncJsonWebsoc
 
     async def _listen_redis(self):
         loop = asyncio.get_event_loop()
-        key_task = self.KEY_TASK_TEMPLATE.format(task_id=self.task_id)
+        key_task = self.KEY_TASK_TEMPLATE.format(user_id=self.user.id, task_id=self.task_id)
         pubsub = None
         try:
             redis_conn = create_redis_connection(db=0)
@@ -2050,7 +2051,7 @@ class ReporteCentroContactoWhatsappMensajesPorCampanaEgresosCSVConsumer(AsyncJso
     Al conectar envía 'Subscribed!', luego reenvía cada mensaje del canal Redis
     (porcentaje 0-100) al cliente.
     """
-    KEY_TASK_TEMPLATE = 'OML:STATUS_CSV_REPORT:WA_MSG_CAMPANA_EGRESOS_CC:cc:{task_id}'
+    KEY_TASK_TEMPLATE = 'OML:STATUS_CSV_REPORT:WA_MSG_CAMPANA_EGRESOS_CC:{user_id}:{task_id}'
 
     async def connect(self):
         self.user = self.scope['user']
@@ -2060,7 +2061,7 @@ class ReporteCentroContactoWhatsappMensajesPorCampanaEgresosCSVConsumer(AsyncJso
         if not has_perm:
             return await self.close()
         self.task_id = self.scope['url_route']['kwargs'].get('task_id', '')
-        if not self.task_id:
+        if not task_id_valido(self.task_id):
             return await self.close()
         await self.accept()
         await self.send(text_data=SUBSCRIBED_MESSAGE)
@@ -2071,7 +2072,7 @@ class ReporteCentroContactoWhatsappMensajesPorCampanaEgresosCSVConsumer(AsyncJso
 
     async def _listen_redis(self):
         loop = asyncio.get_event_loop()
-        key_task = self.KEY_TASK_TEMPLATE.format(task_id=self.task_id)
+        key_task = self.KEY_TASK_TEMPLATE.format(user_id=self.user.id, task_id=self.task_id)
         pubsub = None
         try:
             redis_conn = create_redis_connection(db=0)
@@ -2118,7 +2119,7 @@ class ReporteCentroContactoWhatsappMensajesPorDiaCSVConsumer(AsyncJsonWebsocketC
     Al conectar envía 'Subscribed!', luego reenvía cada mensaje del canal Redis
     (porcentaje 0-100) al cliente.
     """
-    KEY_TASK_TEMPLATE = 'OML:STATUS_CSV_REPORT:WA_MSG_DIA:cc:{task_id}'
+    KEY_TASK_TEMPLATE = 'OML:STATUS_CSV_REPORT:WA_MSG_DIA:{user_id}:{task_id}'
 
     async def connect(self):
         self.user = self.scope['user']
@@ -2128,7 +2129,7 @@ class ReporteCentroContactoWhatsappMensajesPorDiaCSVConsumer(AsyncJsonWebsocketC
         if not has_perm:
             return await self.close()
         self.task_id = self.scope['url_route']['kwargs'].get('task_id', '')
-        if not self.task_id:
+        if not task_id_valido(self.task_id):
             return await self.close()
         await self.accept()
         await self.send(text_data=SUBSCRIBED_MESSAGE)
@@ -2139,7 +2140,7 @@ class ReporteCentroContactoWhatsappMensajesPorDiaCSVConsumer(AsyncJsonWebsocketC
 
     async def _listen_redis(self):
         loop = asyncio.get_event_loop()
-        key_task = self.KEY_TASK_TEMPLATE.format(task_id=self.task_id)
+        key_task = self.KEY_TASK_TEMPLATE.format(user_id=self.user.id, task_id=self.task_id)
         pubsub = None
         try:
             redis_conn = create_redis_connection(db=0)
@@ -2186,7 +2187,7 @@ class ReporteCentroContactoWhatsappMensajesPorDiaEgresosCSVConsumer(AsyncJsonWeb
     Al conectar envía 'Subscribed!', luego reenvía cada mensaje del canal Redis
     (porcentaje 0-100) al cliente.
     """
-    KEY_TASK_TEMPLATE = 'OML:STATUS_CSV_REPORT:WA_MSG_DIA_EGRESOS_CC:cc:{task_id}'
+    KEY_TASK_TEMPLATE = 'OML:STATUS_CSV_REPORT:WA_MSG_DIA_EGRESOS_CC:{user_id}:{task_id}'
 
     async def connect(self):
         self.user = self.scope['user']
@@ -2196,7 +2197,7 @@ class ReporteCentroContactoWhatsappMensajesPorDiaEgresosCSVConsumer(AsyncJsonWeb
         if not has_perm:
             return await self.close()
         self.task_id = self.scope['url_route']['kwargs'].get('task_id', '')
-        if not self.task_id:
+        if not task_id_valido(self.task_id):
             return await self.close()
         await self.accept()
         await self.send(text_data=SUBSCRIBED_MESSAGE)
@@ -2207,7 +2208,7 @@ class ReporteCentroContactoWhatsappMensajesPorDiaEgresosCSVConsumer(AsyncJsonWeb
 
     async def _listen_redis(self):
         loop = asyncio.get_event_loop()
-        key_task = self.KEY_TASK_TEMPLATE.format(task_id=self.task_id)
+        key_task = self.KEY_TASK_TEMPLATE.format(user_id=self.user.id, task_id=self.task_id)
         pubsub = None
         try:
             redis_conn = create_redis_connection(db=0)
@@ -2254,7 +2255,7 @@ class ReporteCentroContactoWhatsappMensajesPorMesCSVConsumer(AsyncJsonWebsocketC
     Al conectar envía 'Subscribed!', luego reenvía cada mensaje del canal Redis
     (porcentaje 0-100) al cliente.
     """
-    KEY_TASK_TEMPLATE = 'OML:STATUS_CSV_REPORT:WA_MSG_MES:cc:{task_id}'
+    KEY_TASK_TEMPLATE = 'OML:STATUS_CSV_REPORT:WA_MSG_MES:{user_id}:{task_id}'
 
     async def connect(self):
         self.user = self.scope['user']
@@ -2264,7 +2265,7 @@ class ReporteCentroContactoWhatsappMensajesPorMesCSVConsumer(AsyncJsonWebsocketC
         if not has_perm:
             return await self.close()
         self.task_id = self.scope['url_route']['kwargs'].get('task_id', '')
-        if not self.task_id:
+        if not task_id_valido(self.task_id):
             return await self.close()
         await self.accept()
         await self.send(text_data=SUBSCRIBED_MESSAGE)
@@ -2275,7 +2276,7 @@ class ReporteCentroContactoWhatsappMensajesPorMesCSVConsumer(AsyncJsonWebsocketC
 
     async def _listen_redis(self):
         loop = asyncio.get_event_loop()
-        key_task = self.KEY_TASK_TEMPLATE.format(task_id=self.task_id)
+        key_task = self.KEY_TASK_TEMPLATE.format(user_id=self.user.id, task_id=self.task_id)
         pubsub = None
         try:
             redis_conn = create_redis_connection(db=0)
@@ -2322,7 +2323,7 @@ class ReporteCentroContactoWhatsappMensajesPorMesEgresosCSVConsumer(AsyncJsonWeb
     Al conectar envía 'Subscribed!', luego reenvía cada mensaje del canal Redis
     (porcentaje 0-100) al cliente.
     """
-    KEY_TASK_TEMPLATE = 'OML:STATUS_CSV_REPORT:WA_MSG_MES_EGRESOS_CC:cc:{task_id}'
+    KEY_TASK_TEMPLATE = 'OML:STATUS_CSV_REPORT:WA_MSG_MES_EGRESOS_CC:{user_id}:{task_id}'
 
     async def connect(self):
         self.user = self.scope['user']
@@ -2332,7 +2333,7 @@ class ReporteCentroContactoWhatsappMensajesPorMesEgresosCSVConsumer(AsyncJsonWeb
         if not has_perm:
             return await self.close()
         self.task_id = self.scope['url_route']['kwargs'].get('task_id', '')
-        if not self.task_id:
+        if not task_id_valido(self.task_id):
             return await self.close()
         await self.accept()
         await self.send(text_data=SUBSCRIBED_MESSAGE)
@@ -2343,7 +2344,7 @@ class ReporteCentroContactoWhatsappMensajesPorMesEgresosCSVConsumer(AsyncJsonWeb
 
     async def _listen_redis(self):
         loop = asyncio.get_event_loop()
-        key_task = self.KEY_TASK_TEMPLATE.format(task_id=self.task_id)
+        key_task = self.KEY_TASK_TEMPLATE.format(user_id=self.user.id, task_id=self.task_id)
         pubsub = None
         try:
             redis_conn = create_redis_connection(db=0)
@@ -2390,7 +2391,7 @@ class ReporteAgentsActivityListadoCSVConsumer(AsyncJsonWebsocketConsumer):
     Al conectar envía 'Subscribed!', luego reenvía cada mensaje del canal Redis
     (porcentaje 0-100) al cliente.
     """
-    KEY_TASK_TEMPLATE = 'OML:STATUS_CSV_REPORT:AGENTS_ACTIVITY_LISTADO:cc:{task_id}'
+    KEY_TASK_TEMPLATE = 'OML:STATUS_CSV_REPORT:AGENTS_ACTIVITY_LISTADO:{user_id}:{task_id}'
 
     async def connect(self):
         self.user = self.scope['user']
@@ -2400,7 +2401,7 @@ class ReporteAgentsActivityListadoCSVConsumer(AsyncJsonWebsocketConsumer):
         if not has_perm:
             return await self.close()
         self.task_id = self.scope['url_route']['kwargs'].get('task_id', '')
-        if not self.task_id:
+        if not task_id_valido(self.task_id):
             return await self.close()
         await self.accept()
         await self.send(text_data=SUBSCRIBED_MESSAGE)
@@ -2411,7 +2412,7 @@ class ReporteAgentsActivityListadoCSVConsumer(AsyncJsonWebsocketConsumer):
 
     async def _listen_redis(self):
         loop = asyncio.get_event_loop()
-        key_task = self.KEY_TASK_TEMPLATE.format(task_id=self.task_id)
+        key_task = self.KEY_TASK_TEMPLATE.format(user_id=self.user.id, task_id=self.task_id)
         pubsub = None
         try:
             redis_conn = create_redis_connection(db=0)
@@ -2467,7 +2468,7 @@ class ReportePerformanceAgentesCSVConsumer(AsyncJsonWebsocketConsumer):
         if not has_perm:
             return await self.close()
         self.task_id = self.scope['url_route']['kwargs'].get('task_id', '')
-        if not self.task_id:
+        if not task_id_valido(self.task_id):
             return await self.close()
         await self.accept()
         await self.send(text_data=SUBSCRIBED_MESSAGE)
@@ -2478,7 +2479,7 @@ class ReportePerformanceAgentesCSVConsumer(AsyncJsonWebsocketConsumer):
 
     async def _listen_redis(self):
         loop = asyncio.get_event_loop()
-        key_task = self.KEY_TASK_TEMPLATE.format(task_id=self.task_id)
+        key_task = self.KEY_TASK_TEMPLATE.format(user_id=self.user.id, task_id=self.task_id)
         pubsub = None
         try:
             redis_conn = create_redis_connection(db=0)
@@ -2534,7 +2535,7 @@ class ReporteInteraccionesPorAgenteCSVConsumer(AsyncJsonWebsocketConsumer):
         if not has_perm:
             return await self.close()
         self.task_id = self.scope['url_route']['kwargs'].get('task_id', '')
-        if not self.task_id:
+        if not task_id_valido(self.task_id):
             return await self.close()
         await self.accept()
         await self.send(text_data=SUBSCRIBED_MESSAGE)
@@ -2545,7 +2546,7 @@ class ReporteInteraccionesPorAgenteCSVConsumer(AsyncJsonWebsocketConsumer):
 
     async def _listen_redis(self):
         loop = asyncio.get_event_loop()
-        key_task = self.KEY_TASK_TEMPLATE.format(task_id=self.task_id)
+        key_task = self.KEY_TASK_TEMPLATE.format(user_id=self.user.id, task_id=self.task_id)
         pubsub = None
         try:
             redis_conn = create_redis_connection(db=0)

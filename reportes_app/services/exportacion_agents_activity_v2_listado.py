@@ -37,7 +37,7 @@ logger = logging.getLogger(__name__)
 
 DIRECTORIO_REPORTE = 'reporte_agents_activity_v2'
 PREFIJO_ARCHIVO = 'agents_activity_listado'
-KEY_TASK_TEMPLATE = 'OML:STATUS_CSV_REPORT:AGENTS_ACTIVITY_LISTADO:cc:{task_id}'
+KEY_TASK_TEMPLATE = 'OML:STATUS_CSV_REPORT:AGENTS_ACTIVITY_LISTADO:{user_id}:{task_id}'
 
 
 def _to_str(value):

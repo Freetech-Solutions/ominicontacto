@@ -64,7 +64,7 @@ class WsAuthTest(OMLBaseTest):
 
     def test_stream_supervisor(self):
         self._login(self.supervisor.user)
-        for stream in ('agentes', 'entrantes', 'salientes', 'dialers'):
+        for stream in ('agentes', 'entrantes', 'salientes', 'dialers', 'voicebots'):
             self.assertStatus(
                 '/consumers/stream/supervisor/{0}/{1}'.format(self.supervisor.id, stream), 204)
         self.assertStatus(
@@ -103,6 +103,9 @@ class WsAuthTest(OMLBaseTest):
             '/consumers/reporte_grafico_campana/calificados/{0}/abcd1234',
             '/consumers/reporte_grafico_campana/no_atendidos/{0}/abcd1234',
             '/consumers/reporte_grafico_campana/formulario_gestion/{0}/abcd1234',
+            '/consumers/reporte_grafico_campana/calificaciones_por_agente/{0}/abcd1234',
+            '/consumers/reporte_grafico_campana/interacciones_por_agente/{0}/abcd1234',
+            '/consumers/reporte_grafico_campana/performance_agentes/{0}/abcd1234',
             '/consumers/reporte_resultados_de_base_campana/'
             'resultados_de_base_contactados/{0}/abcd1234',
             '/consumers/reporte_resultados_de_base_campana/'
@@ -121,6 +124,45 @@ class WsAuthTest(OMLBaseTest):
         for path in paths:
             self.assertStatus(path.format(self.supervisor.user.id), 204)
             self.assertStatus(path.format(self.otro_supervisor.user.id), 403)
+
+    def test_stream_voicebots_de_otro_supervisor_devuelve_403(self):
+        self._login(self.otro_supervisor.user)
+        self.assertStatus(
+            '/consumers/stream/supervisor/{0}/voicebots'.format(self.supervisor.id), 403)
+
+    def test_pubsub_reporte_cc_solo_del_propio_usuario_con_permiso(self):
+        self.cargar_permisos_oml()
+        claves = ('canalidades_cc', 'wa_mensajes_por_hora', 'wa_mensajes_por_campana',
+                  'agents_activity_listado')
+        path = '/consumers/reporte_grafico_campana/{0}/{1}/mj3x9k-abc_1'
+        self._login(self.supervisor.user)
+        for clave in claves:
+            self.assertStatus(path.format(clave, self.supervisor.user.id), 204)
+            # El canal de otro usuario, aunque use el mismo task_id
+            self.assertStatus(path.format(clave, self.otro_supervisor.user.id), 403)
+        # Agente: sin el permiso OML de la descarga del reporte
+        self._login(self.agente.user)
+        for clave in claves:
+            self.assertStatus(path.format(clave, self.agente.user.id), 403)
+
+    def test_pubsub_reporte_cc_sin_sesion_devuelve_401(self):
+        self.assertStatus('/consumers/reporte_grafico_campana/canalidades_cc/{0}/abc'.format(
+            self.supervisor.user.id), 401)
+
+    def test_pubsub_reporte_cc_fuera_de_allowlist_devuelve_403(self):
+        self.cargar_permisos_oml()
+        self._login(self.supervisor.user)
+        user_id = self.supervisor.user.id
+        for path in (
+                # Formato anterior (sin usuario)
+                '/consumers/reporte_grafico_campana/canalidades_cc/cc/abc',
+                # Reporte que no publica por /consumers
+                '/consumers/reporte_grafico_campana/llamadas_voz/{0}/abc'.format(user_id),
+                # task_id inválido
+                '/consumers/reporte_grafico_campana/canalidades_cc/{0}/../abc'.format(user_id),
+                '/consumers/reporte_grafico_campana/canalidades_cc/{0}/{1}'.format(
+                    user_id, 'a' * 65)):
+            self.assertStatus(path, 403)
 
     def test_ws_auth_no_renueva_la_sesion(self):
         self._login(self.supervisor.user)
