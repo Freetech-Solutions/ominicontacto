@@ -23,6 +23,7 @@ from rest_framework import routers
 from django.contrib.auth.decorators import login_required
 
 from api_app.views.base import login
+from api_app.views.ws_auth import ws_auth
 from api_app.views.base_de_contactos import (
     CampaingsOnDB, ContactoDeCampanaCreateView, CampaignDatabaseMetadataView, CamposDireccionView,
     BaseDatosContactoCreateView, ContactoCreateView, )
@@ -99,7 +100,7 @@ from api_app.views.grabaciones import (
 from api_app.views.auditoria import ObtenerArchivoAuditoriaView
 from api_app.views.audios import ListadoAudiosView
 from api_app.views.wombat_dialer import ReiniciarWombat, WombatState, WombatStart, WombatStop
-from api_app.views.system import AsteriskQueuesData, NotifyAttendedMultinumCall
+from api_app.views.system import NotifyAttendedMultinumCall
 
 from api_app.views.destino_entrante import DestinoEntranteView, DestinoEntranteTiposView
 from api_app.views.logging import TransferenciaAEncuestaLogCreateView
@@ -570,8 +571,6 @@ urlpatterns = [
          WombatStop.as_view(), name='api_wombat_stop'),
 
     # ###########  ASTERISK    ############ #
-    path('api/v1/asterisk/queues_data/',
-         AsteriskQueuesData.as_view(), name='api_asterisk_queues_data'),
     path('api/v1/asterisk/notify_attended_multinum_call/',
          NotifyAttendedMultinumCall.as_view(), name='api_notify_attended_multinum_call'),
 
@@ -595,5 +594,8 @@ urlpatterns = [
 
     # ######  AudiosAsterisk    ############ #
     path('api/v1/languages/list',
-         AudiosAsteriskListView.as_view(), name='audios_asterisk_list')
+         AudiosAsteriskListView.as_view(), name='audios_asterisk_list'),
+
+    # ######  Servidor de websockets    ############ #
+    path('api/v1/ws-auth/', ws_auth, name='api_ws_auth'),
 ]
