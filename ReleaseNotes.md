@@ -6,6 +6,7 @@ PRE-2.6.7
 - oml-3475 Outbound Route Trunks can configure a Caller id.
 - oml-3489 MOH config for Manual and Preview campaigns.
 - oml-3255 Customize premium reports columns selection.
+- oml-3006 Limit Users Addon
 
 ## Changed
 
@@ -28,7 +29,6 @@ PRE-2.6.7
 - oml-3442 Remove idAgent parameter in Click2CallView.
 - oml-3452 WebSockets and Django Endpoints Permission control improved.
 - oml-3441 Websocket server connections authentication.
-- oml-3006 Limit Users Addon
 - oml-3498 Fix node and pnpm versions
 - oml-3453 Campaign contacts access control.
 - oml-3439 Authenticate internal services with a shared secret (OML_INTERNAL_SECRET) and add login to the Omnidialer Admin.
