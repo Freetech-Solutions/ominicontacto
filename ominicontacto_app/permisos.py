@@ -112,6 +112,23 @@ URL_PERMISOS_ALTERNATIVOS = {
     # Sub-endpoints de campañas y horarios de configuración de cuentas Instagram.
     'instagram:account-campaigns-list': ('instagram:account-configuration-list',),
     'instagram:account-schedules-list': ('instagram:account-configuration-list',),
+    # Descarga de archivos en MEDIA_ROOT (la vista aplica además control por prefijo y objeto).
+    'media_serve': (
+        'campana_reporte_grafico',
+        'campana_reporte_grafico_pdf',
+        'reporte_de_resultados',
+        'reporte_centro_de_contacto',
+        'reportes_agents_activity_v2',
+        'reportes_agentes_exporta',
+        'exporta_reporte_calificaciones',
+        'exporta_reporte_formularios',
+        'buscar_auditorias_gestion',
+        'lista_base_datos_contacto',
+        'lista_archivo_audio',
+        'edita_archivo_audio',
+        'lista_playlist',
+        'editar_playlist',
+    ),
 }
 
 
@@ -140,7 +157,6 @@ PUBLIC_URL_NAMES = frozenset([
     'api_press_one_tts_cleanup',  # secret interno (X-OML-INTERNAL-SECRET)
     'api_press_one_respuesta',  # secret interno (X-OML-INTERNAL-SECRET)
     'signed_whatsapp_media',
-    'media_serve',
     'webhook-meta',
     'webhook-gupshup',
     'webhook-facebook-messenger',

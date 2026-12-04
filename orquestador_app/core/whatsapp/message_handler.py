@@ -3,10 +3,17 @@ from datetime import datetime
 from whatsapp_app.models import Linea as Line
 from orquestador_app.core.whatsapp.outbound_chat_event_management import outbound_chat_event
 from orquestador_app.core.whatsapp.inbound_chat_event_management import inbound_chat_event
-from orquestador_app.core.whatsapp.media_management import meta_get_media_content
+from orquestador_app.core.whatsapp.media_management import (
+    MediaNoPermitida,
+    gupshup_get_media_content,
+    meta_get_media_content,
+)
 import logging as _logging
 
 logger = _logging.getLogger(__name__)
+
+_GUPSHUP_MEDIA_TYPES = frozenset({'video', 'image', 'document', 'file', 'audio', 'sticker'})
+_META_MEDIA_TYPES = frozenset({'video', 'image', 'document', 'audio'})
 
 
 def _extract_forward_flags(*candidates):
@@ -62,23 +69,33 @@ async def handle_gupshup_message(line: Line, event: dict):
         # entrante
 
         elif event["type"] == "message":
-            print("event['payload']:", event["payload"])
-            type = event["payload"]["type"]
-            print("type:", type)
+            raw_type = event["payload"]["type"]
+            type = raw_type
             context = event["payload"]["context"] if 'context' in event["payload"] else {}
-            if type in ["video", "image", "document"]:
-                if context:
-                    type = "reply_" + type
-            if type == "text":
-                if context:
-                    type = "reply_text"
-            if type == "quick_reply":
-                type = event["payload"]["payload"]["type"]
+            payload_content = event["payload"].get("payload")
 
-            content = event["payload"]["payload"]
+            if raw_type in _GUPSHUP_MEDIA_TYPES:
+                try:
+                    content = gupshup_get_media_content(line, raw_type, payload_content)
+                except MediaNoPermitida as exc:
+                    logger.warning(
+                        "handle_gupshup_message: adjunto rechazado para linea=%s: %s",
+                        getattr(line, 'id', None),
+                        exc,
+                    )
+                    return
+                if context and raw_type in ("video", "image", "document"):
+                    type = "reply_" + raw_type
+            else:
+                if raw_type == "text" and context:
+                    type = "reply_text"
+                if raw_type == "quick_reply" and isinstance(payload_content, dict):
+                    type = payload_content.get("type", raw_type)
+                content = dict(payload_content) if isinstance(payload_content, dict) else payload_content
+
             forward_flags = _extract_forward_flags(
                 event["payload"],
-                event["payload"].get("payload"),
+                payload_content,
                 context,
             )
             if isinstance(content, dict):
@@ -149,13 +166,22 @@ async def handle_meta_messages(line: Line, event: dict):
                     context = message["context"]
                     type = "reply_text"
 
-            if type in ["video", "image", "document"]:
-                content = meta_get_media_content(line, type, message)
+            if type in _META_MEDIA_TYPES:
+                try:
+                    content = meta_get_media_content(line, type, message)
+                except MediaNoPermitida as exc:
+                    logger.warning(
+                        "handle_meta_messages: adjunto rechazado para linea=%s: %s",
+                        getattr(line, 'id', None),
+                        exc,
+                    )
+                    return
                 _copy_meta_media_caption(content, message.get(type))
                 content.update(forward_flags)
                 if 'context' in message:
                     context = message["context"]
-                    type = "reply_" + type
+                    if type in ("video", "image", "document"):
+                        type = "reply_" + type
 
             if type == "interactive":
                 context = message.get("context")

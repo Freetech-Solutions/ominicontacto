@@ -31,7 +31,7 @@ from django.conf import settings
 from django.urls import reverse
 from django.utils.timezone import now, timedelta
 from django.contrib.auth.models import Group
-from django.test import RequestFactory, SimpleTestCase, TransactionTestCase, override_settings
+from django.test import RequestFactory, SimpleTestCase, TestCase, TransactionTestCase, override_settings
 
 from rest_framework.authtoken.models import Token
 from rest_framework.test import APIClient
@@ -436,6 +436,42 @@ class FiltrosBusquedaGrabacionesAgenteTests(BaseGrabacionesTests):
         self.assertIn(self.llamada_log2.numero_marcado, response)
         self.assertIn(self.llamada_log3.numero_marcado, response)
         self.assertNotIn(self.llamada_log2_1.numero_marcado, response)
+
+    def test_agente_sin_acceso_grabaciones_rechazado_en_parse_y_resultado_http(self):
+        from django.core.exceptions import PermissionDenied
+        from ominicontacto_app.bgtasks.mixins import (
+            SearchRecordingTaskRegister,
+            SEARCH_RECORDINGS_STATUS_DONE,
+        )
+
+        self.agente1.grupo.acceso_grabaciones_agente = False
+        self.agente1.grupo.save()
+
+        with self.assertRaises(PermissionDenied):
+            SearchRecordingsMixin().parse_recording_search_request(
+                self.usuario,
+                urlencode({
+                    "fecha": self.rango_hace_mucho,
+                    "pagina": "1",
+                    "grabaciones_x_pagina": "10",
+                }),
+            )
+
+        self.client.login(username=self.usuario, password=self.DEFAULT_PASSWORD)
+        with patch.object(
+            SearchRecordingTaskRegister,
+            "get",
+            return_value={
+                "status": SEARCH_RECORDINGS_STATUS_DONE,
+                "result": {"fragments": {"#table-body": "<tr></tr>"}},
+            },
+        ) as mock_get:
+            response = self.client.get(
+                reverse('api_recording_search_task_result'),
+                {'task_id': '12345678-1234-1234-1234-1234567890ab'},
+            )
+        self.assertEqual(response.status_code, 403)
+        mock_get.assert_not_called()
 
     def test_ve_solamente_grabaciones_propias_antes_de_filtrar(self):
         agente3 = self.crear_agente_profile()
@@ -982,3 +1018,51 @@ class StoragePresignedUrlTtlTests(TransactionTestCase):
             url = service.get_file_url('/a.mp3', request=request)
 
         self.assertEqual(url, signed)
+
+    def test_default_ttl_independiente_de_session_cookie_age(self):
+        from ominicontacto.settings import defaults as oml_defaults
+        self.assertEqual(oml_defaults.STORAGE_PRESIGNED_URL_TTL, 120)
+        self.assertNotEqual(
+            oml_defaults.STORAGE_PRESIGNED_URL_TTL,
+            oml_defaults.SESSION_COOKIE_AGE,
+        )
+
+
+class LogoutUnavailableAgentsTokenRevocationTests(OMLTestUtilsMixin, TestCase):
+
+    @patch('ominicontacto_app.management.commands.logout_unavailable_agents.AgentActivityAmiManager')
+    def test_logout_unavailable_agents_revoca_token_de_sesion_expirada(self, mock_ami_cls):
+        from django.contrib.sessions.models import Session
+        from ominicontacto_app.management.commands.logout_unavailable_agents import Command
+
+        Group.objects.get_or_create(name=User.AGENTE)
+        agente_expirado = self.crear_agente_profile()
+        agente_sin_sesion = self.crear_agente_profile()
+        agente_vigente = self.crear_agente_profile()
+
+        Session.objects.create(
+            session_key='sess-expired-1',
+            session_data='',
+            expire_date=now() - timedelta(minutes=10),
+        )
+        Session.objects.create(
+            session_key='sess-active-1',
+            session_data='',
+            expire_date=now() + timedelta(minutes=30),
+        )
+        agente_expirado.user.last_session_key = 'sess-expired-1'
+        agente_expirado.user.save(update_fields=['last_session_key'])
+        agente_sin_sesion.user.last_session_key = 'sess-missing-1'
+        agente_sin_sesion.user.save(update_fields=['last_session_key'])
+        agente_vigente.user.last_session_key = 'sess-active-1'
+        agente_vigente.user.save(update_fields=['last_session_key'])
+
+        Token.objects.create(user=agente_expirado.user)
+        Token.objects.create(user=agente_sin_sesion.user)
+        Token.objects.create(user=agente_vigente.user)
+
+        Command().set_agent_unavailable_state_redis()
+
+        self.assertFalse(Token.objects.filter(user=agente_expirado.user).exists())
+        self.assertFalse(Token.objects.filter(user=agente_sin_sesion.user).exists())
+        self.assertTrue(Token.objects.filter(user=agente_vigente.user).exists())

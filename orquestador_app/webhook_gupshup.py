@@ -26,6 +26,7 @@ from rest_framework.views import APIView
 from rest_framework.permissions import AllowAny
 from whatsapp_app.models import Linea, ConfiguracionProveedor
 from ominicontacto_app.services.redis.redis_streams import RedisStreams
+from orquestador_app.meta_webhook_signature import build_webhook_plain_response
 
 logger = logging.getLogger(__name__)
 
@@ -100,7 +101,7 @@ class WebhookGupshupView(APIView):
         return True
 
     def get(self, request, identificador):
-        return HttpResponse("OK", status=status.HTTP_200_OK)
+        return build_webhook_plain_response("OK", status.HTTP_200_OK)
 
     def post(self, request, identificador):
         linea = self._get_linea(identificador)

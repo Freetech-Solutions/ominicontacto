@@ -33,6 +33,25 @@ def obtener_interaccion_grabacion(callid):
     ).first()
 
 
+def usuario_puede_buscar_grabaciones(user):
+    """
+    True si el usuario puede ejecutar búsquedas de grabaciones o leer sus resultados:
+    - Administrador / Supervisor / Gerente / Referente: sí
+    - Agente: solo si su grupo tiene habilitado acceso_grabaciones_agente
+    """
+    if not user or not getattr(user, 'is_authenticated', False):
+        return False
+
+    if user.get_es_administrador_o_supervisor_normal():
+        return True
+
+    if user.get_is_agente():
+        agente = user.get_agente_profile()
+        return bool(agente and agente.grupo.acceso_grabaciones_agente)
+
+    return False
+
+
 def usuario_puede_acceder_grabacion(user, interaction):
     """
     Reglas alineadas a la búsqueda WS de grabaciones:

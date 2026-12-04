@@ -115,7 +115,7 @@ class StorageService(object):
 
             if expires_in is None:
                 expires_in = getattr(
-                    settings, 'STORAGE_PRESIGNED_URL_TTL', settings.SESSION_COOKIE_AGE
+                    settings, 'STORAGE_PRESIGNED_URL_TTL', 120
                 )
 
             # Key: Aseguramos que no tenga slash inicial

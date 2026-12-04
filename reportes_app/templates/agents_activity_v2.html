@@ -36,7 +36,7 @@
 <input type="hidden" id="csv_agents_activity_listado_download_url_prefix" value="{{ reportes_agents_activity_v2_descargar_listado_csv_url_template }}">
 <input type="hidden" id="agente_reporte_grafico_url_template" data-url-template="{{ agente_reporte_grafico_url_template }}">
 {{ agente_grupo_map|json_script:"agente-grupo-map" }}
-<script type="text/javascript" src="{% static 'reportes_app/JS/agents_activity_v2.js' %}?v=agent-pause-breakdown-1"></script>
+<script type="text/javascript" src="{% static 'reportes_app/JS/agents_activity_v2.js' %}?v=ws-auth-1"></script>
 {% endblock %}
 
 {% block content %}

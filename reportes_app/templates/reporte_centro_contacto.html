@@ -46,7 +46,7 @@
 <script type="text/javascript" src="{% static 'ominicontacto/JS/ext/select2.min.js' %}"></script>
 {% get_current_language as LANGUAGE_CODE %}
 <input type="hidden" value="{{ LANGUAGE_CODE }}" id="languageCode">
-<script type="text/javascript" src="{% static 'reportes_app/JS/reporte_centro_contacto.js' %}"></script>
+<script type="text/javascript" src="{% static 'reportes_app/JS/reporte_centro_contacto.js' %}?v=ws-auth-1"></script>
 {% endblock %}
 
 {% block content %}

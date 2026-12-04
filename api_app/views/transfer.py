@@ -29,12 +29,10 @@ from rest_framework import status
 from rest_framework.renderers import JSONRenderer
 from rest_framework.authentication import SessionAuthentication
 
-from django.core.exceptions import ValidationError
-
 from api_app.authentication import ExpiringTokenAuthentication
 from api_app.views.permissions import TienePermisoOML
 from api_app.views.supervisor_access import supervisor_puede_actuar_sobre_agente
-from ominicontacto_app.models import AgenteProfile, TelephoneValidator
+from ominicontacto_app.models import AgenteProfile
 from supervision_app.services.voicebot_calls import get_voicebot_call_from_hash
 from reportes_app.agent_activity_dual_write import write_hold_activity_event_v2
 from reportes_app.models import AgentActivityEventV2
@@ -191,21 +189,18 @@ def _resolve_owned_call_id(r_client, agente, call_id_from_request=None):
     return active_call_id, None
 
 
-# Destinos externos: teléfono OML o endpoint SIP/PJSIP acotado (sin Local/IAX/URI libres).
-_ENDPOINT_SIP_RE = re.compile(
-    r'^(?:PJSIP|SIP)/[A-Za-z0-9._+-]{1,64}(?:@[A-Za-z0-9._-]{1,64})?$',
-    re.IGNORECASE,
-)
-_ENDPOINT_INTERNAL_RE = re.compile(r'^\+?\d{2,25}[*#]?$')
-_ENDPOINT_MAX_LEN = 96
+# Destinos externos: solo número telefónico puro (sin PJSIP/, SIP/, Local/, IAX2/, @ ni /).
+_ENDPOINT_PHONE_RE = re.compile(r'^\+?[0-9*#]{2,32}$')
+_BLACKLIST_REDIS_KEY = 'OML:BLACKLIST'
 
 
 def _validate_transfer_endpoint_or_response(endpoint):
     """
-    Valida endpoint de transferencia/3way.
+    Valida endpoint externo de transferencia/3way.
 
-    Acepta números (TelephoneValidator / internos tipo 098*) o PJSIP|SIP/user[@trunk].
-    Rechaza protocolos libres, URIs y strings arbitrarios.
+    Acepta únicamente números telefónicos puros (incluidos códigos internos como 098*).
+    Rechaza protocolos SIP/PJSIP/Local/IAX2, troncales explícitas (@trunk/@ip), URIs
+    y metacaracteres de dialstring.
     """
     if endpoint is None:
         return None, Response(
@@ -213,22 +208,72 @@ def _validate_transfer_endpoint_or_response(endpoint):
             status=status.HTTP_400_BAD_REQUEST,
         )
     value = str(endpoint).strip()
-    if not value or len(value) > _ENDPOINT_MAX_LEN:
+    if not value or not _ENDPOINT_PHONE_RE.match(value):
         return None, Response(
             {"error": "endpoint inválido"},
             status=status.HTTP_400_BAD_REQUEST,
         )
-    if _ENDPOINT_SIP_RE.match(value) or _ENDPOINT_INTERNAL_RE.match(value):
-        return value, None
+    return value, None
+
+
+def _is_phone_blacklisted(r_client, phone_number):
+    """
+    Consulta OML:BLACKLIST en Redis (fail-closed si Redis falla o responde inválido).
+    """
+    member = r_client.sismember(_BLACKLIST_REDIS_KEY, phone_number)
+    if isinstance(member, bool):
+        return member
+    if isinstance(member, (int, float)):
+        return member != 0
+    if isinstance(member, bytes):
+        return member.decode('utf-8', errors='ignore').strip() in ('1', 'true', 'True')
+    if isinstance(member, str):
+        return member.strip() in ('1', 'true', 'True')
+    raise ValueError(f"Respuesta inesperada de sismember: {member!r}")
+
+
+def _authorize_external_transfer_or_response(r_client, agente, phone_number):
+    """
+    Valida permiso call_off_camp del grupo del agente y DNC (OML:BLACKLIST)
+    antes de publicar una transferencia hacia un número externo.
+    """
+    grupo = getattr(agente, 'grupo', None)
+    if not grupo or not getattr(grupo, 'call_off_camp', False):
+        logger.warning(
+            "Transferencia externa rechazada: call_off_camp deshabilitado (agente=%s, num=%s)",
+            getattr(agente, 'id', None),
+            phone_number,
+        )
+        return Response(
+            {"error": "El agente no tiene permiso para transferir a números externos"},
+            status=status.HTTP_403_FORBIDDEN,
+        )
+
     try:
-        TelephoneValidator(value)
-        return value, None
-    except ValidationError:
-        pass
-    return None, Response(
-        {"error": "endpoint inválido"},
-        status=status.HTTP_400_BAD_REQUEST,
-    )
+        blacklisted = _is_phone_blacklisted(r_client, phone_number)
+    except Exception as exc:
+        logger.error(
+            "Error verificando OML:BLACKLIST en transferencia (agente=%s, num=%s): %s",
+            getattr(agente, 'id', None),
+            phone_number,
+            exc,
+        )
+        return Response(
+            {"error": "No se pudo verificar lista Robinson (blacklist)"},
+            status=status.HTTP_503_SERVICE_UNAVAILABLE,
+        )
+
+    if blacklisted:
+        logger.warning(
+            "Transferencia externa bloqueada por OML:BLACKLIST (agente=%s, num=%s)",
+            getattr(agente, 'id', None),
+            phone_number,
+        )
+        return Response(
+            {"error": "El número está en la lista Robinson (blacklist) y no puede ser llamado"},
+            status=status.HTTP_403_FORBIDDEN,
+        )
+    return None
 
 
 def _get_campaign_cfg(r_client, camp_id):
@@ -453,6 +498,10 @@ class TransferBlindEndpointView(APIView):
                 return err
 
             endpoint, err = _validate_transfer_endpoint_or_response(data.get("endpoint"))
+            if err:
+                return err
+
+            err = _authorize_external_transfer_or_response(r_client, agente, endpoint)
             if err:
                 return err
 
@@ -686,6 +735,10 @@ class Transfer3WayView(APIView):
                 return err
 
             endpoint, err = _validate_transfer_endpoint_or_response(data.get("endpoint"))
+            if err:
+                return err
+
+            err = _authorize_external_transfer_or_response(r_client, agente, endpoint)
             if err:
                 return err
 
@@ -1342,9 +1395,18 @@ class TransferConsultStartView(APIView):
                     status=status.HTTP_400_BAD_REQUEST
                 )
 
+            if endpoint_raw and target_agent_id:
+                return Response(
+                    {"error": "No puede especificar endpoint y target_agent_id simultáneamente"},
+                    status=status.HTTP_400_BAD_REQUEST
+                )
+
             endpoint = None
             if endpoint_raw:
                 endpoint, err = _validate_transfer_endpoint_or_response(endpoint_raw)
+                if err:
+                    return err
+                err = _authorize_external_transfer_or_response(r_client, agente, endpoint)
                 if err:
                     return err
 

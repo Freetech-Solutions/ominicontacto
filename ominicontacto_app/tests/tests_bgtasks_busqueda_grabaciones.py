@@ -400,3 +400,30 @@ class CircuitoBusquedaGrabacionesTests(TransactionTestCase, OMLTestUtilsMixin):
 
     def test_resultado_http_de_tarea_inexistente_devuelve_404(self):
         self.assertEqual(self._get_resultado(task_id=TASK_ID).status_code, 404)
+
+    async def test_agente_sin_acceso_grabaciones_no_puede_buscar_ni_resumir_por_ws(self):
+        agente = await sync_to_async(self.crear_agente_profile)()
+        agente.grupo.acceso_grabaciones_agente = False
+        await sync_to_async(agente.grupo.save)()
+        await sync_to_async(self.client.login)(
+            username=agente.user, password=self.DEFAULT_PASSWORD)
+
+        SearchRecordingTaskRegister.store(
+            TASK_ID, agente.user.id, SEARCH_RECORDINGS_STATUS_DONE, result=RESULTADO)
+
+        ws = await self._conectar()
+        respuesta = await self._solicitar_busqueda(ws, task_id="aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee")
+        self.assertEqual(respuesta["status"], SEARCH_RECORDINGS_STATUS_FAILED)
+        self.assertTrue(await self._no_hay_tareas_encoladas())
+
+        # search_recordings.resume tampoco debe devolver estado previo
+        await ws.send_json_to({
+            "type": "search_recordings.resume",
+            "task_id": TASK_ID,
+        })
+        self.assertTrue(await ws.receive_nothing())
+        await ws.disconnect()
+
+        # Y el endpoint HTTP de resultado también debe devolver 403
+        http_resp = await sync_to_async(self._get_resultado)(task_id=TASK_ID)
+        self.assertEqual(http_resp.status_code, 403)

@@ -31,7 +31,7 @@ from django.contrib import messages
 from django.urls import reverse
 from django.http import Http404
 from django.http.response import HttpResponseRedirect
-from django.shortcuts import redirect
+from django.shortcuts import get_object_or_404, redirect
 from django.views.generic import FormView, CreateView, DetailView, TemplateView
 
 from simple_history.utils import update_change_reason
@@ -1021,11 +1021,21 @@ class RespuestaFormularioCreateUpdateAgenteFormView(RespuestaFormularioCreateUpd
         return kwargs
 
     def _get_calificacion(self):
-        return CalificacionCliente.objects.get(id=self.kwargs['pk_calificacion'])
+        self.agente = self.request.user.get_agente_profile()
+        if self.agente is None:
+            raise Http404
+        return get_object_or_404(
+            CalificacionCliente,
+            id=self.kwargs['pk_calificacion'],
+            agente=self.agente,
+        )
 
     def _usuario_esta_asignado_a_campana(self):
-        self.agente = self.request.user.get_agente_profile()
-        return self.agente.esta_asignado_a_campana(self.calificacion.opcion_calificacion.campana)
+        return (
+            self.agente is not None
+            and self.agente.esta_asignado_a_campana(
+                self.calificacion.opcion_calificacion.campana)
+        )
 
     def _get_redireccion_campana_erronea(self):
         return redirect('view_blanco')
@@ -1060,7 +1070,7 @@ class RespuestaFormularioCreateUpdateSupervisorFormView(RespuestaFormularioCreat
     template_name = 'formulario/respuesta_formulario_gestion_supervisor.html'
 
     def _get_calificacion(self):
-        return CalificacionCliente.objects.get(id=self.kwargs['pk_calificacion'])
+        return get_object_or_404(CalificacionCliente, id=self.kwargs['pk_calificacion'])
 
     def get_success_url(self):
         return reverse(
@@ -1072,7 +1082,11 @@ class RespuestaFormularioCreateUpdateSupervisorFormView(RespuestaFormularioCreat
         if self.request.user.get_is_administrador():
             return True
         supervisor = self.request.user.get_supervisor_profile()
-        return supervisor.esta_asignado_a_campana(self.calificacion.opcion_calificacion.campana)
+        return (
+            supervisor is not None
+            and supervisor.esta_asignado_a_campana(
+                self.calificacion.opcion_calificacion.campana)
+        )
 
     def _get_redireccion_campana_erronea(self):
         return redirect('index')

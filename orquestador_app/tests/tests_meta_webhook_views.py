@@ -183,3 +183,126 @@ class WebhookMetaViewTest(MetaWebhookViewsBaseTest):
         response = self._post(self.url, self.instagram_body, _sign(self.instagram_body, ''))
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
         self.write_stream.assert_not_called()
+
+
+class MetaWebhookChallengeXSSTest(MetaWebhookViewsBaseTest):
+    xss_payload = '<script>alert(document.domain)</script>'
+    valid_challenge = '1158201444'
+
+    def _assert_rejected_without_reflection(self, response):
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+        self.assertEqual(response.content, b'')
+        self.assertNotIn(b'<script>', response.content)
+        self.assertTrue(response['Content-Type'].startswith('text/plain'))
+        self.assertEqual(response['X-Content-Type-Options'], 'nosniff')
+
+    def _assert_valid_plain_challenge(self, response):
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.content, self.valid_challenge.encode('utf-8'))
+        self.assertTrue(response['Content-Type'].startswith('text/plain'))
+        self.assertEqual(response['X-Content-Type-Options'], 'nosniff')
+        self.assertIn("default-src 'none'", response['Content-Security-Policy'])
+
+    def test_webhook_meta_get_rejects_missing_or_invalid_token_and_xss_challenge(self):
+        self._create_whatsapp_line(app_secret=APP_SECRET)
+        url = reverse('webhook-meta', args=[APP_ID])
+
+        # Sin hub.verify_token: antes devolvía 200 text/html con el payload XSS
+        self._assert_rejected_without_reflection(
+            self.client.get(url, {'hub.challenge': self.xss_payload})
+        )
+        # Token incorrecto + XSS: no debe reflejar challenge en 403
+        self._assert_rejected_without_reflection(
+            self.client.get(url, {
+                'hub.mode': 'subscribe',
+                'hub.verify_token': 'wrong',
+                'hub.challenge': self.xss_payload,
+            })
+        )
+        # app_id inexistente + XSS
+        self._assert_rejected_without_reflection(
+            self.client.get(reverse('webhook-meta', args=['unknown-app']), {
+                'hub.mode': 'subscribe',
+                'hub.verify_token': 'verify',
+                'hub.challenge': self.xss_payload,
+            })
+        )
+        # Token válido pero hub.challenge con HTML/JS
+        self._assert_rejected_without_reflection(
+            self.client.get(url, {
+                'hub.mode': 'subscribe',
+                'hub.verify_token': 'verify',
+                'hub.challenge': self.xss_payload,
+            })
+        )
+        # Verificación legítima de Meta
+        self._assert_valid_plain_challenge(
+            self.client.get(url, {
+                'hub.mode': 'subscribe',
+                'hub.verify_token': 'verify',
+                'hub.challenge': self.valid_challenge,
+            })
+        )
+
+    def test_webhook_facebook_get_rejects_missing_or_invalid_token_and_xss_challenge(self):
+        self._create_page(app_secret=APP_SECRET)
+        url = reverse('webhook-facebook-messenger', args=[APP_ID])
+
+        self._assert_rejected_without_reflection(
+            self.client.get(url, {'hub.challenge': self.xss_payload})
+        )
+        self._assert_rejected_without_reflection(
+            self.client.get(url, {
+                'hub.mode': 'subscribe',
+                'hub.verify_token': 'wrong',
+                'hub.challenge': self.xss_payload,
+            })
+        )
+        self._assert_rejected_without_reflection(
+            self.client.get(url, {
+                'hub.mode': 'subscribe',
+                'hub.verify_token': 'verify',
+                'hub.challenge': self.xss_payload,
+            })
+        )
+        self._assert_valid_plain_challenge(
+            self.client.get(url, {
+                'hub.mode': 'subscribe',
+                'hub.verify_token': 'verify',
+                'hub.challenge': self.valid_challenge,
+            })
+        )
+
+    def test_webhook_instagram_get_rejects_xss_and_marks_validated_on_success(self):
+        account = self._create_instagram_account(app_secret=APP_SECRET)
+        url = reverse('webhook-instagram', args=[APP_ID])
+
+        self._assert_rejected_without_reflection(
+            self.client.get(url, {'hub.challenge': self.xss_payload})
+        )
+        self._assert_rejected_without_reflection(
+            self.client.get(url, {
+                'hub.mode': 'subscribe',
+                'hub.verify_token': 'wrong',
+                'hub.challenge': self.xss_payload,
+            })
+        )
+        self._assert_rejected_without_reflection(
+            self.client.get(url, {
+                'hub.mode': 'subscribe',
+                'hub.verify_token': 'verify',
+                'hub.challenge': self.xss_payload,
+            })
+        )
+        account.refresh_from_db()
+        self.assertFalse(account.validated)
+
+        self._assert_valid_plain_challenge(
+            self.client.get(url, {
+                'hub.mode': 'subscribe',
+                'hub.verify_token': 'verify',
+                'hub.challenge': self.valid_challenge,
+            })
+        )
+        account.refresh_from_db()
+        self.assertTrue(account.validated)

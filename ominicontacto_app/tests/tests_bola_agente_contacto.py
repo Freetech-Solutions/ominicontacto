@@ -362,3 +362,151 @@ class BolaAgenteContactoTests(OMLBaseTest):
         )
         self.assertEqual(response.status_code, 302)
         mock_call_external.assert_called_once_with(self.agente, '1144556677')
+
+    def test_api_agenda_create_no_puede_robar_agenda_personal_de_otro_agente(self):
+        QueueMemberFactory.create(
+            member=self.otro_agente, queue_name=self.queue,
+            id_campana=self.campana.get_queue_id_name())
+        agenda_companero = AgendaContactoFactory(
+            agente=self.otro_agente,
+            contacto=self.contacto,
+            campana=self.campana,
+            tipo_agenda=AgendaContacto.TYPE_PERSONAL,
+            observaciones='agenda privada del companero',
+        )
+        fecha = timezone.now().date().strftime('%Y-%m-%d')
+        response = self.client.post(
+            reverse('api_agenda_contacto_create'),
+            data={
+                'campaign_id': self.campana.pk,
+                'contact_id': self.contacto.pk,
+                'date': fecha,
+                'time': '12:30:00',
+                'phone': self.contacto.telefono,
+                'schedule_type': AgendaContacto.TYPE_PERSONAL,
+                'observations': 'intento robo',
+            },
+        )
+        self.assertEqual(response.status_code, 403)
+        agenda_companero.refresh_from_db()
+        self.assertEqual(agenda_companero.agente_id, self.otro_agente.id)
+        self.assertEqual(agenda_companero.observaciones, 'agenda privada del companero')
+
+    def test_api_agenda_create_actualiza_personal_propia_y_global_de_misma_campana(self):
+        # 1. Personal propia: puede actualizar
+        agenda_propia = AgendaContactoFactory(
+            agente=self.agente,
+            contacto=self.contacto,
+            campana=self.campana,
+            tipo_agenda=AgendaContacto.TYPE_PERSONAL,
+            observaciones='original',
+        )
+        fecha = timezone.now().date().strftime('%Y-%m-%d')
+        res_propia = self.client.post(
+            reverse('api_agenda_contacto_create'),
+            data={
+                'campaign_id': self.campana.pk,
+                'contact_id': self.contacto.pk,
+                'date': fecha,
+                'time': '14:00:00',
+                'phone': self.contacto.telefono,
+                'schedule_type': AgendaContacto.TYPE_PERSONAL,
+                'observations': 'actualizada por dueno',
+            },
+        )
+        self.assertEqual(res_propia.status_code, 200)
+        agenda_propia.refresh_from_db()
+        self.assertEqual(agenda_propia.agente_id, self.agente.id)
+        self.assertEqual(agenda_propia.observaciones, 'actualizada por dueno')
+
+        # 2. Global de otro agente en misma campaña Dialer: puede actualizar
+        campana_dialer = CampanaFactory.create(
+            estado=Campana.ESTADO_ACTIVA,
+            type=Campana.TYPE_DIALER,
+            bd_contacto=self.campana.bd_contacto,
+        )
+        queue_dialer = QueueFactory.create(campana=campana_dialer)
+        QueueMemberFactory.create(
+            member=self.agente, queue_name=queue_dialer,
+            id_campana=campana_dialer.get_queue_id_name())
+        QueueMemberFactory.create(
+            member=self.otro_agente, queue_name=queue_dialer,
+            id_campana=campana_dialer.get_queue_id_name())
+        agenda_global = AgendaContactoFactory(
+            agente=self.otro_agente,
+            contacto=self.contacto,
+            campana=campana_dialer,
+            tipo_agenda=AgendaContacto.TYPE_GLOBAL,
+            observaciones='global original',
+        )
+        res_global = self.client.post(
+            reverse('api_agenda_contacto_create'),
+            data={
+                'campaign_id': campana_dialer.pk,
+                'contact_id': self.contacto.pk,
+                'date': fecha,
+                'time': '15:00:00',
+                'phone': self.contacto.telefono,
+                'schedule_type': AgendaContacto.TYPE_GLOBAL,
+                'observations': 'global actualizada',
+            },
+        )
+        self.assertEqual(res_global.status_code, 200)
+        agenda_global.refresh_from_db()
+        self.assertEqual(agenda_global.observaciones, 'global actualizada')
+
+    def test_agenda_create_view_no_filtra_pk_de_agenda_personal_ajena(self):
+        QueueMemberFactory.create(
+            member=self.otro_agente, queue_name=self.queue,
+            id_campana=self.campana.get_queue_id_name())
+        AgendaContactoFactory(
+            agente=self.otro_agente,
+            contacto=self.contacto,
+            campana=self.campana,
+            tipo_agenda=AgendaContacto.TYPE_PERSONAL,
+        )
+        url = reverse(
+            'agenda_contacto_create',
+            kwargs={
+                'pk_campana': self.campana.pk,
+                'pk_contacto': self.contacto.pk,
+            },
+        )
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 404)
+
+    def test_respuesta_formulario_venta_otro_agente_misma_campana_404(self):
+        opcion = OpcionCalificacionFactory(
+            campana=self.campana, tipo=OpcionCalificacion.GESTION)
+        calificacion_otro = CalificacionClienteFactory(
+            opcion_calificacion=opcion,
+            agente=self.otro_agente,
+            contacto=self.contacto,
+        )
+        respuesta_otro = RespuestaFormularioGestionFactory(
+            calificacion=calificacion_otro,
+            metadata='{"nota": "original"}',
+        )
+        url = reverse('formulario_venta', kwargs={'pk_calificacion': calificacion_otro.pk})
+        self.assertEqual(self.client.get(url).status_code, 404)
+        self.assertEqual(
+            self.client.post(url, data={'nota': 'tampered'}).status_code,
+            404,
+        )
+        respuesta_otro.refresh_from_db()
+        self.assertEqual(respuesta_otro.metadata, '{"nota": "original"}')
+
+    def test_respuesta_formulario_venta_inexistente_404(self):
+        url = reverse('formulario_venta', kwargs={'pk_calificacion': 99999999})
+        self.assertEqual(self.client.get(url).status_code, 404)
+
+    def test_respuesta_formulario_venta_propia_200(self):
+        opcion = OpcionCalificacionFactory(
+            campana=self.campana, tipo=OpcionCalificacion.GESTION)
+        calificacion_propia = CalificacionClienteFactory(
+            opcion_calificacion=opcion,
+            agente=self.agente,
+            contacto=self.contacto,
+        )
+        url = reverse('formulario_venta', kwargs={'pk_calificacion': calificacion_propia.pk})
+        self.assertEqual(self.client.get(url).status_code, 200)

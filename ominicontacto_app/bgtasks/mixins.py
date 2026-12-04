@@ -6,6 +6,7 @@ import redis
 from asgiref.sync import async_to_sync, sync_to_async
 
 from django.conf import settings
+from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator, EmptyPage, Page
 from django.db import models
 from django.http import QueryDict
@@ -16,6 +17,9 @@ from ominicontacto_app.models import AgenteProfile
 from ominicontacto_app.models import Campana
 from ominicontacto_app.models import OpcionCalificacion
 from ominicontacto_app.models import CalificacionCliente
+from ominicontacto_app.services.grabaciones.autorizacion import (
+    usuario_puede_buscar_grabaciones,
+)
 from reportes_app.models import InteractionsSummary
 from ominicontacto_app.utiles import convert_fecha_datetime
 from channels.db import database_sync_to_async
@@ -100,6 +104,9 @@ class SearchRecordingsMixin(object):
         Valida los filtros de búsqueda enviados por el navegador (``querystring`` urlencoded)
         según el rol de ``user``.
         """
+        if not usuario_puede_buscar_grabaciones(user):
+            raise PermissionDenied("Sin permiso para buscar grabaciones.")
+
         if user.get_is_agente():
             agente = user.get_agente_profile()
             campanas = Campana.objects.filter(
@@ -134,6 +141,10 @@ class SearchRecordingsMixin(object):
             form.errors,
             role
         )
+
+    @database_sync_to_async
+    def _usuario_puede_buscar_grabaciones(self):
+        return usuario_puede_buscar_grabaciones(self.scope["user"])
 
     @database_sync_to_async
     def _parse_and_validate_recording_search_request(self, message):
@@ -277,6 +288,14 @@ class SearchRecordingsMixin(object):
             task_id = message.get("task_id") or str(uuid.uuid4())
             if not is_valid_task_id(task_id):
                 return
+            if not await self._usuario_puede_buscar_grabaciones():
+                await self.send_json({
+                    "type": "search_recordings.status",
+                    "task_id": task_id,
+                    "status": SEARCH_RECORDINGS_STATUS_FAILED,
+                    "error_message": "No tiene permiso para acceder a las grabaciones.",
+                })
+                return
             (
                 campanas,
                 data,
@@ -330,6 +349,8 @@ class SearchRecordingsMixin(object):
     async def search_recordings_resume(self, message):
         task_id = message.get("task_id")
         if not is_valid_task_id(task_id):
+            return
+        if not await self._usuario_puede_buscar_grabaciones():
             return
         task = await _search_recordings_task_get_async(task_id, self.scope["user"].id)
         if not task:

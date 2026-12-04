@@ -37,7 +37,7 @@ REDIS_USERNAME = os.getenv('REDIS_USERNAME', 'omnileads')
 REDIS_PASSWORD = os.getenv('REDIS_PASSWORD', '')
 SESSION_COOKIE_AGE = int(os.getenv('SESSION_COOKIE_AGE'))
 STORAGE_PRESIGNED_URL_TTL = int(
-    os.getenv('STORAGE_PRESIGNED_URL_TTL', SESSION_COOKIE_AGE)
+    os.getenv('STORAGE_PRESIGNED_URL_TTL', 120)
 )
 TIME_ZONE = os.getenv('TZ')
 # Configuración de Gearman

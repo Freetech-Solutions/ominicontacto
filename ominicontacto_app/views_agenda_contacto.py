@@ -121,9 +121,13 @@ class AgendaContactoCreateView(CreateView):
         if not agente.esta_asignado_a_campana(campana):
             raise Http404
         get_object_or_404(campana.bd_contacto.contactos, pk=pk_contacto)
-        agenda = AgendaContacto.objects.filter(contacto_id=pk_contacto, campana_id=pk_campana)
-        if agenda.exists():
-            return redirect(reverse('agenda_contacto_update', kwargs={'pk': agenda.first().id}))
+        agenda = AgendaContacto.objects.filter(
+            contacto_id=pk_contacto, campana_id=pk_campana).first()
+        if agenda is not None:
+            if (agenda.tipo_agenda == AgendaContacto.TYPE_PERSONAL
+                    and agenda.agente_id != agente.id):
+                raise Http404
+            return redirect(reverse('agenda_contacto_update', kwargs={'pk': agenda.id}))
         return super().dispatch(request, *args, **kwargs)
 
     def get_initial(self):

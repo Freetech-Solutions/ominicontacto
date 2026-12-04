@@ -23,6 +23,7 @@ from asgiref.sync import async_to_sync, sync_to_async
 from notification_app.consumers import (
     AgentConsole, AgentConsoleWhatsapp, AgentConsoleEmail,
     DialerStatsConsumer, SupervisionConsumer, )
+from api_app.services.media_url import sign_whatsapp_content_media_urls
 from ominicontacto_app.services.redis.redis_streams import RedisStreams
 MESSAGE_SENDERS = {
     'AGENT': 0,
@@ -204,6 +205,10 @@ class AgentNotifier:
         message = kwargs.get('message', None)
         line = kwargs.get('line', None)
         if message:
+            signed_content = sign_whatsapp_content_media_urls(
+                message.content,
+                fallback_media_path=message.file.url if message.file else None,
+            )
             message_json = {
                 'chat_id': message.conversation.id,
                 'campaing_id': message.conversation.campana.id
@@ -211,7 +216,7 @@ class AgentNotifier:
                 'contact_data': message.conversation.client.obtener_datos()
                 if message.conversation.client else "",
                 'message_id': message.id,
-                'content': message.content,
+                'content': signed_content,
                 'origin': message.origen,
                 'timestamp': message.timestamp.isoformat(),
                 'sender': message.sender,

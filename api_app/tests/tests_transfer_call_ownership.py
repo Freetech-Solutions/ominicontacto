@@ -61,13 +61,16 @@ class TransferBlindOwnershipAPITest(OMLBaseTest):
     def setUp(self):
         super(TransferBlindOwnershipAPITest, self).setUp()
         self.agente = self.crear_agente_profile()
+        self.agente.grupo.call_off_camp = True
+        self.agente.grupo.save()
         self.url = reverse('api_transfer_blind_endpoint')
         self.client.login(username=self.agente.user.username, password=PASSWORD)
 
-    def _redis(self, call_id=b'call-propia'):
+    def _redis(self, call_id=b'call-propia', blacklisted=0):
         r_client = MagicMock()
         r_client.ping.return_value = True
         r_client.hget.return_value = call_id
+        r_client.sismember.return_value = blacklisted
         r_client.publish.return_value = 1
         return r_client
 
@@ -78,7 +81,7 @@ class TransferBlindOwnershipAPITest(OMLBaseTest):
             self.url,
             data={
                 'call_id': 'call-ajena',
-                'endpoint': 'PJSIP/1002',
+                'endpoint': '1144556677',
                 'agent_id': '999',
             },
             format='json',
@@ -94,7 +97,7 @@ class TransferBlindOwnershipAPITest(OMLBaseTest):
             self.url,
             data={
                 'call_id': 'call-propia',
-                'endpoint': 'PJSIP/1002',
+                'endpoint': '1144556677',
                 'agent_id': '999',
             },
             format='json',
@@ -136,17 +139,31 @@ class HoldCallOwnershipAPITest(OMLBaseTest):
 
 class ValidateTransferEndpointTest(OMLBaseTest):
 
-    def test_acepta_pjsip_y_telefono(self):
-        for value in ('PJSIP/1002', 'SIP/1002@webrtc', '+5491112345678', '098*', '1144556677'):
+    def test_acepta_solo_telefonos_puros(self):
+        for value in ('+5491112345678', '098*', '1144556677', '*99#', '1002'):
             endpoint, err = _validate_transfer_endpoint_or_response(value)
             self.assertIsNone(err, msg=value)
             self.assertEqual(endpoint, value)
 
-    def test_rechaza_protocolos_libres(self):
-        for value in ('Local/999@from-internal', 'IAX2/peer/123', 'http://evil', '', 'a' * 200):
+    def test_rechaza_protocolos_sip_pjsip_y_libres(self):
+        for value in (
+            'PJSIP/1002',
+            'PJSIP/1144556677@trunk_caro',
+            'PJSIP/1144556677@10.0.0.1',
+            'SIP/1002@webrtc',
+            'SIP/1144556677@evil.com',
+            'Local/999@from-internal',
+            'IAX2/peer/123',
+            'http://evil',
+            '1144556677&PJSIP/2000',
+            '1144556677;transport=tcp',
+            '1',
+            '',
+            'a' * 200,
+        ):
             endpoint, err = _validate_transfer_endpoint_or_response(value)
             self.assertIsNone(endpoint, msg=value)
-            self.assertEqual(err.status_code, status.HTTP_400_BAD_REQUEST)
+            self.assertEqual(err.status_code, status.HTTP_400_BAD_REQUEST, msg=value)
 
 
 class TransferBlindEndpointValidationAPITest(OMLBaseTest):
@@ -321,3 +338,145 @@ class TransferConsultOwnershipAPITest(OMLBaseTest):
         )
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
         mock_redis.return_value.publish.assert_not_called()
+
+
+class TransferExternalSecurityPolicyAPITest(OMLBaseTest):
+    """Regresión: inyección PJSIP/SIP, call_off_camp, OML:BLACKLIST y consult dual."""
+
+    ejecutar_actualizar_permisos = True
+
+    def setUp(self):
+        super(TransferExternalSecurityPolicyAPITest, self).setUp()
+        self.agente = self.crear_agente_profile()
+        self.agente.grupo.call_off_camp = True
+        self.agente.grupo.save()
+        self.otro_agente = self.crear_agente_profile()
+        self.blind_url = reverse('api_transfer_blind_endpoint')
+        self.three_way_url = reverse('api_transfer_3way')
+        self.consult_start_url = reverse('api_transfer_consult_start')
+        self.client.login(username=self.agente.user.username, password=PASSWORD)
+
+    def _redis(self, call_id=b'call-propia', blacklisted=0):
+        r_client = MagicMock()
+        r_client.ping.return_value = True
+        r_client.hget.return_value = call_id
+        r_client.sismember.return_value = blacklisted
+        r_client.publish.return_value = 1
+        return r_client
+
+    @patch('api_app.views.transfer.create_redis_connection')
+    def test_rechaza_inyeccion_pjsip_sip_en_blind_3way_y_consult(self, mock_redis):
+        r_client = self._redis()
+        mock_redis.return_value = r_client
+        payloads_maliciosos = (
+            'PJSIP/1144556677@trunk_externo',
+            'PJSIP/1144556677@10.0.0.1',
+            'SIP/1144556677@evil.com',
+            'PJSIP/1002',
+            'Local/evil@default',
+        )
+        for url in (self.blind_url, self.three_way_url, self.consult_start_url):
+            for bad_endpoint in payloads_maliciosos:
+                response = self.client.post(
+                    url,
+                    data={'call_id': 'call-propia', 'endpoint': bad_endpoint},
+                    format='json',
+                )
+                self.assertEqual(
+                    response.status_code,
+                    status.HTTP_400_BAD_REQUEST,
+                    msg=f"{url} -> {bad_endpoint}",
+                )
+        r_client.publish.assert_not_called()
+
+    @patch('api_app.views.transfer.create_redis_connection')
+    def test_bloquea_transferencia_externa_sin_call_off_camp(self, mock_redis):
+        self.agente.grupo.call_off_camp = False
+        self.agente.grupo.save()
+        r_client = self._redis()
+        mock_redis.return_value = r_client
+
+        for url in (self.blind_url, self.three_way_url, self.consult_start_url):
+            response = self.client.post(
+                url,
+                data={'call_id': 'call-propia', 'endpoint': '1144556677'},
+                format='json',
+            )
+            self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN, msg=url)
+        r_client.publish.assert_not_called()
+
+    @patch('api_app.views.transfer.create_redis_connection')
+    def test_consult_a_agente_permitido_sin_call_off_camp(self, mock_redis):
+        self.agente.grupo.call_off_camp = False
+        self.agente.grupo.save()
+        r_client = self._redis()
+        mock_redis.return_value = r_client
+
+        response = self.client.post(
+            self.consult_start_url,
+            data={'call_id': 'call-propia', 'target_agent_id': self.otro_agente.id},
+            format='json',
+        )
+        self.assertEqual(response.status_code, status.HTTP_202_ACCEPTED)
+        r_client.sismember.assert_not_called()
+        r_client.publish.assert_called_once()
+
+    @patch('api_app.views.transfer.create_redis_connection')
+    def test_bloquea_transferencia_a_numero_en_blacklist(self, mock_redis):
+        r_client = self._redis(blacklisted=1)
+        mock_redis.return_value = r_client
+
+        for url in (self.blind_url, self.three_way_url, self.consult_start_url):
+            response = self.client.post(
+                url,
+                data={'call_id': 'call-propia', 'endpoint': '1144556677'},
+                format='json',
+            )
+            self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN, msg=url)
+            r_client.sismember.assert_called_with('OML:BLACKLIST', '1144556677')
+        r_client.publish.assert_not_called()
+
+    @patch('api_app.views.transfer.create_redis_connection')
+    def test_fail_closed_si_falla_redis_en_blacklist(self, mock_redis):
+        r_client = self._redis()
+        r_client.sismember.side_effect = RuntimeError('Redis timeout')
+        mock_redis.return_value = r_client
+
+        response = self.client.post(
+            self.blind_url,
+            data={'call_id': 'call-propia', 'endpoint': '1144556677'},
+            format='json',
+        )
+        self.assertEqual(response.status_code, status.HTTP_503_SERVICE_UNAVAILABLE)
+        r_client.publish.assert_not_called()
+
+    @patch('api_app.views.transfer.create_redis_connection')
+    def test_consult_start_rechaza_target_agent_y_endpoint_simultaneos(self, mock_redis):
+        r_client = self._redis()
+        mock_redis.return_value = r_client
+
+        response = self.client.post(
+            self.consult_start_url,
+            data={
+                'call_id': 'call-propia',
+                'target_agent_id': self.otro_agente.id,
+                'endpoint': '1144556677',
+            },
+            format='json',
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        r_client.publish.assert_not_called()
+
+    @patch('api_app.views.transfer.create_redis_connection')
+    def test_permite_numero_puro_con_call_off_camp_y_fuera_de_blacklist(self, mock_redis):
+        r_client = self._redis(blacklisted=0)
+        mock_redis.return_value = r_client
+
+        for url in (self.blind_url, self.three_way_url, self.consult_start_url):
+            response = self.client.post(
+                url,
+                data={'call_id': 'call-propia', 'endpoint': '+5491144556677'},
+                format='json',
+            )
+            self.assertEqual(response.status_code, status.HTTP_202_ACCEPTED, msg=url)
+        self.assertEqual(r_client.publish.call_count, 3)

@@ -48,7 +48,9 @@ class ViewSet(viewsets.ViewSet):
                 line = Linea.objects.get(id=self.request.GET['line_id'])
                 templates_whatsapp =\
                     line.templates_whatsapp.filter(is_active=True)
-                serializer = TemplateSerializer(templates_whatsapp, many=True)
+                serializer = TemplateSerializer(
+                    templates_whatsapp, many=True, context={'request': request}
+                )
                 data['whatsapp_templates'] = serializer.data
 
             return response.Response(

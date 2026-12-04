@@ -33,8 +33,11 @@ URL_FILEMANAGER_META = "https://graph.facebook.com/v22.0/{0}?phone_number_id={1}
 
 _MAX_BYTES = 100 * 1024 * 1024
 _MEDIA_ID_RE = re.compile(r'^\d{1,32}$')
+_GUPSHUP_ID_RE = re.compile(r'^[A-Za-z0-9_-]{1,128}$')
 _HOSTS_META = frozenset({'graph.facebook.com', 'lookaside.fbsbx.com'})
 _SUFIJOS_META = ('.fbcdn.net', '.fbsbx.com', '.whatsapp.net')
+_HOSTS_GUPSHUP = frozenset({'filemanager.gupshup.io'})
+_SUFIJOS_GUPSHUP = ('.gupshup.io',)
 # MIME que el navegador ejecutaría si se sirven en el origen de OMniLeads.
 _MIME_PELIGROSOS = frozenset({
     'text/html',
@@ -84,8 +87,17 @@ def _host_de_meta(host):
     return any(host.endswith(sufijo) for sufijo in _SUFIJOS_META)
 
 
-def exigir_url_meta(url):
-    """https hacia un host de Meta, sin usuario ni puerto distinto de 443."""
+def _host_de_gupshup(host):
+    host = (host or '').lower().rstrip('.')
+    if host in _HOSTS_GUPSHUP:
+        return True
+    return any(host.endswith(sufijo) for sufijo in _SUFIJOS_GUPSHUP)
+
+
+def _exigir_url_https_host(url, host_validator):
+    """https hacia un host permitido, sin usuario ni puerto distinto de 443."""
+    if not isinstance(url, str) or not url.strip():
+        raise MediaNoPermitida('URL de media inválida')
     try:
         partes = urlsplit(url)
     except ValueError:
@@ -94,9 +106,19 @@ def exigir_url_meta(url):
         raise MediaNoPermitida('URL de media inválida')
     if partes.port not in (None, 443):
         raise MediaNoPermitida('URL de media inválida')
-    if not _host_de_meta(partes.hostname):
+    if not host_validator(partes.hostname):
         raise MediaNoPermitida('Host de media no permitido')
     return url
+
+
+def exigir_url_meta(url):
+    """https hacia un host de Meta, sin usuario ni puerto distinto de 443."""
+    return _exigir_url_https_host(url, _host_de_meta)
+
+
+def exigir_url_gupshup(url):
+    """https hacia un host de Gupshup, sin usuario ni puerto distinto de 443."""
+    return _exigir_url_https_host(url, _host_de_gupshup)
 
 
 def _extension_de_path(url):
@@ -226,6 +248,106 @@ def meta_get_media_template(line, link):
         if extension is None:
             raise MediaNoPermitida('Tipo de adjunto no permitido')
         nombre_archivo = 'tpl-{0}{1}'.format(uuid.uuid4().hex, extension)
+        ruta_archivo = os.path.join(_directorio_whatsapp(), nombre_archivo)
+        _guardar_stream(response, ruta_archivo)
+        return nombre_archivo
+    except Exception:
+        response.close()
+        raise
+
+
+def _gupshup_api_key(line):
+    configuracion = getattr(getattr(line, 'proveedor', None), 'configuracion', None) or {}
+    return configuracion.get('api_key')
+
+
+def _get_gupshup(sesion, url, api_key=None):
+    exigir_url_gupshup(url)
+    headers = {'Accept': '*/*'}
+    if api_key:
+        headers['apikey'] = api_key
+    response = sesion.get(
+        url,
+        headers=headers,
+        stream=True,
+        timeout=30,
+    )
+    if response.is_redirect or response.status_code in (301, 302, 303, 307, 308):
+        response.close()
+        raise MediaNoPermitida('Redirect de media no permitido')
+    response.raise_for_status()
+    return response
+
+
+def _extension_gupshup(response, url, declared_mime=None):
+    descarga = _mime_base(response.headers.get('Content-Type'))
+    declarado = _mime_base(declared_mime)
+    if descarga in _MIME_PELIGROSOS or declarado in _MIME_PELIGROSOS:
+        response.close()
+        raise MediaNoPermitida('Tipo de adjunto no permitido')
+    if (
+        descarga and declarado and
+        descarga not in _MIME_OCTET and declarado not in _MIME_OCTET and
+        descarga != declarado
+    ):
+        response.close()
+        raise MediaNoPermitida('El tipo descargado no coincide con el declarado')
+
+    extension = _MIME_EXTENSION.get(descarga)
+    if extension is None and (not descarga or descarga in _MIME_OCTET):
+        extension = _MIME_EXTENSION.get(declarado) or _extension_de_path(url)
+    if extension is None:
+        response.close()
+        raise MediaNoPermitida('Tipo de adjunto no permitido')
+    return extension
+
+
+def gupshup_get_media_content(line, media_type, payload):
+    if not isinstance(payload, dict):
+        raise MediaNoPermitida('Payload de media Gupshup inválido')
+
+    raw_url = payload.get('url')
+    if not raw_url:
+        media_id = str(payload.get('id') or '')
+        line_conf = getattr(line, 'configuracion', None) or {}
+        app_id = str(line_conf.get('app_id') or '')
+        if _GUPSHUP_ID_RE.fullmatch(media_id) and _GUPSHUP_ID_RE.fullmatch(app_id):
+            raw_url = URL_FILEMANAGER_GUPSHUP.format(app_id, media_id)
+
+    url = exigir_url_gupshup(raw_url or '')
+    response = _get_gupshup(SesionSegura(), url, api_key=_gupshup_api_key(line))
+    try:
+        extension = _extension_gupshup(
+            response, url, declared_mime=payload.get('contentType')
+        )
+        nombre_archivo = 'gs-{0}{1}'.format(uuid.uuid4().hex, extension)
+        ruta_archivo = os.path.join(_directorio_whatsapp(), nombre_archivo)
+        _guardar_stream(response, ruta_archivo)
+    except Exception:
+        response.close()
+        raise
+
+    media_url = settings.MEDIA_URL + 'archivos_whatsapp/' + nombre_archivo
+    content = {
+        "type": media_type,
+        "previewUrl": media_url,
+        "originalUrl": media_url,
+        "url": media_url,
+        "name": nombre_archivo,
+        "filename": nombre_archivo,
+    }
+    caption = payload.get('caption')
+    if caption:
+        content['caption'] = caption
+    return content
+
+
+def gupshup_get_media_template(line, link):
+    url = exigir_url_gupshup(link)
+    response = _get_gupshup(SesionSegura(), url, api_key=_gupshup_api_key(line))
+    try:
+        extension = _extension_gupshup(response, url)
+        nombre_archivo = 'gs-tpl-{0}{1}'.format(uuid.uuid4().hex, extension)
         ruta_archivo = os.path.join(_directorio_whatsapp(), nombre_archivo)
         _guardar_stream(response, ruta_archivo)
         return nombre_archivo
