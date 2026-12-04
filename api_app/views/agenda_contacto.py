@@ -18,7 +18,7 @@
 
 from datetime import datetime
 
-from django.core.exceptions import ValidationError
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.utils.translation import gettext as _
 from rest_framework import status
 from rest_framework.authentication import SessionAuthentication
@@ -158,6 +158,11 @@ class AgendaContactoCreateAPIView(APIView):
             agenda, created, despausado = guardar_agenda_contacto(
                 agente, campana, contacto, fecha, hora, phone,
                 tipo_agenda, observaciones=observations)
+        except PermissionDenied:
+            return Response(data={
+                'status': 'ERROR',
+                'message': _('Usted no tiene permiso para realizar esta acción'),
+            }, status=status.HTTP_403_FORBIDDEN)
         except ValidationError as e:
             return Response(data={
                 'status': 'ERROR',

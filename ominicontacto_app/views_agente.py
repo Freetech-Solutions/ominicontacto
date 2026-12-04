@@ -41,7 +41,9 @@ from ominicontacto_app.models import (
     AgenteEnContacto, AgenteProfile, CalificacionCliente, Campana, Contacto
 )
 
-from ominicontacto_app.services.click2call import Click2CallOriginator
+from ominicontacto_app.services.click2call import (
+    Click2CallOriginator, validar_telefono_click2call,
+)
 
 from ominicontacto_app.services.reporte_agente_calificacion import ReporteAgenteService
 
@@ -130,7 +132,11 @@ class ExportaReporteFormularioVentaView(UpdateView):
     context_object_name = 'agente'
 
     def get_object(self, queryset=None):
-        return AgenteProfile.objects.get(pk=self.kwargs['pk_agente'])
+        # Anti-IDOR: siempre el agente de la sesión (se ignora pk_agente de la URL).
+        agente = self.request.user.get_agente_profile()
+        if agente is None:
+            raise Http404
+        return agente
 
     def get(self, request, *args, **kwargs):
         self.object = self.get_object()
@@ -149,7 +155,11 @@ class ExportaReporteCalificacionView(UpdateView):
     context_object_name = 'agente'
 
     def get_object(self, queryset=None):
-        return AgenteProfile.objects.get(pk=self.kwargs['pk_agente'])
+        # Anti-IDOR: siempre el agente de la sesión (se ignora pk_agente de la URL).
+        agente = self.request.user.get_agente_profile()
+        if agente is None:
+            raise Http404
+        return agente
 
     def get(self, request, *args, **kwargs):
         self.object = self.get_object()
@@ -214,22 +224,64 @@ class LlamarContactoView(RedirectView):
         # TODO: DEJAR DE MANDAR pk_agente
         # TODO: DEJAR DE MANDAR tipo_campana
         agente = self.request.user.get_agente_profile()
+        if agente is None:
+            raise Http404
         click2call_type = request.POST.get('click2call_type', 'false')
-        campana_id = request.POST.get('pk_campana')
+        campana_id = request.POST.get('pk_campana', '')
         telefono = request.POST.get('telefono', '')
 
         # Patch: Para deectar que hubo un error cuando se le pega por AJAX...
         self.no_redirect = request.POST.get('404_on_error')
 
-        # Si el pk es 0 es porque no se quiere identificar al contacto.
+        # Si el pk es -1 es porque no se quiere identificar al contacto.
         # El tipo de click2call no será "preview".
-        contacto_id = request.POST['pk_contacto']
-        if not contacto_id == '-1':
+        contacto = None
+        contacto_id = request.POST.get('pk_contacto')
+        if contacto_id is None:
+            message = _(
+                u'No es posible llamar al contacto. No se pudo identificar al contacto.')
+            return self.error_return_value('view_blanco', message)
+        if str(contacto_id) != '-1':
             try:
                 contacto = Contacto.objects.get(pk=contacto_id)
-            except Contacto.DoesNotExist:
+            except (Contacto.DoesNotExist, ValueError, TypeError):
                 message = _(
                     u'No es posible llamar al contacto. No se pudo identificar al contacto.')
+                return self.error_return_value('view_blanco', message)
+
+        campana = None
+        if campana_id == '':
+            if contacto is not None:
+                calificacion_cliente = CalificacionCliente.objects.filter(
+                    contacto=contacto, agente=agente).order_by('-fecha')
+                if calificacion_cliente.exists():
+                    campana = calificacion_cliente[0].campana
+            if campana is None or not Campana.objects.obtener_actuales().filter(
+                    id=campana.id).exists():
+                message = _(
+                    u'No es posible llamar al contacto.'
+                    ' La campaña no se encuentra activa o no existe en el sistema.')
+                return self.error_return_value('view_blanco', message)
+        else:
+            try:
+                campana = Campana.objects.obtener_actuales().get(id=campana_id)
+            except (Campana.DoesNotExist, ValueError, TypeError):
+                message = _(
+                    u'No es posible llamar al contacto.'
+                    ' La campaña no se encuentra activa o no existe en el sistema.')
+                return self.error_return_value('view_blanco', message)
+
+        if not agente.esta_asignado_a_campana(campana):
+            message = _(
+                u'No es posible llamar al contacto.'
+                ' El agente no participa en la campaña.')
+            return self.error_return_value('view_blanco', message)
+
+        if contacto is not None:
+            if campana.bd_contacto_id is None or contacto.bd_contacto_id != campana.bd_contacto_id:
+                message = _(
+                    u'No es posible llamar al contacto.'
+                    ' El contacto no corresponde a la campaña.')
                 return self.error_return_value('view_blanco', message)
 
         if not telefono:
@@ -239,36 +291,27 @@ class LlamarContactoView(RedirectView):
                 return self.error_return_value('view_blanco', message)
             telefono = contacto.telefono
 
-        if campana_id == '':
-            calificacion_cliente = CalificacionCliente.objects.filter(
-                contacto=contacto, agente=agente).order_by('-fecha')
-            if calificacion_cliente.exists():
-                campana = calificacion_cliente[0].campana
-                campana_id = str(campana.pk)
-                tipo_campana = str(campana.type)
-        else:
-            try:
-                campana = Campana.objects.obtener_actuales().get(id=campana_id)
-            except Campana.DoesNotExist:
-                message = _(
-                    u'No es posible llamar al contacto.'
-                    ' La campaña no se encuentra activa o no existe en el sistema.')
-                return self.error_return_value('view_blanco', message)
-            campana_id = str(campana.pk)
-            tipo_campana = str(campana.type)
+        telefono, phone_error = validar_telefono_click2call(telefono)
+        if phone_error:
+            return self.error_return_value('view_blanco', phone_error)
 
-            if click2call_type == 'preview':
-                asignado = AgenteEnContacto.asignar_contacto(contacto.id, campana.pk, agente)
-                if not asignado:
-                    message = _(u'No es posible llamar al contacto.'
-                                ' Para poder llamar un contacto debe obtenerlo'
-                                ' desde el menu de Campañas Preview.'
-                                ' Asegurese de no haber perdido la reserva')
-                    return self.error_return_value('campana_preview_activas_miembro', message)
+        campana_id = str(campana.pk)
+        tipo_campana = str(campana.type)
+
+        if click2call_type == 'preview':
+            if contacto is None or not AgenteEnContacto.asignar_contacto(
+                    contacto.id, campana.pk, agente):
+                message = _(u'No es posible llamar al contacto.'
+                            ' Para poder llamar un contacto debe obtenerlo'
+                            ' desde el menu de Campañas Preview.'
+                            ' Asegurese de no haber perdido la reserva')
+                return self.error_return_value('campana_preview_activas_miembro', message)
 
         originator = Click2CallOriginator()
-        originator.call_originate(
+        error = originator.call_originate(
             agente, campana_id, tipo_campana, contacto_id, telefono, click2call_type)
+        if isinstance(error, str) and error:
+            return self.error_return_value('view_blanco', error)
         return HttpResponseRedirect(reverse('view_blanco'))
 
     def error_return_value(self, view_name, message):
@@ -288,24 +331,35 @@ class LlamarFueraDeCampanaView(RedirectView):
 
     def post(self, request, *args, **kwargs):
         agente = self.request.user.get_agente_profile()
+        if agente is None:
+            raise PermissionDenied
         tipo_destino = request.POST.get('tipo_destino')
         destino = request.POST.get('destino', '')
 
         originator = Click2CallOriginator()
         if tipo_destino == Click2CallOriginator.AGENT:
+            if not agente.grupo.call_another_agent:
+                raise PermissionDenied
             try:
-                agente_destino = AgenteProfile.objects.get(id=destino)
-            except AgenteProfile.DoesNotExist:
-                # TODO: Deberia devolver json con error de agente incorrecto?
-                pass
+                agente_destino = AgenteProfile.objects.get(id=int(destino))
+            except (AgenteProfile.DoesNotExist, ValueError, TypeError):
+                messages.warning(request, _('Agente destino inválido.'))
             else:
-                originator.call_agent(agente, agente_destino)
+                error = originator.call_agent(agente, agente_destino)
+                if isinstance(error, str) and error:
+                    messages.warning(request, error)
         elif tipo_destino == Click2CallOriginator.EXTERNAL:
-            # TODO: Validar destino como un numero valido?
-            originator.call_external(agente, destino)
+            if not agente.grupo.call_off_camp:
+                raise PermissionDenied
+            destino, phone_error = validar_telefono_click2call(destino)
+            if phone_error:
+                messages.warning(request, phone_error)
+            else:
+                error = originator.call_external(agente, destino)
+                if isinstance(error, str) and error:
+                    messages.warning(request, error)
         else:
-            # TODO: Devolver Json con error de tipo destino incorrecto?
-            pass
+            messages.warning(request, _('Tipo de destino inválido.'))
 
         return HttpResponseRedirect(reverse('view_blanco'))
 

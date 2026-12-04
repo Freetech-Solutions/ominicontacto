@@ -17,6 +17,9 @@
 #
 from __future__ import unicode_literals
 
+from unittest.mock import patch
+
+from constance.test import override_config
 from django.urls import reverse
 from rest_framework import status
 
@@ -24,6 +27,9 @@ from email_app import models
 from ominicontacto_app.forms.base import CampaignEmailAccountForm
 from ominicontacto_app.models import User
 from ominicontacto_app.tests.factories import CampanaFactory
+from ominicontacto_app.tests.services.tests_safe_http import (
+    GETADDRINFO, IP_PUBLICA, fake_getaddrinfo,
+)
 from ominicontacto_app.tests.utiles import OMLBaseTest, PASSWORD
 
 
@@ -32,6 +38,16 @@ class AccountABMTest(OMLBaseTest):
 
     def setUp(self):
         super(AccountABMTest, self).setUp()
+        dns = fake_getaddrinfo({
+            "imap.example.com": [IP_PUBLICA],
+            "smtp.example.com": [IP_PUBLICA],
+            "mail.intranet.local": ["10.20.5.25"],
+            "127.0.0.1": ["127.0.0.1"],
+            "169.254.169.254": ["169.254.169.254"],
+        })
+        patcher = patch(GETADDRINFO, dns)
+        patcher.start()
+        self.addCleanup(patcher.stop)
         self.admin = self.crear_supervisor_profile(rol=User.ADMINISTRADOR)
         self.client.login(username=self.admin.user.username, password=PASSWORD)
 
@@ -240,3 +256,93 @@ class AccountABMTest(OMLBaseTest):
         self.assertEqual(
             self.client.delete(detail_url).status_code, status.HTTP_403_FORBIDDEN
         )
+
+    # --- Anti-SSRF y sanitización de errores en test -----------------------
+
+    def test_account_create_rejects_internal_and_metadata_hosts(self):
+        url = reverse("email:api:v1:account-list")
+        for bad_host in ("127.0.0.1", "169.254.169.254", "mail.intranet.local"):
+            payload = self._payload(f"ssrf-{bad_host}")
+            payload["inbound"]["host"] = bad_host
+            response = self.client.post(url, payload, content_type="application/json")
+            self.assertEqual(
+                response.status_code,
+                status.HTTP_400_BAD_REQUEST,
+                f"Debería rechazar inbound host={bad_host}",
+            )
+            self.assertIn("inbound", response.json())
+
+            payload_out = self._payload(f"ssrf-out-{bad_host}")
+            payload_out["outbound"]["host"] = bad_host
+            response_out = self.client.post(url, payload_out, content_type="application/json")
+            self.assertEqual(
+                response_out.status_code,
+                status.HTTP_400_BAD_REQUEST,
+                f"Debería rechazar outbound host={bad_host}",
+            )
+            self.assertIn("outbound", response_out.json())
+
+    def test_account_create_rejects_port_zero(self):
+        url = reverse("email:api:v1:account-list")
+        payload = self._payload("port-zero")
+        payload["outbound"]["port"] = 0
+        response = self.client.post(url, payload, content_type="application/json")
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("outbound", response.json())
+
+    @override_config(EMAIL_HOST_ALLOWLIST="mail.intranet.local")
+    def test_account_create_allows_host_in_email_host_allowlist(self):
+        url = reverse("email:api:v1:account-list")
+        payload = self._payload("intranet-ok")
+        payload["inbound"]["host"] = "mail.intranet.local"
+        payload["outbound"]["host"] = "mail.intranet.local"
+        response = self.client.post(url, payload, content_type="application/json")
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+
+    def test_account_test_blocks_internal_host_and_sanitizes_socket_errors(self):
+        account = self._create_account("ssrf-stored")
+        account.settings["inbound"]["host"] = "169.254.169.254"
+        account.settings["outbound"]["host"] = "127.0.0.1"
+        account.settings["outbound"]["port"] = 6379
+        account.save()
+
+        url = reverse("email:api:v1:account-test", args=[account.pk])
+        with patch("email_app.adapter.safe_net.socket.socket") as mock_sock:
+            response = self.client.post(
+                url,
+                {"action": ["inbound", "outbound"]},
+                content_type="application/json",
+            )
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        data = response.json()
+        self.assertFalse(data["inbound"]["ok"])
+        self.assertFalse(data["outbound"]["ok"])
+        self.assertIn("EMAIL_HOST_ALLOWLIST", data["inbound"]["errors"][0])
+        self.assertIn("EMAIL_HOST_ALLOWLIST", data["outbound"]["errors"][0])
+        mock_sock.assert_not_called()
+
+    def test_account_test_does_not_leak_raw_exception_details(self):
+        account = self._create_account("banner-leak")
+        url = reverse("email:api:v1:account-test", args=[account.pk])
+        with patch(
+            "email_app.api.v1.account.imaplib.client",
+            side_effect=ConnectionRefusedError(111, "Connection refused to 10.0.0.9:143"),
+        ), patch(
+            "email_app.api.v1.account.smtplib.client",
+            side_effect=RuntimeError("INTERNAL-SECRET-BANNER-REDIS-7.2"),
+        ):
+            response = self.client.post(
+                url,
+                {"action": ["inbound", "outbound"]},
+                content_type="application/json",
+            )
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        body = response.content.decode("utf-8")
+        self.assertNotIn("10.0.0.9", body)
+        self.assertNotIn("Connection refused", body)
+        self.assertNotIn("INTERNAL-SECRET-BANNER", body)
+        data = response.json()
+        self.assertFalse(data["inbound"]["ok"])
+        self.assertFalse(data["outbound"]["ok"])
+        self.assertEqual(len(data["inbound"]["errors"]), 1)
+        self.assertEqual(len(data["outbound"]["errors"]), 1)

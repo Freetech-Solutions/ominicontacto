@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 
+import os
 import time
 from copy import deepcopy
 from urllib.parse import urlencode, urljoin, urlparse
@@ -25,13 +26,40 @@ def _build_media_path(relative_path):
     return media_root + relative_path.lstrip('/')
 
 
+def normalize_whatsapp_media_subpath(path):
+    """
+    Normaliza el subpath bajo archivos_whatsapp/ (sin el prefijo).
+
+    Rechaza paths absolutos, vacíos o que escapen con '..'.
+    Ej.: './a.pdf' y 'x/../a.pdf' → 'a.pdf'
+    """
+    if not isinstance(path, str) or not path.strip():
+        raise ValueError('empty path')
+    # Evitar null bytes y absolutos
+    if '\x00' in path or path.startswith('/') or (len(path) > 1 and path[1] == ':'):
+        raise ValueError('absolute or invalid path')
+    normalized = os.path.normpath(path).replace('\\', '/')
+    while normalized.startswith('./'):
+        normalized = normalized[2:]
+    if normalized in ('.', ''):
+        raise ValueError('empty normalized path')
+    if normalized == '..' or normalized.startswith('../'):
+        raise ValueError('path escapes media root')
+    return normalized
+
+
 def get_canonical_media_reference(media_path):
     if not isinstance(media_path, str) or not media_path:
         return media_path
 
     parsed = urlparse(media_path)
     candidate_path = parsed.path if parsed.scheme or parsed.netloc else media_path
-    return '/' + candidate_path.lstrip('/')
+    # Normalizar segmentos redundantes (/media/archivos_whatsapp/./x → .../x)
+    candidate_path = '/' + candidate_path.lstrip('/')
+    normalized = os.path.normpath(candidate_path).replace('\\', '/')
+    if not normalized.startswith('/'):
+        normalized = '/' + normalized
+    return normalized
 
 
 def _sign_media_path(media_path, expires_at):
@@ -71,6 +99,24 @@ def build_signed_whatsapp_attachment_url(request, media_path):
     return urljoin(base_url.rstrip('/') + '/', path_with_signature.lstrip('/'))
 
 
+def is_whatsapp_media_url(media_url):
+    if not isinstance(media_url, str) or not media_url.strip():
+        return False
+    canonical_reference = get_canonical_media_reference(media_url)
+    whatsapp_prefix = _build_media_path(WHATSAPP_MEDIA_PREFIX)
+    return (
+        isinstance(canonical_reference, str) and
+        canonical_reference.startswith(whatsapp_prefix) and
+        len(canonical_reference) > len(whatsapp_prefix)
+    )
+
+
+def sign_whatsapp_media_url(media_url, request=None):
+    if not is_whatsapp_media_url(media_url):
+        return media_url
+    return build_signed_whatsapp_attachment_url(request, media_url)
+
+
 def sign_outbound_whatsapp_attachment_content(content, media_path, request=None):
     if not isinstance(content, dict):
         return content
@@ -79,6 +125,34 @@ def sign_outbound_whatsapp_attachment_content(content, media_path, request=None)
     for key in ('previewUrl', 'originalUrl', 'url'):
         if key in signed_content:
             signed_content[key] = signed_url
+    if isinstance(signed_content.get('context'), dict):
+        signed_content['context'] = sign_whatsapp_content_media_urls(
+            signed_content['context'], request=request
+        )
+    return signed_content
+
+
+def sign_whatsapp_content_media_urls(content, request=None, fallback_media_path=None):
+    """
+    Firma cualquier URL bajo /media/archivos_whatsapp/ presente en `content`
+    (adjuntos entrantes con file=None, plantillas multimedia y mensajes citados en context).
+    Si se indica `fallback_media_path` (ej. obj.file.url), firma usando ese path.
+    """
+    if not isinstance(content, dict):
+        return content
+    if fallback_media_path:
+        return sign_outbound_whatsapp_attachment_content(
+            content, fallback_media_path, request=request
+        )
+    signed_content = deepcopy(content)
+    for key in ('previewUrl', 'originalUrl', 'url'):
+        value = signed_content.get(key)
+        if is_whatsapp_media_url(value):
+            signed_content[key] = build_signed_whatsapp_attachment_url(request, value)
+    if isinstance(signed_content.get('context'), dict):
+        signed_content['context'] = sign_whatsapp_content_media_urls(
+            signed_content['context'], request=request
+        )
     return signed_content
 
 

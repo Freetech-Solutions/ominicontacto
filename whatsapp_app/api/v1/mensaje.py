@@ -25,7 +25,7 @@ from rest_framework import status
 from rest_framework import viewsets
 from rest_framework.authentication import SessionAuthentication
 from api_app.views.permissions import TienePermisoOML
-from api_app.services.media_url import sign_outbound_whatsapp_attachment_content
+from api_app.services.media_url import sign_whatsapp_content_media_urls
 from whatsapp_app.api.utils import HttpResponseStatus, get_response_data
 from whatsapp_app.models import ConversacionWhatsapp, MensajeWhatsapp
 from whatsapp_app.api.v1.contacto import ListSerializer as ContactoSerializer
@@ -88,12 +88,12 @@ class MensajeListSerializer(serializers.Serializer):
                     .format(obj.content['title'],
                             obj.content['description'] if 'description' in obj.content else '')
                 return _merge_forward_flags(obj.content, {'text': text})
-            if obj.file:
-                signed_content = sign_outbound_whatsapp_attachment_content(
-                    obj.content, obj.file.url, request=self.context.get('request')
-                )
-                return _merge_forward_flags(obj.content, signed_content)
-            return _merge_forward_flags(obj.content, obj.content)
+            signed_content = sign_whatsapp_content_media_urls(
+                obj.content,
+                request=self.context.get('request'),
+                fallback_media_path=obj.file.url if obj.file else None,
+            )
+            return _merge_forward_flags(obj.content, signed_content)
         return {}
 
 

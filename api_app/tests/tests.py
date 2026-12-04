@@ -33,7 +33,7 @@ from rest_framework.test import APIClient
 
 from api_app.views.base import login
 from ominicontacto_app.services.asterisk.agent_activity import AgentActivityAmiManager
-from ominicontacto_app.models import Campana, User, Contacto
+from ominicontacto_app.models import AgenteEnContacto, Campana, User, Contacto
 from ominicontacto_app.tests.utiles import OMLBaseTest, PASSWORD
 from ominicontacto_app.tests.factories import (CampanaFactory, SistemaExternoFactory,
                                                AgenteEnSistemaExternoFactory,
@@ -766,3 +766,54 @@ class APITest(OMLBaseTest):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json()['status'], 'ERROR')
         self.assertEqual(AgentActivityEventV2.objects.count(), cant_eventos)
+
+    def test_api_new_contact_disposition_campana_ajena_403(self):
+        self.actualizar_permisos()
+        opcion_ajena = OpcionCalificacionFactory(campana=self.campana_activa_2)
+        self.client.login(username=self.agente_profile.user.username, password=PASSWORD)
+        url = reverse('api_disposition_new_contact-list')
+        contactos_antes = Contacto.objects.count()
+        calificaciones_antes = CalificacionCliente.objects.count()
+        aec_antes = AgenteEnContacto.objects.count()
+        response = self.client.post(
+            url,
+            {
+                'phone': '1199887766',
+                'idExternalContact': 'ext-ajeno',
+                'idDispositionOption': opcion_ajena.pk,
+                'comments': 'bypass',
+            },
+        )
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(Contacto.objects.count(), contactos_antes)
+        self.assertEqual(CalificacionCliente.objects.count(), calificaciones_antes)
+        self.assertEqual(AgenteEnContacto.objects.count(), aec_antes)
+
+    def test_api_disposition_campana_ajena_403(self):
+        self.actualizar_permisos()
+        opcion_ajena = OpcionCalificacionFactory(campana=self.campana_activa_2)
+        contacto_ajeno = ContactoFactory(bd_contacto=self.campana_activa_2.bd_contacto)
+        self.client.login(username=self.agente_profile.user.username, password=PASSWORD)
+        url = reverse('api_disposition-list')
+        calificaciones_antes = CalificacionCliente.objects.count()
+        response = self.client.post(
+            url,
+            {
+                'idContact': contacto_ajeno.pk,
+                'idDispositionOption': opcion_ajena.pk,
+                'comments': 'bypass',
+            },
+        )
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(CalificacionCliente.objects.count(), calificaciones_antes)
+
+    def test_api_opciones_calificacion_campana_ajena_403(self):
+        self.actualizar_permisos()
+        OpcionCalificacionFactory(campana=self.campana_activa_2)
+        self.client.login(username=self.agente_profile.user.username, password=PASSWORD)
+        url = reverse(
+            'api_campana_opciones_calificacion_intern-list',
+            args=(self.campana_activa_2.pk,),
+        )
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 403)

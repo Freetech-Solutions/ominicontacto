@@ -42,6 +42,7 @@ from rest_framework.renderers import JSONRenderer
 from rest_framework.authentication import SessionAuthentication
 
 from api_app.authentication import ExpiringTokenAuthentication
+from api_app.views.permissions import TienePermisoOML
 
 from ominicontacto_app.models import Campana, Grupo, AgenteProfile, CalificacionCliente
 from ominicontacto_app.utiles import (
@@ -684,7 +685,7 @@ OMNICHANNEL_CHART_COLORS = {
 
 
 def get_omnichannel_share_data(start_date=None, end_date=None, duracion_agente_min=None,
-                               duracion_bot_min=None):
+                               duracion_bot_min=None, allowed_campaigns=None):
     """
     Calcula la distribución de interacciones por canal (Voz, WhatsApp, Facebook, Email)
     en un rango de fechas para el gráfico Donut (Market Share Omnicanal).
@@ -692,6 +693,7 @@ def get_omnichannel_share_data(start_date=None, end_date=None, duracion_agente_m
     Si start_date o end_date son None, se usa el día actual (hoy) en timezone del servidor.
     - duracion_agente_min: si se indica (entero > 0), solo cuenta voz con agent_duration >= ese valor.  # noqa: E501
     - duracion_bot_min: si se indica (entero > 0), solo cuenta voz con bot_duration >= ese valor.
+    - allowed_campaigns: si se indica, restringe a interacciones de esas campañas.
     """
     hoy = fecha_local(timezone.now())
     if start_date is None:
@@ -708,29 +710,38 @@ def get_omnichannel_share_data(start_date=None, end_date=None, duracion_agente_m
     else:
         hasta = datetime_hora_maxima_dia(end_date)
 
-    count_voz = InteractionsSummary.objects.filter(
+    qs_voz = InteractionsSummary.objects.filter(
         channel_type='VOICE',
         start_time__gte=desde,
         start_time__lte=hasta,
     )
     if duracion_agente_min is not None:
-        count_voz = count_voz.filter(agent_duration__gte=duracion_agente_min)
+        qs_voz = qs_voz.filter(agent_duration__gte=duracion_agente_min)
     if duracion_bot_min is not None:
-        count_voz = count_voz.filter(bot_duration__gte=duracion_bot_min)
-    count_voz = count_voz.count()
-    count_whatsapp = ConversacionWhatsapp.objects.conversaciones_entrantes(
+        qs_voz = qs_voz.filter(bot_duration__gte=duracion_bot_min)
+    qs_whatsapp = ConversacionWhatsapp.objects.conversaciones_entrantes(
         desde, hasta
-    ).count()
-    count_facebook = InteractionsSummary.objects.filter(
+    )
+    qs_facebook = InteractionsSummary.objects.filter(
         channel_type__in=['FBMSN', 'FACEBOOK_MSN'],
         start_time__gte=desde,
         start_time__lte=hasta,
-    ).count()
-    count_email = InteractionsSummary.objects.filter(
+    )
+    qs_email = InteractionsSummary.objects.filter(
         channel_type='EMAIL',
         start_time__gte=desde,
         start_time__lte=hasta,
-    ).count()
+    )
+    if allowed_campaigns is not None:
+        qs_voz = qs_voz.filter(campaign_id__in=allowed_campaigns)
+        qs_whatsapp = qs_whatsapp.filter(campana_id__in=allowed_campaigns)
+        qs_facebook = qs_facebook.filter(campaign_id__in=allowed_campaigns)
+        qs_email = qs_email.filter(campaign_id__in=allowed_campaigns)
+
+    count_voz = qs_voz.count()
+    count_whatsapp = qs_whatsapp.count()
+    count_facebook = qs_facebook.count()
+    count_email = qs_email.count()
 
     total_volume = count_voz + count_whatsapp + count_facebook + count_email
     if total_volume > 0:
@@ -7174,6 +7185,32 @@ class ReporteCentroContactoFormView(FormView):
         return context
 
 
+def _resolve_allowed_campaigns_or_403(user, campaign_id=None):
+    """
+    Resuelve el conjunto de campañas permitidas para reportes API.
+    - Administrador: (None, None) (todas las campañas).
+    - Supervisor/Gerente/Referente: lista de IDs asignados; 403 si solicita campaign_id ajeno.
+    - Sin SupervisorProfile: 403.
+    """
+    if user.get_is_administrador():
+        return None, None
+    supervisor = user.get_supervisor_profile()
+    if supervisor is None:
+        return None, Response(
+            {'error': _('No autorizado.')},
+            status=status.HTTP_403_FORBIDDEN,
+        )
+    allowed_campaigns = list(
+        supervisor.campanas_asignadas_actuales().values_list('pk', flat=True)
+    )
+    if campaign_id is not None and campaign_id not in allowed_campaigns:
+        return None, Response(
+            {'error': _('No autorizado para consultar esta campaña.')},
+            status=status.HTTP_403_FORBIDDEN,
+        )
+    return allowed_campaigns, None
+
+
 class ReporteCentroContactoAPIView(APIView):
     """
     GET /api/reporte/centro_de_contacto/
@@ -7181,6 +7218,8 @@ class ReporteCentroContactoAPIView(APIView):
     Sin campaign_id: métricas globales (todas las campañas o solo las permitidas al usuario).
     Devuelve KPIs de rendimiento desde interactions_summary.
     """
+    permission_classes = (TienePermisoOML,)
+    authentication_classes = (SessionAuthentication,)
     renderer_classes = (JSONRenderer,)
     http_method_names = ['get']
 
@@ -7204,14 +7243,11 @@ class ReporteCentroContactoAPIView(APIView):
         start_date = parse_datetime(start_date_raw) if start_date_raw else None
         end_date = parse_datetime(end_date_raw) if end_date_raw else None
 
-        allowed_campaigns = None
-        if campaign_id is None:
-            if request.user.get_is_administrador():
-                allowed_campaigns = None
-            else:
-                supervisor = request.user.get_supervisor_profile()
-                campanas = supervisor.campanas_asignadas_actuales()
-                allowed_campaigns = list(campanas.values_list('pk', flat=True))
+        allowed_campaigns, err_response = _resolve_allowed_campaigns_or_403(
+            request.user, campaign_id=campaign_id
+        )
+        if err_response is not None:
+            return err_response
 
         payload = obtener_kpis_centro_contacto(
             campaign_id=campaign_id,
@@ -7227,15 +7263,37 @@ class ReporteCentroContactoAPIView(APIView):
 class GetOmnichannelShareDataView(APIView):
     """
     GET /api/reporte/omnichannel_share/
-    Parámetros opcionales: start_date, end_date (ISO date o datetime).
+    Parámetros opcionales: campaign_id, start_date, end_date (ISO date o datetime).
     Si no se envían, se usa el día actual (hoy).
     Devuelve JSON listo para Chart.js (donut): total_volume, chart_data, shares.
     """
+    permission_classes = (TienePermisoOML,)
+    authentication_classes = (SessionAuthentication,)
     renderer_classes = (JSONRenderer,)
     http_method_names = ['get']
 
     def get(self, request):
         from django.utils.dateparse import parse_datetime, parse_date
+
+        campaign_id_param = request.query_params.get('campaign_id')
+        if campaign_id_param is not None and campaign_id_param != '':
+            try:
+                campaign_id = int(campaign_id_param)
+            except (TypeError, ValueError):
+                return Response(
+                    {'error': 'campaign_id debe ser un entero'},
+                    status=status.HTTP_400_BAD_REQUEST
+                )
+        else:
+            campaign_id = None
+
+        allowed_campaigns, err_response = _resolve_allowed_campaigns_or_403(
+            request.user, campaign_id=campaign_id
+        )
+        if err_response is not None:
+            return err_response
+        if campaign_id is not None:
+            allowed_campaigns = [campaign_id]
 
         start_date_raw = request.query_params.get('start_date')
         end_date_raw = request.query_params.get('end_date')
@@ -7246,7 +7304,11 @@ class GetOmnichannelShareDataView(APIView):
         if end_date_raw:
             end_date = parse_datetime(end_date_raw) or parse_date(end_date_raw)
 
-        payload = get_omnichannel_share_data(start_date=start_date, end_date=end_date)
+        payload = get_omnichannel_share_data(
+            start_date=start_date,
+            end_date=end_date,
+            allowed_campaigns=allowed_campaigns,
+        )
         return Response(payload, status=status.HTTP_200_OK)
 
 
@@ -7387,7 +7449,6 @@ from reportes_app.services.exportacion_whatsapp_mensajes_por_mes_egresos_centro_
 from reportes_app.services.tarea_exportacion import id_archivo, task_id_valido  # noqa: E402,E501
 from api_app.views.permissions import (  # noqa: E402,E501
     TienePermisoInteractionTransfersOGrabacionBuscar,
-    TienePermisoOML,
 )
 
 

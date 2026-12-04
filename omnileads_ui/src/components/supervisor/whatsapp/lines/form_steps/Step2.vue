@@ -136,7 +136,14 @@
               >
             </div>
             <div class="field col-4">
-              <label>{{ $t("models.whatsapp.line.configuracion.app_secret") }}</label>
+              <label
+                :class="{
+                  'p-error':
+                    v$.supWhatsappLine.configuracion.app_secret.$invalid &&
+                    submitted,
+                }"
+                >{{ $t("models.whatsapp.line.configuracion.app_secret") }}*</label
+              >
               <div class="p-inputgroup">
                 <span class="p-inputgroup-addon">
                   <i class="pi pi-lock"></i>
@@ -144,10 +151,29 @@
                 <Password
                   toggleMask
                   :feedback="false"
+                  :class="{
+                    'p-invalid':
+                      v$.supWhatsappLine.configuracion.app_secret.$invalid &&
+                      submitted,
+                  }"
                   :placeholder="$t('forms.form.enter_value')"
                   v-model="v$.supWhatsappLine.configuracion.app_secret.$model"
                 />
               </div>
+              <small
+                v-if="
+                  (v$.supWhatsappLine.configuracion.app_secret.$invalid &&
+                    submitted) ||
+                  v$.supWhatsappLine.configuracion.app_secret.$pending.$response
+                "
+                class="p-error"
+                >{{
+                  v$.supWhatsappLine.configuracion.app_secret.required.$message.replace(
+                    "Value",
+                    $t("models.whatsapp.line.configuracion.app_secret")
+                  )
+                }}</small
+              >
             </div>
           </div>
           <div v-if="supWhatsappLine.provider_type===providersType.META" class="grid formgrid">
@@ -357,7 +383,10 @@ export default {
                     verification_token: { },
                     app_secret: {
                         required: requiredIf(
-                            () => this.supWhatsappLine.provider_type === PROVIDER_TYPES.META
+                            () => (
+                                this.supWhatsappLine.provider_type === PROVIDER_TYPES.META ||
+                                this.supWhatsappLine.provider_type === PROVIDER_TYPES.GUPSHUP
+                            )
                         )
                     }
                 }

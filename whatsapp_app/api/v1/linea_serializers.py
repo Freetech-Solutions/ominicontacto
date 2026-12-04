@@ -83,10 +83,18 @@ class LineaCreateSerializer(serializers.ModelSerializer):
 
     def validar_configuracion(self, proveedor, configuracion):
         if proveedor.tipo_proveedor == ConfiguracionProveedor.TIPO_GUPSHUP:
-            if 'app_name' not in configuracion\
-                    or 'app_id' not in configuracion:
+            secret = (
+                configuracion.get('app_secret')
+                or configuracion.get('webhook_secret')
+                or ''
+            )
+            if not configuracion.get('app_name')\
+                    or not configuracion.get('app_id')\
+                    or not isinstance(secret, str)\
+                    or not secret.strip():
                 raise serializers.ValidationError({
-                    'configuration': _('Configuración incorrecta para el tipo de proveedor')})
+                    'configuration': _('Configuración incorrecta para el tipo de proveedor. '
+                                       'Se requiere app_name, app_id y app_secret')})
             if Linea.objects.filter(configuracion__app_id=configuracion['app_id']).exists():
                 raise serializers.ValidationError({
                     'app_id': _('Ya existe una Linea con ese App ID')})
@@ -529,10 +537,18 @@ class UpdateSerializer(serializers.ModelSerializer):
 
     def validar_configuracion(self, proveedor, configuracion):
         if proveedor.tipo_proveedor == ConfiguracionProveedor.TIPO_GUPSHUP:
-            if 'app_name' not in configuracion\
-                    or 'app_id' not in configuracion:
+            secret = (
+                configuracion.get('app_secret')
+                or configuracion.get('webhook_secret')
+                or ''
+            )
+            if not configuracion.get('app_name')\
+                    or not configuracion.get('app_id')\
+                    or not isinstance(secret, str)\
+                    or not secret.strip():
                 raise serializers.ValidationError({
-                    'configuration': _('Configuración incorrecta para el tipo de proveedor')})
+                    'configuration': _('Configuración incorrecta para el tipo de proveedor. '
+                                       'Se requiere app_name, app_id y app_secret')})
             otras_lineas = Linea.objects.exclude(id=self.instance.id)
             if otras_lineas.filter(configuracion__app_id=configuracion['app_id']).exists():
                 raise serializers.ValidationError({

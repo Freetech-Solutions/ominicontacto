@@ -382,6 +382,9 @@ class CampaignDatabaseMetadataView(APIView):
 
 
 class CamposDireccionView(APIView):
+    permission_classes = (TienePermisoOML, )
+    authentication_classes = (SessionAuthentication, ExpiringTokenAuthentication)
+
     def get(self, request, pk):
         try:
             base_dato = BaseDatosContacto.objects.get(id=pk)

@@ -627,3 +627,38 @@ class VistasSupervisionTest(OMLBaseTest):
                 response = self.client.get(reverse(url_name))
                 self.assertNotEqual(response.status_code, 200)
         service.assert_not_called()
+
+    @patch('supervision_app.views.KamailioService')
+    def test_panel_general_y_voicebot_data_accesibles_por_supervisor_y_bloqueados_para_agente(
+            self, kamailio):
+        kamailio.return_value.generar_sip_user.return_value = 'sip_user'
+        kamailio.return_value.generar_sip_password.return_value = 'sip_password'
+        rutas_panel = (
+            reverse('supervision_contact_center_campaign', args=[self.campanas['entrantes'].id]),
+            reverse('supervision_contact_center_data'),
+            reverse('supervision_contact_center_agentes'),
+            reverse('supervision_contact_center_agentes_lista'),
+            reverse('supervision_contact_center_bots_campana'),
+            reverse('supervision_contact_center_llamadas'),
+            reverse('supervision_voicebot_llamadas'),
+        )
+        # Supervisor con permisos estándar de supervisión no debe recibir 403 del middleware.
+        for url in rutas_panel:
+            response = self.client.get(url, HTTP_HOST='testserver', HTTP_X_FORWARDED_PORT='443')
+            self.assertNotEqual(
+                response.status_code,
+                403,
+                f'Supervisor no debería recibir 403 en {url}',
+            )
+
+        # Agente sin permisos de supervisión debe recibir 403 en todas ellas.
+        usr_agente = self.crear_user_agente(username='agente_sin_sup')
+        self.crear_agente_profile(usr_agente)
+        self.client.login(username=usr_agente.username, password=PASSWORD)
+        for url in rutas_panel:
+            response = self.client.get(url, HTTP_HOST='testserver', HTTP_X_FORWARDED_PORT='443')
+            self.assertEqual(
+                response.status_code,
+                403,
+                f'Agente debería recibir 403 en {url}',
+            )

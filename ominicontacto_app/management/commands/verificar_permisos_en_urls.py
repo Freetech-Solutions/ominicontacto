@@ -22,7 +22,11 @@ from django.apps import apps
 from django.core.management.base import BaseCommand, CommandError
 from django.urls import URLPattern, URLResolver, ResolverMatch, get_resolver
 
-from ominicontacto_app.permisos import es_url_publica, nombres_de_permiso_de_url
+from ominicontacto_app.permisos import (
+    es_url_publica,
+    nombres_de_permiso_de_url,
+    permisos_alternativos_de_url,
+)
 
 # URLs que quedan denegadas a propósito para todos los usuarios
 URLS_DENEGADAS = frozenset([
@@ -38,6 +42,7 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         configurados = self._obtener_permisos_configurados()
         urls_sin_permiso = set()
+        alternativos_invalidos = set()
         permisos_usados = set()
 
         colisiones = set()
@@ -47,9 +52,21 @@ class Command(BaseCommand):
                 continue
             nombres = nombres_de_permiso_de_url(resolver_match)
             registrados = nombres & set(configurados)
+            alternativos = permisos_alternativos_de_url(resolver_match)
+            if alternativos:
+                faltantes = [p for p in alternativos if p not in configurados]
+                if faltantes:
+                    alternativos_invalidos.add(
+                        '{0} -> {1}'.format(
+                            resolver_match.view_name or str(pattern.pattern),
+                            ', '.join(faltantes),
+                        )
+                    )
+                else:
+                    permisos_usados |= set(alternativos)
             if registrados:
                 permisos_usados |= registrados
-            else:
+            elif not alternativos:
                 urls_sin_permiso.add(resolver_match.view_name or str(pattern.pattern))
             # Un permiso de otra app que coincide con la URL (ej: un basename genérico como
             # 'transfer') la controla por accidente: cambiarlo afectaría a las dos apps.
@@ -90,6 +107,13 @@ class Command(BaseCommand):
             errores.append(
                 'Hay {0} URLs sin permiso. Configurarlas en configuraciones_de_permisos o, '
                 'si son públicas, agregarlas a PUBLIC_URL_NAMES.'.format(len(urls_sin_permiso)))
+        if alternativos_invalidos:
+            self.stderr.write('URLs con permisos alternativos no configurados:')
+            for item in sorted(alternativos_invalidos):
+                self.stderr.write('  ' + item)
+            errores.append(
+                'Hay {0} URLs en URL_PERMISOS_ALTERNATIVOS referenciando permisos inexistentes.'
+                .format(len(alternativos_invalidos)))
         if websockets_sin_permiso:
             self.stderr.write('Rutas websocket con viewname sin permiso configurado '
                               '(el consumer rechaza toda conexión):')

@@ -105,6 +105,10 @@ class ReportesAppConfig(AppConfig):
              'roles': ['Administrador', 'Gerente', 'Supervisor', 'Referente', ]},
             {'nombre': 'exporta_reporte_calificaciones_por_agente',
              'roles': ['Administrador', 'Gerente', 'Supervisor', 'Referente', ]},
+            {'nombre': 'exporta_reporte_interacciones_por_agente',
+             'roles': ['Administrador', 'Gerente', 'Supervisor', 'Referente', ]},
+            {'nombre': 'exporta_reporte_performance_agentes',
+             'roles': ['Administrador', 'Gerente', 'Supervisor', 'Referente', ]},
             {'nombre': 'campana_preview_detalle',
              'roles': ['Administrador', 'Gerente', 'Supervisor', 'Referente', ]},
             {'nombre': 'campana_preview_detalle_express',
@@ -195,6 +199,10 @@ class ReportesAppConfig(AppConfig):
              'roles': ['Administrador', 'Gerente', 'Supervisor', 'Referente', ]},
             {'nombre': 'agente_reporte_grafico',
              'roles': ['Administrador', 'Gerente', 'Supervisor', 'Referente', ]},
+            {'nombre': 'campaign_facebook_report_conversations',
+             'roles': ['Administrador', 'Gerente', 'Supervisor', 'Referente', ]},
+            {'nombre': 'campaign_facebook_report_general',
+             'roles': ['Administrador', 'Gerente', 'Supervisor', 'Referente', ]},
             {'nombre': 'campaign_instagram_report_conversations',
              'roles': ['Administrador', 'Gerente', 'Supervisor', 'Referente', ]},
             {'nombre': 'campaign_instagram_report_general',
@@ -252,6 +260,12 @@ class ReportesAppConfig(AppConfig):
              'version': '1.7.0'},
         'exporta_reporte_calificaciones_por_agente':
             {'descripcion': _('Descargar Reporte de calificaciones por agente de una campaña'),
+             'version': '1.19.0'},
+        'exporta_reporte_interacciones_por_agente':
+            {'descripcion': _('Descargar Reporte de interacciones por agente de una campaña'),
+             'version': '1.19.0'},
+        'exporta_reporte_performance_agentes':
+            {'descripcion': _('Descargar Reporte de performance de agentes de una campaña'),
              'version': '1.19.0'},
         'campana_preview_detalle':
             {'descripcion': _('Detalle del estado de una campaña Preview'), 'version': '1.7.0'},

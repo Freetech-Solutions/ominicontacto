@@ -63,6 +63,9 @@ CONSTANCE_CONFIG = {
     # Hosts y/o CIDRs internos habilitados como destino de Sitios Externos, separados por coma.
     # Ej: "crm.intranet.local, 10.20.5.0/24, 192.168.1.10"
     'SITIO_EXTERNO_ALLOWLIST': ('', 'SITIO_EXTERNO_ALLOWLIST', 'text_field'),
+    # Hosts y/o CIDRs internos habilitados como servidores IMAP/SMTP de cuentas de email.
+    # Ej: "mail.intranet.local, 10.20.5.0/24, 192.168.1.25"
+    'EMAIL_HOST_ALLOWLIST': ('', 'EMAIL_HOST_ALLOWLIST', 'text_field'),
 
     # Addons configs
     'WEBPHONE_CLIENT_ENABLED': (False, 'WEBPHONE_CLIENT_ENABLED', bool),
@@ -109,7 +112,7 @@ CONSTANCE_CONFIG_FIELDSETS = {
                    'WOMBAT_DIALER_UPDATE_DATETIME',
                    'EXTERNAL_AUTH_TYPE', 'EXTERNAL_AUTH_SERVER', 'EXTERNAL_AUTH_DN',
                    'EXTERNAL_AUTH_ACTIVATION', 'EXTERNAL_AUTH_MS_SIMPLE_AUTH',
-                   'SITIO_EXTERNO_ALLOWLIST',
+                   'SITIO_EXTERNO_ALLOWLIST', 'EMAIL_HOST_ALLOWLIST',
                    ),
         'collapse': True
     },

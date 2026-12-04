@@ -225,3 +225,22 @@ class AgentesContactosTests(OMLBaseTest):
         )
         self.assertEqual(
             contacto.lista_de_telefonos_de_contacto(), ['111111', '5555555', '6666666'])
+
+    def test_busqueda_contacto_campana_asignada_ok(self):
+        self.actualizar_permisos()
+        ContactoFactory.create_batch(2, bd_contacto=self.campana_manual.bd_contacto)
+        url = reverse('campana_busqueda_contacto', args=[self.campana_manual.pk])
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(self.contacto_camp_manual, response.context_data['listado_de_contacto'])
+
+    def test_busqueda_contacto_campana_ajena_404(self):
+        self.actualizar_permisos()
+        campana_ajena = CampanaFactory.create(
+            type=Campana.TYPE_MANUAL, estado=Campana.ESTADO_ACTIVA)
+        QueueFactory.create(campana=campana_ajena)
+        contacto_ajeno = ContactoFactory.create(bd_contacto=campana_ajena.bd_contacto)
+        url = reverse('campana_busqueda_contacto', args=[campana_ajena.pk])
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 404)
+        self.assertNotContains(response, contacto_ajeno.telefono, status_code=404)

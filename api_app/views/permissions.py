@@ -20,6 +20,8 @@ from __future__ import unicode_literals
 from django.urls import resolve
 from rest_framework.permissions import IsAuthenticated
 
+from ominicontacto_app.permisos import permisos_alternativos_de_url
+
 
 class TienePermisoOML(IsAuthenticated):
     """Permiso para aplicar a vistas restringidas por PermisoOML"""
@@ -31,7 +33,10 @@ class TienePermisoOML(IsAuthenticated):
 
         resolver_match = resolve(request.path_info)
         basename = getattr(view, 'basename', None) or None
-        return request.user.tiene_permiso_oml_en_url(resolver_match, basename)
+        if request.user.tiene_permiso_oml_en_url(resolver_match, basename):
+            return True
+        permisos_alternativos = permisos_alternativos_de_url(resolver_match)
+        return any(request.user.tiene_permiso_oml(p) for p in permisos_alternativos)
 
 
 class TienePermisoInteractionTransfersOGrabacionBuscar(IsAuthenticated):

@@ -25,6 +25,7 @@ from ._utils import AUTH_XOAUTH2
 from ._utils import PROTOCOL_SMTP
 from ._utils import PROTOCOL_SMTP_WITH_SSL
 from ._utils import PROTOCOL_SMTP_WITH_TLS
+from .safe_net import open_safe_socket
 
 log = logging.getLogger(__name__)
 log_smtplib = logging.getLogger("smtplib")
@@ -43,6 +44,34 @@ SMTP._print_debug = lambda self, *args: log_smtplib.debug(
 DEFAULT_SMTP_TIMEOUT = 20  # seconds
 
 
+class SafeSMTP(SMTP):
+    """SMTP con validación anti-SSRF y fijación de IP (anti-DNS-rebinding)."""
+
+    def _get_socket(self, host, port, timeout):
+        return open_safe_socket(
+            host, port, timeout=timeout, source_address=self.source_address
+        )
+
+
+class SafeSMTP_SSL(SMTP_SSL):
+    """SMTP_SSL con validación anti-SSRF y fijación de IP (anti-DNS-rebinding)."""
+
+    def _get_socket(self, host, port, timeout):
+        new_socket = open_safe_socket(
+            host, port, timeout=timeout, source_address=self.source_address
+        )
+        try:
+            return self.context.wrap_socket(
+                new_socket, server_hostname=self._host or host
+            )
+        except Exception:
+            try:
+                new_socket.close()
+            except OSError:
+                pass
+            raise
+
+
 def client(config, **kwargs):
     host = config["host"]
     port = config["port"]
@@ -55,13 +84,17 @@ def client(config, **kwargs):
         if ssl_check_hostname is not None:
             ssl_context.check_hostname = ssl_check_hostname
         timeout = config.get("timeout", kwargs.get("timeout", DEFAULT_SMTP_TIMEOUT))
-        client = SMTP_SSL(host, port, context=ssl_context, timeout=timeout)
+        client = SafeSMTP_SSL(host, port, context=ssl_context, timeout=timeout)
         client.set_debuglevel(1)
     elif protocol == PROTOCOL_SMTP_WITH_TLS:
+        ssl_context = ssl.create_default_context(ssl.Purpose.SERVER_AUTH)
+        ssl_check_hostname = config.get("ssl_check_hostname")
+        if ssl_check_hostname is not None:
+            ssl_context.check_hostname = ssl_check_hostname
         timeout = config.get("timeout", kwargs.get("timeout", DEFAULT_SMTP_TIMEOUT))
-        client = SMTP(host, port, timeout=timeout)
+        client = SafeSMTP(host, port, timeout=timeout)
         client.set_debuglevel(1)
-        client.starttls()
+        client.starttls(context=ssl_context)
     else:
         raise ValueError(f"Unknown protocol={protocol!r}")
     return client

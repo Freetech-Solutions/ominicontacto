@@ -24,7 +24,11 @@ from rest_framework import status
 from rest_framework.views import APIView
 from rest_framework.permissions import AllowAny
 from ominicontacto_app.services.redis.redis_streams import RedisStreams
-from orquestador_app.meta_webhook_signature import verify_meta_webhook_signature
+from orquestador_app.meta_webhook_signature import (
+    build_webhook_plain_response,
+    verify_meta_webhook_challenge,
+    verify_meta_webhook_signature,
+)
 
 from facebook_meta_app.models import PaginaMetaFacebook
 from instagram_app.models import CuentaInstagram
@@ -148,21 +152,18 @@ class WebhookMetaView(APIView):
 
     def get(self, request, app_id):
         try:
-            mode = request.GET.get("hub.mode", None)
-            token = request.GET.get("hub.verify_token", None)
-            challenge = request.GET.get("hub.challenge", None)
-            if token:
-                line_token = self._get_linea(app_id)
-                if mode and line_token:
-                    if mode == "subscribe" and \
-                       token == line_token.configuracion['verification_token']:
-                        return HttpResponse(challenge, status=status.HTTP_200_OK)
-                return HttpResponse(challenge, status=status.HTTP_403_FORBIDDEN)
-            else:
-                return HttpResponse(challenge, status=status.HTTP_200_OK)
+            line = self._get_linea(app_id)
+            expected_token = (
+                line.configuracion.get('verification_token')
+                if line and isinstance(line.configuracion, dict)
+                else None
+            )
+            return verify_meta_webhook_challenge(
+                request, expected_token, app_id, 'WhatsApp'
+            )
         except Exception as e:
             logger.exception("Error en verificacion GET webhook Meta: %s", e)
-            return HttpResponse(status=status.HTTP_403_FORBIDDEN)
+            return build_webhook_plain_response('', status.HTTP_403_FORBIDDEN)
 
     def post(self, request, app_id):
         non_whatsapp_response = self._dispatch_non_whatsapp_payload(request, app_id)

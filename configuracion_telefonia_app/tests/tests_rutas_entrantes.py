@@ -27,7 +27,7 @@ from configuracion_telefonia_app.models import (RutaEntrante, DestinoEntrante, I
                                                 ValidacionFechaHora)
 from configuracion_telefonia_app.tests.factories import (
     RutaEntranteFactory, IVRFactory, OpcionDestinoFactory, ValidacionTiempoFactory,
-    ValidacionFechaHoraFactory)
+    ValidacionFechaHoraFactory, DestinoPersonalizadoFactory)
 
 from ominicontacto_app.models import Campana, User
 from ominicontacto_app.tests.factories import CampanaFactory, ArchivoDeAudioFactory
@@ -287,3 +287,40 @@ class TestsRutasEntrantes(OMLBaseTest):
         self.assertFalse(response.context['opcion_destino_failover_form'].is_valid())
         error = response.context['opcion_destino_failover_form'].errors['destino_siguiente']
         self.assertEqual(error, [_('Este campo es requerido.')])
+
+
+class TestsAutenticacionDestinosPersonalizados(OMLBaseTest):
+    """Regresión: el CRUD de DestinoPersonalizado exige login y permiso de Administrador."""
+
+    ejecutar_actualizar_permisos = True
+
+    def setUp(self, *args, **kwargs):
+        super(TestsAutenticacionDestinosPersonalizados, self).setUp(*args, **kwargs)
+        self.admin = self.crear_administrador()
+        self.supervisor = self.crear_supervisor_profile(rol=User.SUPERVISOR)
+        self.destino = DestinoPersonalizadoFactory(nombre='destino1', custom_destination='destino1')
+        DestinoEntrante.crear_nodo_ruta_entrante(self.destino)
+
+    def _urls_crud(self):
+        return (
+            reverse('lista_destinos_personalizados', args=(1,)),
+            reverse('crear_destino_personalizado'),
+            reverse('editar_destino_personalizado', args=(self.destino.pk,)),
+            reverse('eliminar_destino_personalizado', args=(self.destino.pk,)),
+        )
+
+    def test_anonimo_es_redirigido_al_login(self):
+        for url in self._urls_crud():
+            response = self.client.get(url)
+            self.assertEqual(response.status_code, 302)
+            self.assertIn('/accounts/login/', response.url)
+
+    def test_supervisor_no_puede_listar_destinos_personalizados(self):
+        self.client.login(username=self.supervisor.user.username, password=PASSWORD)
+        response = self.client.get(reverse('lista_destinos_personalizados', args=(1,)))
+        self.assertEqual(response.status_code, 403)
+
+    def test_administrador_puede_listar_destinos_personalizados(self):
+        self.client.login(username=self.admin.username, password=PASSWORD)
+        response = self.client.get(reverse('lista_destinos_personalizados', args=(1,)))
+        self.assertEqual(response.status_code, 200)

@@ -24,13 +24,14 @@ from __future__ import unicode_literals
 
 import json
 import os
+import zipfile
 from urllib.parse import urlencode
 from unittest.mock import MagicMock, patch
 from django.conf import settings
 from django.urls import reverse
 from django.utils.timezone import now, timedelta
 from django.contrib.auth.models import Group
-from django.test import RequestFactory, SimpleTestCase, TransactionTestCase, override_settings
+from django.test import RequestFactory, SimpleTestCase, TestCase, TransactionTestCase, override_settings
 
 from rest_framework.authtoken.models import Token
 from rest_framework.test import APIClient
@@ -40,6 +41,10 @@ from ominicontacto_app.models import GrabacionMarca, OpcionCalificacion, Campana
 
 from ominicontacto_app.bgtasks.mixins import SearchRecordingsMixin
 from ominicontacto_app.services.grabaciones.autorizacion import parsear_filename_grabacion
+from ominicontacto_app.services.grabaciones.generacion_zip_grabaciones import (
+    GeneracionZipGrabaciones,
+    _datos_contacto_de_grabacion,
+)
 from ominicontacto_app.tests.factories import CalificacionClienteFactory, CampanaFactory, \
     ContactoFactory, GrabacionMarcaFactory, LlamadaLogFactory, \
     OpcionCalificacionFactory, QueueFactory, QueueMemberFactory
@@ -432,6 +437,42 @@ class FiltrosBusquedaGrabacionesAgenteTests(BaseGrabacionesTests):
         self.assertIn(self.llamada_log3.numero_marcado, response)
         self.assertNotIn(self.llamada_log2_1.numero_marcado, response)
 
+    def test_agente_sin_acceso_grabaciones_rechazado_en_parse_y_resultado_http(self):
+        from django.core.exceptions import PermissionDenied
+        from ominicontacto_app.bgtasks.mixins import (
+            SearchRecordingTaskRegister,
+            SEARCH_RECORDINGS_STATUS_DONE,
+        )
+
+        self.agente1.grupo.acceso_grabaciones_agente = False
+        self.agente1.grupo.save()
+
+        with self.assertRaises(PermissionDenied):
+            SearchRecordingsMixin().parse_recording_search_request(
+                self.usuario,
+                urlencode({
+                    "fecha": self.rango_hace_mucho,
+                    "pagina": "1",
+                    "grabaciones_x_pagina": "10",
+                }),
+            )
+
+        self.client.login(username=self.usuario, password=self.DEFAULT_PASSWORD)
+        with patch.object(
+            SearchRecordingTaskRegister,
+            "get",
+            return_value={
+                "status": SEARCH_RECORDINGS_STATUS_DONE,
+                "result": {"fragments": {"#table-body": "<tr></tr>"}},
+            },
+        ) as mock_get:
+            response = self.client.get(
+                reverse('api_recording_search_task_result'),
+                {'task_id': '12345678-1234-1234-1234-1234567890ab'},
+            )
+        self.assertEqual(response.status_code, 403)
+        mock_get.assert_not_called()
+
     def test_ve_solamente_grabaciones_propias_antes_de_filtrar(self):
         agente3 = self.crear_agente_profile()
         QueueMemberFactory(member=agente3, queue_name=self.queue_campana_1)
@@ -479,6 +520,10 @@ class AutorizacionGrabacionesTests(BaseGrabacionesTests):
         response = self.client.get(url, {'filename': self._filename_propia_agente1()})
         self.assertEqual(response.status_code, 302)
         mock_storage.get_file_url.assert_called_once()
+        self.assertEqual(
+            mock_storage.get_file_url.call_args[0][0],
+            self._filename_propia_agente1().lstrip('/'),
+        )
 
     @patch('api_app.views.grabaciones.StorageService')
     def test_agente_no_firma_grabacion_ajena(self, mock_storage_cls):
@@ -525,6 +570,71 @@ class AutorizacionGrabacionesTests(BaseGrabacionesTests):
         response = self.client.get(url, {'filename': filename})
         self.assertEqual(response.status_code, 302)
         mock_storage.get_file_url.assert_called_once()
+        self.assertEqual(
+            mock_storage.get_file_url.call_args[0][0],
+            self._filename_propia_agente1().lstrip('/'),
+        )
+
+    @patch('api_app.views.grabaciones.StorageService')
+    def test_fecha_distinta_a_la_interaccion_no_firma(self, mock_storage_cls):
+        self.client.login(username=self.supervisor1.user, password=self.DEFAULT_PASSWORD)
+        filename = '/1999-01-01/{0}.{1}'.format(
+            self.llamada_log1.callid, settings.MONITORFORMAT)
+        url = reverse('api_grabacion_archivo')
+        response = self.client.get(url, {'filename': filename})
+        self.assertEqual(response.status_code, 404)
+        mock_storage_cls.return_value.get_file_url.assert_not_called()
+
+    @patch('api_app.views.grabaciones.StorageService')
+    def test_objeto_ausente_no_firma(self, mock_storage_cls):
+        mock_storage = MagicMock()
+        mock_storage.object_exists.return_value = False
+        mock_storage_cls.return_value = mock_storage
+        self.client.login(username=self.supervisor1.user, password=self.DEFAULT_PASSWORD)
+        url = reverse('api_grabacion_archivo')
+        response = self.client.get(url, {'filename': self._filename_propia_agente1()})
+        self.assertEqual(response.status_code, 404)
+        mock_storage.get_file_url.assert_not_called()
+
+    @patch('api_app.views.grabaciones.StorageService')
+    def test_agente_sin_acceso_del_grupo_no_firma(self, mock_storage_cls):
+        self.agente1.grupo.acceso_grabaciones_agente = False
+        self.agente1.grupo.save()
+        self.client.login(username=self.agente1.user, password=self.DEFAULT_PASSWORD)
+        url = reverse('api_grabacion_archivo')
+        response = self.client.get(url, {'filename': self._filename_propia_agente1()})
+        self.assertEqual(response.status_code, 404)
+        mock_storage_cls.return_value.get_file_url.assert_not_called()
+
+    def test_call_record_agente_sin_acceso_del_grupo_404(self):
+        self.agente1.grupo.acceso_grabaciones_agente = False
+        self.agente1.grupo.save()
+        self.client.login(username=self.agente1.user, password=self.DEFAULT_PASSWORD)
+        url = reverse('api_call_record_url', kwargs={'callid': self.llamada_log1.callid})
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 404)
+
+    @patch('api_app.views.grabaciones.threading.Thread')
+    def test_zip_descarga_la_clave_canonica(self, mock_thread):
+        self.client.login(username=self.supervisor1.user, password=self.DEFAULT_PASSWORD)
+        dia = fecha_local(self.llamada_log1.time).strftime('%Y%m%d')
+        filename = '{0}/{1}.{2}'.format(dia, self.llamada_log1.callid, settings.MONITORFORMAT)
+        url = reverse('api_grabacion_descarga_masiva')
+        payload = {
+            'files': json.dumps([{
+                'archivo': filename,
+                'fecha': '',
+                'tipo_llamada': '',
+                'telefono_cliente': '',
+                'agente': '',
+                'campana': '',
+                'calificacion': '',
+            }]),
+        }
+        response = self.client.post(url, payload)
+        self.assertEqual(response.status_code, 200)
+        listado = mock_thread.call_args.kwargs['args'][0]
+        self.assertEqual(listado[0]['archivo'], self._filename_propia_agente1().lstrip('/'))
 
     @patch('api_app.views.grabaciones.StorageService')
     def test_firma_artefactos_speech_analytics_ok(self, mock_storage_cls):
@@ -540,6 +650,10 @@ class AutorizacionGrabacionesTests(BaseGrabacionesTests):
             response = self.client.get(url, {'filename': filename})
             self.assertEqual(response.status_code, 302, msg=ext)
             mock_storage.get_file_url.assert_called_once()
+            self.assertEqual(
+                mock_storage.get_file_url.call_args[0][0],
+                '{0}/{1}.{2}'.format(dia, self.llamada_log1.callid, ext),
+            )
 
     def test_zip_de_otro_usuario_devuelve_404(self):
         self.client.login(username=self.supervisor1.user, password=self.DEFAULT_PASSWORD)
@@ -566,6 +680,31 @@ class AutorizacionGrabacionesTests(BaseGrabacionesTests):
         url = reverse('api_call_record_url', kwargs={'callid': self.llamada_log2_1.callid})
         response = self.client.get(url)
         self.assertEqual(response.status_code, 404)
+
+    @patch('api_app.views.grabaciones.SpeechAnalysisService.process_transcription',
+           return_value=False)
+    def test_speech_analysis_supervisor_campana_asignada_ok(self, mock_process):
+        self.client.login(username=self.supervisor1.user, password=self.DEFAULT_PASSWORD)
+        url = reverse(
+            'api_call_record_analysis',
+            kwargs={'task': 'transcription', 'callid': self.llamada_log1.callid},
+        )
+        response = self.client.post(url)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()['status'], 'OK')
+        mock_process.assert_called_once()
+
+    @patch('api_app.views.grabaciones.SpeechAnalysisService.process_transcription',
+           return_value=False)
+    def test_speech_analysis_supervisor_campana_ajena_404(self, mock_process):
+        self.client.login(username=self.supervisor1.user, password=self.DEFAULT_PASSWORD)
+        url = reverse(
+            'api_call_record_analysis',
+            kwargs={'task': 'transcription', 'callid': self.llamada_log2_1.callid},
+        )
+        response = self.client.post(url)
+        self.assertEqual(response.status_code, 404)
+        mock_process.assert_not_called()
 
     def test_descripcion_agente_ajena_indistinguible(self):
         self.client.login(username=self.agente1.user, password=self.DEFAULT_PASSWORD)
@@ -629,6 +768,74 @@ class AutorizacionGrabacionesTests(BaseGrabacionesTests):
         with patch.object(User, 'tiene_permiso_oml_en_url', return_value=False):
             response = self.client.post(url, payload)
         self.assertEqual(response.status_code, 403)
+
+
+class ZipGrabacionesPiiTests(BaseGrabacionesTests):
+    """BOLA PII: contacto_id del cliente no debe volcar Contactos ajenos al CSV."""
+
+    def setUp(self):
+        if not interactions_summary_table_exists():
+            self.skipTest("Tabla interactions_summary no existe (migración 0012)")
+        super(ZipGrabacionesPiiTests, self).setUp()
+        self.contacto_propio = ContactoFactory(telefono='11111111')
+        self.contacto_ajeno = ContactoFactory(telefono='99999999')
+        InteractionsSummary.objects.filter(
+            interaction_id=str(self.llamada_log1.callid),
+        ).update(customer_id=self.contacto_propio.id)
+
+    def test_datos_contacto_usa_customer_id_de_la_interaccion(self):
+        rel = _filename_desde_log(self.llamada_log1).lstrip('/')
+        datos = _datos_contacto_de_grabacion(rel)
+        self.assertIn(self.contacto_propio.telefono, str(datos))
+        self.assertNotIn(self.contacto_ajeno.telefono, str(datos))
+        self.assertEqual(
+            _datos_contacto_de_grabacion('2099-01-01/call-inexistente.mp3'),
+            {},
+        )
+
+    @patch('ominicontacto_app.services.grabaciones.generacion_zip_grabaciones.StorageService')
+    @patch(
+        'ominicontacto_app.services.grabaciones.generacion_zip_grabaciones.create_redis_connection'
+    )
+    def test_zip_csv_no_incluye_contacto_ajeno_del_payload(
+            self, mock_redis, mock_storage_cls):
+        mock_redis.return_value = MagicMock()
+        mock_storage = MagicMock()
+
+        def _fake_download(file_name, local_destination, root_s3_folder=None):
+            dest = os.path.join(local_destination, file_name)
+            os.makedirs(os.path.dirname(dest), exist_ok=True)
+            with open(dest, 'wb') as fh:
+                fh.write(b'fake-audio')
+            return True
+
+        mock_storage.download_file.side_effect = _fake_download
+        mock_storage_cls.return_value = mock_storage
+
+        rel = _filename_desde_log(self.llamada_log1).lstrip('/')
+        listado = [{
+            'fecha': '01/01/2024',
+            'tipo_llamada': 'manual',
+            'telefono_cliente': '000',
+            'agente': 'ag',
+            'campana': 'c',
+            'calificacion': '',
+            'archivo': '/' + rel,
+            'agente_username': 'user',
+            'contacto_id': str(self.contacto_ajeno.id),
+        }]
+        zip_path = os.path.join(settings.SENDFILE_ROOT, 'zip-test-pii')
+        gen = GeneracionZipGrabaciones(
+            listado, zip_path, 'OML:TEST:ZIP', 'sup_test', True)
+        gen.genera_zip()
+
+        mock_storage.download_file.assert_called_once()
+        self.assertEqual(mock_storage.download_file.call_args[0][0], rel)
+
+        with zipfile.ZipFile(gen.zip_name, 'r') as zf:
+            csv_text = zf.read('datos.csv').decode('utf-8')
+        self.assertIn(self.contacto_propio.telefono, csv_text)
+        self.assertNotIn(self.contacto_ajeno.telefono, csv_text)
 
 
 class AutorizacionGrabacionesTokenTests(BaseGrabacionesTests):
@@ -736,6 +943,28 @@ class StoragePresignedUrlTtlTests(TransactionTestCase):
         self.assertEqual(kwargs['Params']['ResponseContentType'], 'audio/mpeg')
 
     @patch('api_app.services.storage_service.boto3.client')
+    def test_object_exists_exige_head_object(self, mock_boto_client):
+        from botocore.exceptions import ClientError
+        from api_app.services.storage_service import StorageService
+
+        mock_client = MagicMock()
+        mock_boto_client.return_value = mock_client
+        with patch.dict(os.environ, {
+            'BUCKET_ACCESS_KEY_ID': 'k',
+            'BUCKET_SECRET_ACCESS_KEY': 's',
+            'BUCKET_NAME': 'bucket',
+            'BUCKET_ENDPOINT': 'http://public',
+            'BUCKET_ENDPOINT_INTERNAL': 'http://minio:9000',
+            'CALLREC_DEVICE': 's3',
+        }):
+            service = StorageService()
+            mock_client.head_object.return_value = {}
+            self.assertTrue(service.object_exists('/2024-01-01/abc.mp3'))
+            mock_client.head_object.side_effect = ClientError(
+                {'Error': {'Code': '404', 'Message': 'Not Found'}}, 'HeadObject')
+            self.assertFalse(service.object_exists('2024-01-01/ausente.mp3'))
+
+    @patch('api_app.services.storage_service.boto3.client')
     def test_get_file_url_sale_por_el_proxy_minio_del_mismo_origen(self, mock_boto_client):
         from api_app.services.storage_service import StorageService
 
@@ -789,3 +1018,51 @@ class StoragePresignedUrlTtlTests(TransactionTestCase):
             url = service.get_file_url('/a.mp3', request=request)
 
         self.assertEqual(url, signed)
+
+    def test_default_ttl_independiente_de_session_cookie_age(self):
+        from ominicontacto.settings import defaults as oml_defaults
+        self.assertEqual(oml_defaults.STORAGE_PRESIGNED_URL_TTL, 120)
+        self.assertNotEqual(
+            oml_defaults.STORAGE_PRESIGNED_URL_TTL,
+            oml_defaults.SESSION_COOKIE_AGE,
+        )
+
+
+class LogoutUnavailableAgentsTokenRevocationTests(OMLTestUtilsMixin, TestCase):
+
+    @patch('ominicontacto_app.management.commands.logout_unavailable_agents.AgentActivityAmiManager')
+    def test_logout_unavailable_agents_revoca_token_de_sesion_expirada(self, mock_ami_cls):
+        from django.contrib.sessions.models import Session
+        from ominicontacto_app.management.commands.logout_unavailable_agents import Command
+
+        Group.objects.get_or_create(name=User.AGENTE)
+        agente_expirado = self.crear_agente_profile()
+        agente_sin_sesion = self.crear_agente_profile()
+        agente_vigente = self.crear_agente_profile()
+
+        Session.objects.create(
+            session_key='sess-expired-1',
+            session_data='',
+            expire_date=now() - timedelta(minutes=10),
+        )
+        Session.objects.create(
+            session_key='sess-active-1',
+            session_data='',
+            expire_date=now() + timedelta(minutes=30),
+        )
+        agente_expirado.user.last_session_key = 'sess-expired-1'
+        agente_expirado.user.save(update_fields=['last_session_key'])
+        agente_sin_sesion.user.last_session_key = 'sess-missing-1'
+        agente_sin_sesion.user.save(update_fields=['last_session_key'])
+        agente_vigente.user.last_session_key = 'sess-active-1'
+        agente_vigente.user.save(update_fields=['last_session_key'])
+
+        Token.objects.create(user=agente_expirado.user)
+        Token.objects.create(user=agente_sin_sesion.user)
+        Token.objects.create(user=agente_vigente.user)
+
+        Command().set_agent_unavailable_state_redis()
+
+        self.assertFalse(Token.objects.filter(user=agente_expirado.user).exists())
+        self.assertFalse(Token.objects.filter(user=agente_sin_sesion.user).exists())
+        self.assertTrue(Token.objects.filter(user=agente_vigente.user).exists())

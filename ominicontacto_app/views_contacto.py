@@ -28,7 +28,7 @@ from django.db import transaction
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied
 from django.urls import reverse
-from django.http import HttpResponseRedirect
+from django.http import Http404, HttpResponseRedirect
 from django.shortcuts import get_object_or_404, redirect
 from django.views.generic import (ListView, CreateView, UpdateView, FormView, DeleteView,
                                   TemplateView)
@@ -75,7 +75,8 @@ class ContactoUpdateView(UpdateView):
         return super(ContactoUpdateView, self).dispatch(request, *args, **kwargs)
 
     def get_object(self, queryset=None):
-        return Contacto.objects.get(pk=self.kwargs['pk_contacto'])
+        return get_object_or_404(
+            self.campana.bd_contacto.contactos, pk=self.kwargs['pk_contacto'])
 
     def get_form_kwargs(self):
         kwargs = super(ContactoUpdateView, self).get_form_kwargs()
@@ -175,12 +176,21 @@ class ContactosTelefonosRepetidosView(TemplateView):
 
     template_name = 'agente/contactos_telefonos_repetidos.html'
 
+    def _campana_del_agente(self, pk_campana):
+        agente = self.request.user.get_agente_profile()
+        if agente is None:
+            raise Http404
+        campana = get_object_or_404(Campana, pk=pk_campana)
+        if not agente.esta_asignado_a_campana(campana):
+            raise Http404
+        return campana
+
     def get_context_data(self, **kwargs):
         context = super(ContactosTelefonosRepetidosView, self).get_context_data(**kwargs)
         pk_campana = kwargs.get('pk_campana', False)
         telefono = kwargs.get('telefono', False)
         call_data_json = kwargs.get('call_data_json', False)
-        campana = get_object_or_404(Campana, pk=pk_campana)
+        campana = self._campana_del_agente(pk_campana)
         if call_data_json:
             context['call_data_json'] = call_data_json
             context['call_data'] = json.loads(call_data_json)
@@ -422,8 +432,18 @@ class CampanaBusquedaContactoFormView(FormView):
     form_class = BusquedaContactoForm
     template_name = 'contactos/busqueda_contacto.html'
 
+    def _campana_del_agente(self):
+        """Solo campañas a las que el agente autenticado está asignado (anti-IDOR)."""
+        agente = self.request.user.get_agente_profile()
+        if agente is None:
+            raise Http404
+        campana = get_object_or_404(Campana, pk=self.kwargs['pk_campana'])
+        if not agente.esta_asignado_a_campana(campana):
+            raise Http404
+        return campana
+
     def get(self, request, *args, **kwargs):
-        campana = Campana.objects.get(pk=self.kwargs['pk_campana'])
+        campana = self._campana_del_agente()
         listado_de_contacto = Contacto.objects.contactos_by_bd_contacto(
             campana.bd_contacto)
         return self.render_to_response(self.get_context_data(
@@ -432,14 +452,13 @@ class CampanaBusquedaContactoFormView(FormView):
     def get_context_data(self, **kwargs):
         context = super(CampanaBusquedaContactoFormView, self).get_context_data(
             **kwargs)
-        campana = Campana.objects.get(pk=self.kwargs['pk_campana'])
-        context['campana'] = campana
+        context['campana'] = self._campana_del_agente()
         return context
 
     def form_valid(self, form):
         filtro = form.cleaned_data.get('buscar')
+        campana = self._campana_del_agente()
         try:
-            campana = Campana.objects.get(pk=self.kwargs['pk_campana'])
             listado_de_contacto = Contacto.objects.\
                 contactos_by_filtro_bd_contacto(campana.bd_contacto, filtro)
         except Contacto.DoesNotExist:
@@ -503,7 +522,12 @@ class FormularioNuevoContactoFormView(FormView):
 
     def dispatch(self, request, *args, **kwargs):
         self.accion = self.kwargs.get('accion', 'calificar')
+        agente = request.user.get_agente_profile()
+        if agente is None:
+            raise Http404
         self.campana = get_object_or_404(Campana, pk=self.kwargs.get('pk_campana', '0'))
+        if not agente.esta_asignado_a_campana(self.campana):
+            raise Http404
         self.telefono = self.kwargs.get('telefono', '')
         return super(FormularioNuevoContactoFormView, self).dispatch(request, *args, **kwargs)
 

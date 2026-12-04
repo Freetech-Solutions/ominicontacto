@@ -10,11 +10,11 @@ from __future__ import unicode_literals
 import logging
 
 from rest_framework import status
-from rest_framework.permissions import AllowAny
 from rest_framework.renderers import JSONRenderer
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from api_app.authentication import InternalSecretAuthentication, IsInternalComponent
 from ominicontacto_app.services.press_one.dynamic_tts import (
     DynamicTtsError,
     cleanup_dynamic_tts,
@@ -31,7 +31,8 @@ class PressOneTtsView(APIView):
     Body: campana_id, contacto_id, campo, call_id?, texto?
     Response: { "audio": "oml/po_dyn_..." }
     """
-    permission_classes = (AllowAny,)
+    authentication_classes = (InternalSecretAuthentication,)
+    permission_classes = (IsInternalComponent,)
     http_method_names = ['post', 'POST']
     renderer_classes = (JSONRenderer,)
 
@@ -87,7 +88,8 @@ class PressOneTtsCleanupView(APIView):
 
     Body: { "audio": "oml/po_dyn_..." }
     """
-    permission_classes = (AllowAny,)
+    authentication_classes = (InternalSecretAuthentication,)
+    permission_classes = (IsInternalComponent,)
     http_method_names = ['post', 'POST']
     renderer_classes = (JSONRenderer,)
 

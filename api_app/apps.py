@@ -23,6 +23,19 @@ from django.utils.translation import gettext_lazy as _
 class ApiAppConfig(AppConfig):
     name = 'api_app'
 
+    def ready(self):
+        from django.contrib.auth.signals import user_logged_out
+
+        from api_app.authentication import revoke_user_token
+
+        def _revoke_token_on_logout(sender, user, **kwargs):
+            revoke_user_token(user)
+
+        user_logged_out.connect(
+            _revoke_token_on_logout,
+            dispatch_uid='api_app.revoke_token_on_logout',
+        )
+
     def configuraciones_de_permisos(self):
         return [
             {'nombre': 'api_agentes_activos_de_grupo',
@@ -419,12 +432,30 @@ class ApiAppConfig(AppConfig):
              'roles': ['Agente', ]},
             {'nombre': 'api_transfer_3way',
              'roles': ['Agente', ]},
+            {'nombre': 'api_call_hangup_leg',
+             'roles': ['Agente', ]},
+            {'nombre': 'api_transfer_consult_start',
+             'roles': ['Agente', ]},
+            {'nombre': 'api_transfer_consult_complete',
+             'roles': ['Agente', ]},
+            {'nombre': 'api_transfer_consult_cancel',
+             'roles': ['Agente', ]},
             {'nombre': 'api_enviar_mensaje_agentes',
              'roles': ['Administrador', 'Gerente', 'Supervisor', 'Referente']},
             {'nombre': 'audios_asterisk_list',
              'roles': ['Administrador', 'Gerente', 'Supervisor']},
             {'nombre': 'api_ws_auth',
              'roles': ['Administrador', 'Gerente', 'Supervisor', 'Referente', 'Agente', ]},
+            {'nombre': 'api_reports_campaign_stats',
+             'roles': ['Administrador', 'Gerente', 'Supervisor', 'Referente']},
+            {'nombre': 'api_health_check',
+             'roles': ['Administrador']},
+            {'nombre': 'api_verloop_webhook',
+             'roles': ['Administrador']},
+            {'nombre': 'api_voicebot_webhook',
+             'roles': ['Administrador']},
+            {'nombre': 'api_voicebot_agenda_webhook',
+             'roles': ['Administrador']},
         ]
 
     informacion_de_permisos = {
@@ -1001,5 +1032,32 @@ class ApiAppConfig(AppConfig):
              'version': '2.7.0'},
         'api_transfer_3way':
             {'descripcion': _('Agregar un tercer participante (3-way conference) a la llamada'),
-             'version': '2.7.0'}
+             'version': '2.7.0'},
+        'api_call_hangup_leg':
+            {'descripcion': _('Colgar la llamada activa del agente autenticado'),
+             'version': '2.7.0'},
+        'api_transfer_consult_start':
+            {'descripcion': _('Iniciar transferencia consultativa sobre la llamada propia'),
+             'version': '2.7.0'},
+        'api_transfer_consult_complete':
+            {'descripcion': _('Completar transferencia consultativa sobre la llamada propia'),
+             'version': '2.7.0'},
+        'api_transfer_consult_cancel':
+            {'descripcion': _('Cancelar transferencia consultativa sobre la llamada propia'),
+             'version': '2.7.0'},
+        'api_reports_campaign_stats':
+            {'descripcion': _('Estadísticas y KPIs agregados por campaña'),
+             'version': '2.7.0'},
+        'api_health_check':
+            {'descripcion': _('Verificación de estado de salud del servicio y Redis'),
+             'version': '2.7.0'},
+        'api_verloop_webhook':
+            {'descripcion': _('Webhook de integración con Verloop'),
+             'version': '2.7.0'},
+        'api_voicebot_webhook':
+            {'descripcion': _('Webhook de resultados de llamadas de Voicebot'),
+             'version': '2.7.0'},
+        'api_voicebot_agenda_webhook':
+            {'descripcion': _('Webhook de agendamiento de contactos desde Voicebot'),
+             'version': '2.7.0'},
     }

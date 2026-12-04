@@ -473,6 +473,22 @@ class ExportaCampanaReporteGraficoPDFView(View):
         return redirect(url)
 
 
+def _descargar_csv_reporte_campana(request, pk_campana, nombre_reporte):
+    """
+    Redirige al CSV si existe; si no, vuelve al gráfico con mensaje (sin 500).
+    """
+    campana = Campana.objects.get(pk=pk_campana)
+    url = ExportacionCampanaCSV().obtener_url_reporte_csv_descargar(campana, nombre_reporte)
+    if not url:
+        messages.error(
+            request,
+            _('El reporte CSV aún no está disponible. Espere a que finalice la exportación '
+              'e intente nuevamente.'),
+        )
+        return redirect('campana_reporte_grafico', pk_campana=campana.pk)
+    return redirect(url)
+
+
 class ExportaReporteLlamadosContactadosView(View):
     """
     Esta vista invoca a generar un csv de reporte de la campana.
@@ -481,16 +497,9 @@ class ExportaReporteLlamadosContactadosView(View):
     model = Campana
     context_object_name = 'campana'
 
-    def get_object(self, queryset=None):
-        return Campana.objects.get(pk=self.kwargs['pk_campana'])
-
     def get(self, request, *args, **kwargs):
-        self.object = self.get_object()
-        service_csv = ExportacionCampanaCSV()
-        url = service_csv.obtener_url_reporte_csv_descargar(
-            self.object, "contactados")
-
-        return redirect(url)
+        return _descargar_csv_reporte_campana(
+            request, self.kwargs['pk_campana'], "contactados")
 
 
 class ExportaReporteNoAtendidosView(View):
@@ -501,16 +510,9 @@ class ExportaReporteNoAtendidosView(View):
     model = Campana
     context_object_name = 'campana'
 
-    def get_object(self, queryset=None):
-        return Campana.objects.get(pk=self.kwargs['pk_campana'])
-
     def get(self, request, *args, **kwargs):
-        self.object = self.get_object()
-        service_csv = ExportacionCampanaCSV()
-        url = service_csv.obtener_url_reporte_csv_descargar(
-            self.object, "no_atendidos")
-
-        return redirect(url)
+        return _descargar_csv_reporte_campana(
+            request, self.kwargs['pk_campana'], "no_atendidos")
 
 
 class ExportaReporteCalificadosView(View):
@@ -521,16 +523,9 @@ class ExportaReporteCalificadosView(View):
     model = Campana
     context_object_name = 'campana'
 
-    def get_object(self, queryset=None):
-        return Campana.objects.get(pk=self.kwargs['pk_campana'])
-
     def get(self, request, *args, **kwargs):
-        self.object = self.get_object()
-        service_csv = ExportacionCampanaCSV()
-        url = service_csv.obtener_url_reporte_csv_descargar(
-            self.object, "calificados")
-
-        return redirect(url)
+        return _descargar_csv_reporte_campana(
+            request, self.kwargs['pk_campana'], "calificados")
 
 
 class ExportaReporteCalificacionesPorAgenteView(View):
@@ -541,16 +536,9 @@ class ExportaReporteCalificacionesPorAgenteView(View):
     model = Campana
     context_object_name = 'campana'
 
-    def get_object(self, queryset=None):
-        return Campana.objects.get(pk=self.kwargs['pk_campana'])
-
     def get(self, request, *args, **kwargs):
-        self.object = self.get_object()
-        service_csv = ExportacionCampanaCSV()
-        url = service_csv.obtener_url_reporte_csv_descargar(
-            self.object, "calificaciones_por_agente")
-
-        return redirect(url)
+        return _descargar_csv_reporte_campana(
+            request, self.kwargs['pk_campana'], "calificaciones_por_agente")
 
 
 class ExportaReporteInteraccionesPorAgenteView(View):
@@ -561,16 +549,9 @@ class ExportaReporteInteraccionesPorAgenteView(View):
     model = Campana
     context_object_name = 'campana'
 
-    def get_object(self, queryset=None):
-        return Campana.objects.get(pk=self.kwargs['pk_campana'])
-
     def get(self, request, *args, **kwargs):
-        self.object = self.get_object()
-        service_csv = ExportacionCampanaCSV()
-        url = service_csv.obtener_url_reporte_csv_descargar(
-            self.object, "interacciones_por_agente")
-
-        return redirect(url)
+        return _descargar_csv_reporte_campana(
+            request, self.kwargs['pk_campana'], "interacciones_por_agente")
 
 
 class ExportaReportePerformanceAgentesView(View):
@@ -581,16 +562,9 @@ class ExportaReportePerformanceAgentesView(View):
     model = Campana
     context_object_name = 'campana'
 
-    def get_object(self, queryset=None):
-        return Campana.objects.get(pk=self.kwargs['pk_campana'])
-
     def get(self, request, *args, **kwargs):
-        self.object = self.get_object()
-        service_csv = ExportacionCampanaCSV()
-        url = service_csv.obtener_url_reporte_csv_descargar(
-            self.object, "performance_agentes")
-
-        return redirect(url)
+        return _descargar_csv_reporte_campana(
+            request, self.kwargs['pk_campana'], "performance_agentes")
 
 
 class ExportaReporteResultadosDeBaseView(View):

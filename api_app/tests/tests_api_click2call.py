@@ -197,3 +197,79 @@ class Click2CallAPITest(OMLBaseTest):
         call_originate.return_value = None
         self.make_click2call_post(self.post_data_oml)
         self.assertEqual(call_originate.call_args[0][0], self.agente)
+
+    @patch('ominicontacto_app.services.click2call.Click2CallOriginator.call_originate')
+    def test_click2call_rechaza_telefono_con_metacaracteres_sip(self, call_originate):
+        self.post_data_oml['phone'] = '3511111111@evil.trunk'
+        response = self.make_click2call_post(self.post_data_oml)
+        self.assertEqual(response.data['status'], 'ERROR')
+        self.assertIn('phone', response.data['errors'])
+        call_originate.assert_not_called()
+
+    @patch('ominicontacto_app.services.click2call.Click2CallOriginator.call_external')
+    def test_outside_campaign_external_requiere_call_off_camp(self, call_external):
+        self.agente.grupo.call_off_camp = False
+        self.agente.grupo.call_another_agent = True
+        self.agente.grupo.save()
+        url = reverse('api_click2call_outside_campaign')
+        response = self.client.post(url, {
+            'destination_type': 'EXTERNAL',
+            'destination': '3511111111',
+        })
+        self.assertEqual(response.status_code, 403)
+        call_external.assert_not_called()
+
+    @patch('ominicontacto_app.services.click2call.Click2CallOriginator.call_agent')
+    def test_outside_campaign_agent_requiere_call_another_agent(self, call_agent):
+        self.agente.grupo.call_off_camp = True
+        self.agente.grupo.call_another_agent = False
+        self.agente.grupo.save()
+        url = reverse('api_click2call_outside_campaign')
+        response = self.client.post(url, {
+            'destination_type': 'AGENT',
+            'destination': str(self.agente_2.id),
+        })
+        self.assertEqual(response.status_code, 403)
+        call_agent.assert_not_called()
+
+    @patch('ominicontacto_app.services.click2call.Click2CallOriginator.call_external')
+    def test_outside_campaign_external_rechaza_destino_malicioso(self, call_external):
+        self.agente.grupo.call_off_camp = True
+        self.agente.grupo.save()
+        url = reverse('api_click2call_outside_campaign')
+        response = self.client.post(url, {
+            'destination_type': 'EXTERNAL',
+            'destination': '3511111111@evil',
+        })
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(response.data['status'], 'ERROR')
+        call_external.assert_not_called()
+
+    @patch('ominicontacto_app.services.click2call.Click2CallOriginator.call_external')
+    def test_outside_campaign_propaga_error_originator(self, call_external):
+        self.agente.grupo.call_off_camp = True
+        self.agente.grupo.save()
+        call_external.return_value = 'Límite de llamadas excedido'
+        url = reverse('api_click2call_outside_campaign')
+        response = self.client.post(url, {
+            'destination_type': 'EXTERNAL',
+            'destination': '3511111111',
+        })
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(response.data['status'], 'ERROR')
+        self.assertIn('Límite', response.data['message'])
+
+    @patch('ominicontacto_app.services.click2call.Click2CallOriginator.call_agent')
+    def test_outside_campaign_agent_ok_con_permiso_propio(self, call_agent):
+        self.agente.grupo.call_off_camp = False
+        self.agente.grupo.call_another_agent = True
+        self.agente.grupo.save()
+        call_agent.return_value = None
+        url = reverse('api_click2call_outside_campaign')
+        response = self.client.post(url, {
+            'destination_type': 'AGENT',
+            'destination': str(self.agente_2.id),
+        })
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data['status'], 'OK')
+        call_agent.assert_called_once_with(self.agente, self.agente_2)

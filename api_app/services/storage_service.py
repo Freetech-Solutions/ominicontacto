@@ -87,6 +87,18 @@ class StorageService(object):
             verify=verify_ssl
         )
 
+    def object_exists(self, filename):
+        """True solo si head_object confirma la clave. Un fallo no firma nada."""
+        if not filename:
+            return False
+        key = filename[1:] if filename.startswith('/') else filename
+        try:
+            self.op_client.head_object(Bucket=self.bucket_name, Key=key)
+            return True
+        except Exception:
+            logger.info('Objeto de grabación ausente o no verificable: %s', key)
+            return False
+
     def get_file_url(self, filename, expires_in=None, request=None):
         """
         Firma con el endpoint interno (el Host que nginx repone hacia MinIO)
@@ -103,7 +115,7 @@ class StorageService(object):
 
             if expires_in is None:
                 expires_in = getattr(
-                    settings, 'STORAGE_PRESIGNED_URL_TTL', settings.SESSION_COOKIE_AGE
+                    settings, 'STORAGE_PRESIGNED_URL_TTL', 120
                 )
 
             # Key: Aseguramos que no tenga slash inicial
