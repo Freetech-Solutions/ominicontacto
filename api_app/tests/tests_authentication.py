@@ -21,6 +21,7 @@ from datetime import timedelta
 
 from django.conf import settings
 from django.test import RequestFactory
+from django.urls import reverse
 from django.utils import timezone
 from rest_framework.authtoken.models import Token
 from rest_framework.exceptions import AuthenticationFailed
@@ -84,3 +85,13 @@ class ExpiringTokenAuthenticationTest(OMLBaseTest):
 
     def test_header_www_authenticate_es_bearer(self):
         self.assertEqual(self.auth.authenticate_header(self.factory.get('/')), 'Bearer')
+
+    def test_logout_borra_el_token(self):
+        self.client.force_login(self.user)
+        response = self.client.post(reverse('logout'))
+        self.assertEqual(response.status_code, 302)
+        self.assertFalse(Token.objects.filter(key=self.token.key).exists())
+
+    def test_force_logout_borra_el_token(self):
+        self.user.force_logout()
+        self.assertFalse(Token.objects.filter(key=self.token.key).exists())

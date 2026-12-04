@@ -29,9 +29,12 @@ from rest_framework import status
 from rest_framework.renderers import JSONRenderer
 from rest_framework.authentication import SessionAuthentication
 
+from django.core.exceptions import ValidationError
+
 from api_app.authentication import ExpiringTokenAuthentication
 from api_app.views.permissions import TienePermisoOML
-from ominicontacto_app.models import SupervisorProfile
+from api_app.views.supervisor_access import supervisor_puede_actuar_sobre_agente
+from ominicontacto_app.models import AgenteProfile, TelephoneValidator
 from supervision_app.services.voicebot_calls import get_voicebot_call_from_hash
 from reportes_app.agent_activity_dual_write import write_hold_activity_event_v2
 from reportes_app.models import AgentActivityEventV2
@@ -148,6 +151,84 @@ def _normalize_id(value):
     # Eliminar caracteres no válidos (solo permitir alfanuméricos, puntos, guiones, guiones bajos)
     cleaned = re.sub(r'[^a-zA-Z0-9._-]', '', cleaned)
     return cleaned
+
+
+def _get_session_agente_or_response(request):
+    """Obtiene el AgenteProfile de la sesión o Response 403."""
+    try:
+        agente = request.user.get_agente_profile()
+    except Exception:
+        agente = None
+    if not agente:
+        return None, Response(
+            {"error": "Usuario sin perfil de agente"},
+            status=status.HTTP_403_FORBIDDEN,
+        )
+    return agente, None
+
+
+def _resolve_owned_call_id(r_client, agente, call_id_from_request=None):
+    """
+    Resuelve el call_id de la llamada activa del agente autenticado.
+
+    Si el cliente envía call_id/callid, debe coincidir con OML:AGENT:{id}:CALLID.
+    Si no envía call_id, se usa el CALLID de Redis.
+    """
+    agent_key = f"OML:AGENT:{agente.id}"
+    active_call_id = _normalize_redis_str(r_client.hget(agent_key, "CALLID"))
+    if not active_call_id:
+        return None, Response(
+            {"error": "El agente no tiene llamada activa"},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    requested = _normalize_id(call_id_from_request) if call_id_from_request else ""
+    if requested and requested != _normalize_id(active_call_id):
+        return None, Response(
+            {"error": "call_id no pertenece a la llamada activa del agente"},
+            status=status.HTTP_403_FORBIDDEN,
+        )
+    return active_call_id, None
+
+
+# Destinos externos: teléfono OML o endpoint SIP/PJSIP acotado (sin Local/IAX/URI libres).
+_ENDPOINT_SIP_RE = re.compile(
+    r'^(?:PJSIP|SIP)/[A-Za-z0-9._+-]{1,64}(?:@[A-Za-z0-9._-]{1,64})?$',
+    re.IGNORECASE,
+)
+_ENDPOINT_INTERNAL_RE = re.compile(r'^\+?\d{2,25}[*#]?$')
+_ENDPOINT_MAX_LEN = 96
+
+
+def _validate_transfer_endpoint_or_response(endpoint):
+    """
+    Valida endpoint de transferencia/3way.
+
+    Acepta números (TelephoneValidator / internos tipo 098*) o PJSIP|SIP/user[@trunk].
+    Rechaza protocolos libres, URIs y strings arbitrarios.
+    """
+    if endpoint is None:
+        return None, Response(
+            {"error": "Faltan parámetros: endpoint"},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+    value = str(endpoint).strip()
+    if not value or len(value) > _ENDPOINT_MAX_LEN:
+        return None, Response(
+            {"error": "endpoint inválido"},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+    if _ENDPOINT_SIP_RE.match(value) or _ENDPOINT_INTERNAL_RE.match(value):
+        return value, None
+    try:
+        TelephoneValidator(value)
+        return value, None
+    except ValidationError:
+        pass
+    return None, Response(
+        {"error": "endpoint inválido"},
+        status=status.HTTP_400_BAD_REQUEST,
+    )
 
 
 def _get_campaign_cfg(r_client, camp_id):
@@ -274,9 +355,9 @@ class TransferBlindAgentView(APIView):
     (OML:AGENT:STATUS:<target_agent_id>).
 
     Espera:
-      - call_id: OMLUNIQUEID de la llamada
+      - call_id: OMLUNIQUEID (debe ser la llamada activa del agente autenticado)
       - target_agent_id: ID lógico del agente destino
-      - agent_id: (opcional) ID del agente que inicia la transferencia
+    El iniciador (agent_id) se toma siempre de la sesión autenticada.
     """
     permission_classes = (TienePermisoOML,)
     authentication_classes = (SessionAuthentication, ExpiringTokenAuthentication,)
@@ -292,28 +373,31 @@ class TransferBlindAgentView(APIView):
             )
 
         try:
-            data = request.data
-            unique_id = data.get("call_id")
-            target_agent_id = data.get("target_agent_id")
-            agent_id = data.get("agent_id", "")
+            agente, err = _get_session_agente_or_response(request)
+            if err:
+                return err
 
-            if not unique_id or not target_agent_id:
+            data = request.data
+            unique_id, err = _resolve_owned_call_id(r_client, agente, data.get("call_id"))
+            if err:
+                return err
+
+            target_agent_id = data.get("target_agent_id")
+            if not target_agent_id:
                 return Response(
-                    {"error": "Faltan parámetros: call_id, target_agent_id"},
+                    {"error": "Faltan parámetros: target_agent_id"},
                     status=status.HTTP_400_BAD_REQUEST
                 )
 
-            # Redis Pub/Sub espera un string (JSON)
+            agent_id = str(agente.id)
             payload = {
                 "action": "blind_to_agent",
                 "call_id": str(unique_id),
                 "target_agent_id": str(target_agent_id),
-                "agent_id": str(agent_id)
+                "agent_id": agent_id,
             }
 
-            # Resolver canal destino
             channel = _resolve_channel(r_client, agent_id)
-
             subscribers, err = _publish_acd_command(r_client, channel, payload)
             if err:
                 return err
@@ -359,28 +443,28 @@ class TransferBlindEndpointView(APIView):
             )
 
         try:
+            agente, err = _get_session_agente_or_response(request)
+            if err:
+                return err
+
             data = request.data
-            unique_id = data.get("call_id")
-            endpoint = data.get("endpoint")
-            agent_id = data.get("agent_id", "")
+            unique_id, err = _resolve_owned_call_id(r_client, agente, data.get("call_id"))
+            if err:
+                return err
 
-            if not unique_id or not endpoint:
-                return Response(
-                    {"error": "Faltan parámetros: call_id, endpoint"},
-                    status=status.HTTP_400_BAD_REQUEST
-                )
+            endpoint, err = _validate_transfer_endpoint_or_response(data.get("endpoint"))
+            if err:
+                return err
 
-            # Redis Pub/Sub espera un string (JSON)
+            agent_id = str(agente.id)
             payload = {
                 "action": "blind_to_endpoint",
                 "call_id": str(unique_id),
-                "endpoint": str(endpoint),
-                "agent_id": str(agent_id)
+                "endpoint": endpoint,
+                "agent_id": agent_id,
             }
 
-            # Resolver canal destino
             channel = _resolve_channel(r_client, agent_id)
-
             subscribers, err = _publish_acd_command(r_client, channel, payload)
             if err:
                 return err
@@ -424,22 +508,28 @@ class TransferBlindCampaignView(APIView):
             )
 
         try:
-            data = request.data
-            unique_id = data.get("call_id")
-            target_camp = data.get("target_campaign_id")
-            agent_id = data.get("agent_id", "")
+            agente, err = _get_session_agente_or_response(request)
+            if err:
+                return err
 
-            if not unique_id or not target_camp:
+            data = request.data
+            unique_id, err = _resolve_owned_call_id(r_client, agente, data.get("call_id"))
+            if err:
+                return err
+
+            target_camp = data.get("target_campaign_id")
+            if not target_camp:
                 return Response(
-                    {"error": "Faltan parámetros: call_id, target_campaign_id"},
+                    {"error": "Faltan parámetros: target_campaign_id"},
                     status=status.HTTP_400_BAD_REQUEST
                 )
 
+            agent_id = str(agente.id)
             payload = {
                 "action": "blind_to_campaign",
                 "call_id": str(unique_id),
                 "target_campaign_id": str(target_camp),
-                "agent_id": str(agent_id)
+                "agent_id": agent_id,
             }
 
             channel = _resolve_channel(r_client, agent_id)
@@ -496,16 +586,17 @@ class TransferBlindCampaignAgentView(APIView):
             )
 
         try:
-            data = request.data
-            unique_id = _normalize_id(data.get("call_id"))
-            campaign_id = _normalize_id(data.get("campaign_id"))
-            agent_id = _normalize_id(data.get("agent_id"))
+            agente, err = _get_session_agente_or_response(request)
+            if err:
+                return err
 
-            if not unique_id:
-                return Response(
-                    {"error": "Falta parámetro obligatorio: call_id"},
-                    status=status.HTTP_400_BAD_REQUEST
-                )
+            data = request.data
+            unique_id, err = _resolve_owned_call_id(r_client, agente, data.get("call_id"))
+            if err:
+                return err
+            unique_id = _normalize_id(unique_id)
+            campaign_id = _normalize_id(data.get("campaign_id"))
+            agent_id = str(agente.id)
 
             if not campaign_id:
                 return Response(
@@ -513,12 +604,11 @@ class TransferBlindCampaignAgentView(APIView):
                     status=status.HTTP_400_BAD_REQUEST
                 )
 
-            # Buscar un agente READY en la campaña
-            exclude_agent_id = agent_id if agent_id else None
+            # Buscar un agente READY en la campaña (excluir al iniciador)
             target_agent_id = _find_ready_agent_in_campaign(
                 r_client,
                 campaign_id,
-                exclude_agent_id=exclude_agent_id
+                exclude_agent_id=agent_id
             )
 
             if not target_agent_id:
@@ -586,32 +676,41 @@ class Transfer3WayView(APIView):
             )
 
         try:
+            agente, err = _get_session_agente_or_response(request)
+            if err:
+                return err
+
             data = request.data
-            unique_id = data.get("call_id")
-            endpoint = data.get("endpoint")
+            unique_id, err = _resolve_owned_call_id(r_client, agente, data.get("call_id"))
+            if err:
+                return err
 
-            if not unique_id or not endpoint:
-                return Response(
-                    {"error": "Faltan parámetros: call_id, endpoint"},
-                    status=status.HTTP_400_BAD_REQUEST
-                )
+            endpoint, err = _validate_transfer_endpoint_or_response(data.get("endpoint"))
+            if err:
+                return err
 
+            agent_id = str(agente.id)
             payload = {
                 "action": "add_third_party",
                 "call_id": str(unique_id),
-                "endpoint": str(endpoint)
+                "endpoint": endpoint,
+                "agent_id": agent_id,
             }
 
-            subscribers = r_client.publish(CHANNEL_KEY, json.dumps(payload))
+            channel = _resolve_channel(r_client, agent_id)
+            subscribers, err = _publish_acd_command(r_client, channel, payload)
+            if err:
+                return err
+
             logger.info(
-                f"📨 3-Way {unique_id}+{endpoint} enviada. "
-                f"Subscribers: {subscribers} Channel: {CHANNEL_KEY}"
+                f"📨 3-Way {unique_id}+{endpoint} enviada a {channel}. "
+                f"Agent: {agent_id}. Subscribers: {subscribers}"
             )
 
             return Response({
                 "status": "queued",
                 "subscribers": subscribers,
-                "channel": CHANNEL_KEY,
+                "channel": channel,
                 "node_id": NODE_ID
             }, status=status.HTTP_202_ACCEPTED)
 
@@ -625,17 +724,11 @@ class Transfer3WayView(APIView):
 
 class HangupLegView(APIView):
     """
-    Endpoint para cortar una llamada con lógica dual:
-    1. Si el ID es un CallID/UniqueID de negocio -> Termina la sesión completa (Cliente + Agente)
-    2. Si el ID es un Channel ID específico -> Termina solo ese canal
+    Cuelga la llamada activa del agente autenticado.
 
-    Parámetros (al menos uno es obligatorio):
-    - call_id: ID único de la llamada (CallID de negocio o UniqueID técnico)
-    - asterisk_id: ID técnico de Asterisk (alternativa a call_id)
-    - unique_id: ID único de Asterisk (alternativa a call_id)
-    - channel_id: ID específico del canal a cortar (modo precisión)
-
-    La función determina automáticamente el modo según el ID proporcionado.
+    Parámetros opcionales:
+    - call_id / asterisk_id / unique_id: deben coincidir con OML:AGENT:{id}:CALLID
+    - channel_id solo se acepta junto a un call_id propio (no cuelga canales ajenos)
     """
     permission_classes = (TienePermisoOML,)
     authentication_classes = (SessionAuthentication, ExpiringTokenAuthentication,)
@@ -651,56 +744,54 @@ class HangupLegView(APIView):
             )
 
         try:
+            agente, err = _get_session_agente_or_response(request)
+            if err:
+                return err
+
             data = request.data
-
-            # Obtener el ID objetivo (puede venir como call_id, asterisk_id, unique_id o channel_id)
-            target_id = _normalize_id(
-                data.get("call_id") or
-                data.get("asterisk_id") or
-                data.get("unique_id") or
-                data.get("channel_id")
+            # Solo se permite colgar la llamada activa del agente autenticado.
+            # channel_id arbitrario se ignora: no hay forma segura de atarlo a ownership.
+            requested_call_id = (
+                data.get("call_id") or data.get("asterisk_id") or data.get("unique_id")
             )
+            unique_id, err = _resolve_owned_call_id(r_client, agente, requested_call_id)
+            if err:
+                return err
 
-            if not target_id:
+            if data.get("channel_id") and not requested_call_id:
                 return Response(
                     {
-                        "error": "Debe proporcionar al menos uno de los siguientes parámetros: call_id, asterisk_id, unique_id o channel_id"  # noqa: E501
+                        "error": (
+                            "channel_id requiere call_id de la llamada activa del agente"
+                        )
                     },
-                    status=status.HTTP_400_BAD_REQUEST
+                    status=status.HTTP_400_BAD_REQUEST,
                 )
 
-            # Construir payload con la acción hangup_call (usada por _handle_hangup_call)
             payload = {
-                "action": "hangup_call"
+                "action": "hangup_call",
+                "unique_id": str(unique_id),
+                "agent_id": str(agente.id),
             }
 
-            # Agregar el ID objetivo usando los campos que espera _handle_hangup_call
-            # Prioridad: asterisk_id > unique_id > channel_id
-            if data.get("asterisk_id"):
-                payload["asterisk_id"] = target_id
-            elif data.get("unique_id"):
-                payload["unique_id"] = target_id
-            elif data.get("channel_id"):
-                payload["channel_id"] = target_id
-            else:
-                # Si solo viene call_id, lo enviamos como unique_id (compatibilidad)
-                payload["unique_id"] = target_id
-
-            subscribers = r_client.publish(CHANNEL_KEY, json.dumps(payload))
+            channel = _resolve_channel(r_client, agente.id)
+            subscribers, err = _publish_acd_command(r_client, channel, payload)
+            if err:
+                return err
 
             logger.info(
-                f"📨 Hangup call {target_id} enviada. "
-                f"Subscribers: {subscribers} Channel: {CHANNEL_KEY}"
+                f"📨 Hangup call {unique_id} enviada. "
+                f"Agent: {agente.id}. Subscribers: {subscribers} Channel: {channel}"
             )
 
             return Response({
                 "status": "queued",
                 "message": "Comando recibido",
                 "subscribers": subscribers,
-                "channel": CHANNEL_KEY,
+                "channel": channel,
                 "node_id": NODE_ID,
-                "target_id": target_id,
-                "mode": "auto"  # La función determinará automáticamente el modo (nuclear o precisión)  # noqa: E501
+                "target_id": unique_id,
+                "mode": "owned_call",
             }, status=status.HTTP_202_ACCEPTED)
 
         except Exception as e:
@@ -731,9 +822,9 @@ class SpyChannelView(APIView):
     {"action": "spy", "supervisor_sip": "<sip_number>", "callid": "<callid>", "whisper": "none"}
 
     Parámetros:
-    - supervisor_id (obligatorio): ID del supervisor que va a espiar (se resuelve a SIP para el mensaje)  # noqa: E501
     - agent_id (obligatorio): ID del agente a espiar (debe estar en llamada ONCALL)
     - whisper (opcional): Modo whisper ('none', 'out', 'both', 'in'). Default: 'none'
+    El supervisor se toma siempre de la sesión autenticada (se ignora supervisor_id del body).
     """
     permission_classes = (TienePermisoOML,)
     authentication_classes = (SessionAuthentication, ExpiringTokenAuthentication,)
@@ -750,26 +841,15 @@ class SpyChannelView(APIView):
 
         try:
             data = request.data
-            supervisor_id = data.get("supervisor_id")
             agent_id = data.get("agent_id")
             call_id_param = data.get("call_id")
             whisper = data.get("whisper", "none")
 
-            # Inferir supervisor_id del usuario autenticado si no viene en el body
-            if supervisor_id is None or str(supervisor_id).strip() == "":
-                if request.user and getattr(request.user, "get_supervisor_profile", None):
-                    try:
-                        profile = request.user.get_supervisor_profile()
-                        if profile is not None:
-                            supervisor_id = getattr(profile, "id", None)
-                    except Exception:
-                        pass
-
-            # Validar parámetros obligatorios
-            if supervisor_id is None or str(supervisor_id).strip() == "":
+            supervisor = request.user.get_supervisor_profile()
+            if supervisor is None:
                 return Response(
-                    {"error": "Falta parámetro obligatorio: supervisor_id"},
-                    status=status.HTTP_400_BAD_REQUEST
+                    {"error": "Wrong user profile"},
+                    status=status.HTTP_403_FORBIDDEN
                 )
 
             if not agent_id:
@@ -792,22 +872,20 @@ class SpyChannelView(APIView):
 
             # Normalizar agent_id para consistencia
             agent_id_normalized = _normalize_id(agent_id)
-            supervisor_id_str = str(supervisor_id).strip()
-
-            # Resolver SIP del supervisor para incluir en el mensaje al ACD
             try:
-                supervisor_pk = int(supervisor_id_str)
-            except (ValueError, TypeError):
+                agente_profile = AgenteProfile.objects.get(id=int(agent_id_normalized))
+            except (AgenteProfile.DoesNotExist, ValueError, TypeError):
                 return Response(
-                    {"error": "supervisor_id debe ser un entero válido"},
-                    status=status.HTTP_400_BAD_REQUEST
+                    {"error": "Agente no encontrado"},
+                    status=status.HTTP_404_NOT_FOUND
                 )
-            supervisor = SupervisorProfile.objects.filter(id=supervisor_pk).first()
-            if not supervisor:
+            if not supervisor_puede_actuar_sobre_agente(request.user, agente_profile):
                 return Response(
-                    {"error": "Supervisor no encontrado"},
-                    status=status.HTTP_400_BAD_REQUEST
+                    {"error": "Forbidden agent"},
+                    status=status.HTTP_403_FORBIDDEN
                 )
+
+            supervisor_id_str = str(supervisor.id)
             supervisor_sip = str(supervisor.sip_extension)
 
             call_id = None
@@ -930,6 +1008,13 @@ class VoicebotHangupView(APIView):
             agent_id = data.get("agent_id")
             call_id = data.get("call_id")
 
+            supervisor = request.user.get_supervisor_profile()
+            if supervisor is None:
+                return Response(
+                    {"error": "Wrong user profile"},
+                    status=status.HTTP_403_FORBIDDEN
+                )
+
             if not agent_id or not call_id:
                 return Response(
                     {"error": "Faltan parámetros obligatorios: agent_id, call_id"},
@@ -937,6 +1022,19 @@ class VoicebotHangupView(APIView):
                 )
 
             agent_id_normalized = _normalize_id(agent_id)
+            try:
+                agente_profile = AgenteProfile.objects.get(id=int(agent_id_normalized))
+            except (AgenteProfile.DoesNotExist, ValueError, TypeError):
+                return Response(
+                    {"error": "Agente no encontrado"},
+                    status=status.HTTP_404_NOT_FOUND
+                )
+            if not supervisor_puede_actuar_sobre_agente(request.user, agente_profile):
+                return Response(
+                    {"error": "Forbidden agent"},
+                    status=status.HTTP_403_FORBIDDEN
+                )
+
             voicebot_call = get_voicebot_call_from_hash(
                 r_client, agent_id_normalized, call_id,
             )
@@ -966,7 +1064,9 @@ class VoicebotHangupView(APIView):
                 "action": "HANGUP",
                 "callid": resolved_call_id,
             }
-            subscribers = r_client.publish(channel, json.dumps(payload))
+            subscribers, err = _publish_acd_command(r_client, channel, payload)
+            if err:
+                return err
 
             logger.info(
                 "Voicebot hangup enviado: agent_id=%s callid=%s canal=%s subscribers=%s",
@@ -1014,26 +1114,15 @@ class HoldCallView(APIView):
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR
             )
 
-        try:
-            agente = request.user.get_agente_profile()
-        except Exception:
-            return Response(
-                {"error": "Usuario sin perfil de agente"},
-                status=status.HTTP_403_FORBIDDEN
-            )
+        agente, err = _get_session_agente_or_response(request)
+        if err:
+            return err
 
         data = getattr(request, 'data', None) or request.POST
-        call_id = (data.get('callid') or data.get('call_id') or '').strip()
-        if not call_id:
-            agent_key = f"OML:AGENT:{agente.id}"
-            call_id_raw = r_client.hget(agent_key, "CALLID")
-            if call_id_raw:
-                call_id = str(call_id_raw).strip()
-        if not call_id:
-            return Response(
-                {"error": "Falta callid o call_id, o el agente no tiene llamada activa"},
-                status=status.HTTP_400_BAD_REQUEST
-            )
+        call_id, err = _resolve_owned_call_id(
+            r_client, agente, data.get('callid') or data.get('call_id'))
+        if err:
+            return err
 
         last_hold = AgentActivityEventV2.objects.filter(
             agente_id=agente.id,
@@ -1087,8 +1176,8 @@ class ThreeWayConfView(APIView):
     {"action": "three_way_conf", "call_id": "<callid>", "sip_number": "<sip_supervisor>"}
 
     Parámetros:
-    - supervisor_id (obligatorio): ID del supervisor que se une a la conferencia (se resuelve a SIP)
     - agent_id (obligatorio): ID del agente en llamada (debe estar ONCALL)
+    El supervisor se toma siempre de la sesión autenticada (se ignora supervisor_id del body).
     """
     permission_classes = (TienePermisoOML,)
     authentication_classes = (SessionAuthentication, ExpiringTokenAuthentication,)
@@ -1105,22 +1194,13 @@ class ThreeWayConfView(APIView):
 
         try:
             data = request.data
-            supervisor_id = data.get("supervisor_id")
             agent_id = data.get("agent_id")
 
-            if supervisor_id is None or str(supervisor_id).strip() == "":
-                if request.user and getattr(request.user, "get_supervisor_profile", None):
-                    try:
-                        profile = request.user.get_supervisor_profile()
-                        if profile is not None:
-                            supervisor_id = getattr(profile, "id", None)
-                    except Exception:
-                        pass
-
-            if supervisor_id is None or str(supervisor_id).strip() == "":
+            supervisor = request.user.get_supervisor_profile()
+            if supervisor is None:
                 return Response(
-                    {"error": "Falta parámetro obligatorio: supervisor_id"},
-                    status=status.HTTP_400_BAD_REQUEST
+                    {"error": "Wrong user profile"},
+                    status=status.HTTP_403_FORBIDDEN
                 )
 
             if not agent_id:
@@ -1130,21 +1210,19 @@ class ThreeWayConfView(APIView):
                 )
 
             agent_id_normalized = _normalize_id(agent_id)
-            supervisor_id_str = str(supervisor_id).strip()
-
             try:
-                supervisor_pk = int(supervisor_id_str)
-            except (ValueError, TypeError):
+                agente_profile = AgenteProfile.objects.get(id=int(agent_id_normalized))
+            except (AgenteProfile.DoesNotExist, ValueError, TypeError):
                 return Response(
-                    {"error": "supervisor_id debe ser un entero válido"},
-                    status=status.HTTP_400_BAD_REQUEST
+                    {"error": "Agente no encontrado"},
+                    status=status.HTTP_404_NOT_FOUND
                 )
-            supervisor = SupervisorProfile.objects.filter(id=supervisor_pk).first()
-            if not supervisor:
+            if not supervisor_puede_actuar_sobre_agente(request.user, agente_profile):
                 return Response(
-                    {"error": "Supervisor no encontrado"},
-                    status=status.HTTP_400_BAD_REQUEST
+                    {"error": "Forbidden agent"},
+                    status=status.HTTP_403_FORBIDDEN
                 )
+
             supervisor_sip = str(supervisor.sip_extension)
 
             agent_key = f"OML:AGENT:{agent_id_normalized}"
@@ -1246,40 +1324,55 @@ class TransferConsultStartView(APIView):
             )
 
         try:
+            agente, err = _get_session_agente_or_response(request)
+            if err:
+                return err
+
             data = request.data
-            unique_id = _normalize_id(data.get("call_id"))
-            endpoint = data.get("endpoint")
+            unique_id, err = _resolve_owned_call_id(r_client, agente, data.get("call_id"))
+            if err:
+                return err
+
+            endpoint_raw = data.get("endpoint")
             target_agent_id = _normalize_id(data.get("target_agent_id"))
-            agent_id = _normalize_id(data.get("agent_id", ""))
 
-            if not unique_id:
-                return Response(
-                    {"error": "Falta parámetro obligatorio: call_id"},
-                    status=status.HTTP_400_BAD_REQUEST
-                )
-
-            if not endpoint and not target_agent_id:
+            if not endpoint_raw and not target_agent_id:
                 return Response(
                     {"error": "Debe proporcionar endpoint o target_agent_id"},
                     status=status.HTTP_400_BAD_REQUEST
                 )
 
-            # Construir payload para Redis Stream
+            endpoint = None
+            if endpoint_raw:
+                endpoint, err = _validate_transfer_endpoint_or_response(endpoint_raw)
+                if err:
+                    return err
+
+            if target_agent_id:
+                try:
+                    AgenteProfile.objects.get(id=int(target_agent_id))
+                except (AgenteProfile.DoesNotExist, ValueError, TypeError):
+                    return Response(
+                        {"error": "Agente destino no encontrado"},
+                        status=status.HTTP_404_NOT_FOUND
+                    )
+
+            agent_id = str(agente.id)
             payload = {
                 "action": "consult_start",
-                "call_id": unique_id,
-                "agent_id": agent_id
+                "call_id": str(unique_id),
+                "agent_id": agent_id,
             }
 
-            # Agregar endpoint o target_agent_id según lo que se haya proporcionado
             if endpoint:
-                payload["endpoint"] = str(endpoint)
+                payload["endpoint"] = endpoint
             if target_agent_id:
                 payload["target_agent_id"] = target_agent_id
 
-            # Publicar comando en Redis Pub/Sub
             channel = _resolve_channel(r_client, agent_id)
-            subscribers = r_client.publish(channel, json.dumps(payload))
+            subscribers, err = _publish_acd_command(r_client, channel, payload)
+            if err:
+                return err
 
             logger.info(
                 f"📨 Consult start {unique_id} enviada a {channel}. "
@@ -1328,26 +1421,26 @@ class TransferConsultCompleteView(APIView):
             )
 
         try:
+            agente, err = _get_session_agente_or_response(request)
+            if err:
+                return err
+
             data = request.data
-            unique_id = _normalize_id(data.get("call_id"))
-            agent_id = _normalize_id(data.get("agent_id", ""))
+            unique_id, err = _resolve_owned_call_id(r_client, agente, data.get("call_id"))
+            if err:
+                return err
 
-            if not unique_id:
-                return Response(
-                    {"error": "Falta parámetro obligatorio: call_id"},
-                    status=status.HTTP_400_BAD_REQUEST
-                )
-
-            # Construir payload para Redis Stream
+            agent_id = str(agente.id)
             payload = {
                 "action": "consult_complete",
-                "call_id": unique_id,
-                "agent_id": agent_id
+                "call_id": str(unique_id),
+                "agent_id": agent_id,
             }
 
-            # Publicar comando en Redis Pub/Sub
             channel = _resolve_channel(r_client, agent_id)
-            subscribers = r_client.publish(channel, json.dumps(payload))
+            subscribers, err = _publish_acd_command(r_client, channel, payload)
+            if err:
+                return err
 
             logger.info(
                 f"📨 Consult complete {unique_id} enviada a {channel}. "
@@ -1395,26 +1488,26 @@ class TransferConsultCancelView(APIView):
             )
 
         try:
+            agente, err = _get_session_agente_or_response(request)
+            if err:
+                return err
+
             data = request.data
-            unique_id = _normalize_id(data.get("call_id"))
-            agent_id = _normalize_id(data.get("agent_id", ""))
+            unique_id, err = _resolve_owned_call_id(r_client, agente, data.get("call_id"))
+            if err:
+                return err
 
-            if not unique_id:
-                return Response(
-                    {"error": "Falta parámetro obligatorio: call_id"},
-                    status=status.HTTP_400_BAD_REQUEST
-                )
-
-            # Construir payload para Redis Stream
+            agent_id = str(agente.id)
             payload = {
                 "action": "consult_cancel",
-                "call_id": unique_id,
-                "agent_id": agent_id
+                "call_id": str(unique_id),
+                "agent_id": agent_id,
             }
 
-            # Publicar comando en Redis Pub/Sub
             channel = _resolve_channel(r_client, agent_id)
-            subscribers = r_client.publish(channel, json.dumps(payload))
+            subscribers, err = _publish_acd_command(r_client, channel, payload)
+            if err:
+                return err
 
             logger.info(
                 f"📨 Consult cancel {unique_id} enviada a {channel}. "

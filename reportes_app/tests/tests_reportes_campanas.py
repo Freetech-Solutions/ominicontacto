@@ -703,6 +703,19 @@ class ReportesCampanasTests(BaseTestDeReportes):
         self.assertEqual(args[0], self.campana_activa)
         self.assertEqual(args[1], 'interacciones_por_agente')
 
+    @patch.object(ExportacionCampanaCSV, 'obtener_url_reporte_csv_descargar')
+    def test_exporta_contactados_sin_archivo_redirige_a_grafico_sin_500(
+            self, obtener_url_reporte_csv_descargar):
+        obtener_url_reporte_csv_descargar.return_value = None
+        url = reverse('exporta_reporte_llamados_contactados', args=[self.campana_activa.pk])
+        response = self.client.get(url)
+
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(
+            response.url,
+            reverse('campana_reporte_grafico', args=[self.campana_activa.pk]),
+        )
+
     @patch('redis.Redis.publish')
     @patch.object(ReporteCampanaPDFService, 'crea_reporte_pdf')
     @patch.object(ExportacionCampanaCSV, 'exportar_reportes_csv')

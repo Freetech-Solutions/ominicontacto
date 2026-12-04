@@ -41,6 +41,13 @@ def is_token_expired(token):
     return expires_in(token) < timedelta(seconds=0)
 
 
+def revoke_user_token(user):
+    """Borra el Token DRF del usuario. El próximo login crea uno nuevo."""
+    if user is None or not getattr(user, 'pk', None):
+        return
+    Token.objects.filter(user=user).delete()
+
+
 # if token is expired new token will be established
 # If token is expired then it will be removed
 # and new one with different key will be created

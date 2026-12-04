@@ -172,7 +172,11 @@ class LineaTest(OMLBaseTest):
             'name': 'linea1',
             'number': '43332221',
             'provider': proveedor.id,
-            'configuration': {'app_name': 'LineaAppName', 'app_id': 'LineaAppId'},
+            'configuration': {
+                'app_name': 'LineaAppName',
+                'app_id': 'LineaAppId',
+                'app_secret': 'gupshup-secret',
+            },
             'destination': {
                 'type': DestinoEntrante.CAMPANA,
                 'data': self.campana.id,
@@ -219,7 +223,11 @@ class LineaTest(OMLBaseTest):
                     }],
                 }],
             },
-            'configuration': {'app_name': 'LineaAppName', 'app_id': 'LineaAppId'},
+            'configuration': {
+                'app_name': 'LineaAppName',
+                'app_id': 'LineaAppId',
+                'app_secret': 'gupshup-secret',
+            },
         }
 
     def get_menu_options_menus_post_data(self):
@@ -227,7 +235,11 @@ class LineaTest(OMLBaseTest):
             'name': 'line',
             'number': '645645654',
             'provider': self.proveedor_gupshup.id,
-            'configuration': {'app_name': 'LineaAppName', 'app_id': 'LineaAppId'},
+            'configuration': {
+                'app_name': 'LineaAppName',
+                'app_id': 'LineaAppId',
+                'app_secret': 'gupshup-secret',
+            },
             'destination': {
                 'type': 10,
                 'data': [
@@ -383,7 +395,11 @@ class LineaTest(OMLBaseTest):
         # Al cambiar configuracion de proveedor debe indicar proveedor
         data = {
             'name': 'Nuevo Nombre',
-            'configuration': {'app_name': 'NewLineaAppName', 'app_id': 'NewLineaAppId'},
+            'configuration': {
+                'app_name': 'NewLineaAppName',
+                'app_id': 'NewLineaAppId',
+                'app_secret': 'new-gupshup-secret',
+            },
             'destination': {
                 'type': DestinoEntrante.CAMPANA,
                 'data': self.campana_2.id,
@@ -404,7 +420,11 @@ class LineaTest(OMLBaseTest):
         data = {
             'name': 'Nuevo Nombre',
             'provider': proveedor_2.id,
-            'configuration': {'app_name': 'NewLineaAppName', 'app_id': 'NewLineaAppId'},
+            'configuration': {
+                'app_name': 'NewLineaAppName',
+                'app_id': 'NewLineaAppId',
+                'app_secret': 'new-gupshup-secret',
+            },
             'destination': {
                 'type': DestinoEntrante.CAMPANA,
                 'data': self.campana_2.id,
@@ -434,7 +454,11 @@ class LineaTest(OMLBaseTest):
         data = {
             'name': 'Nuevo Nombre',
             'provider': proveedor_2.id,
-            'configuration': {'app_name': 'NewLineaAppName', 'app_id': 'NewLineaAppId'},
+            'configuration': {
+                'app_name': 'NewLineaAppName',
+                'app_id': 'NewLineaAppId',
+                'app_secret': 'new-gupshup-secret',
+            },
             'destination': {
                 'type': DestinoEntrante.CAMPANA,
                 'data': self.campana_2.id,
@@ -468,7 +492,11 @@ class LineaTest(OMLBaseTest):
         data = {
             'name': 'Nuevo Nombre',
             'provider': proveedor_2.id,
-            'configuration': {'app_name': 'NewLineaAppName', 'app_id': 'NewLineaAppId'},
+            'configuration': {
+                'app_name': 'NewLineaAppName',
+                'app_id': 'NewLineaAppId',
+                'app_secret': 'new-gupshup-secret',
+            },
             'destination': destination_data
         }
         response = self.client.put(url, data, content_type="application/json")
@@ -602,6 +630,7 @@ class LineaTest(OMLBaseTest):
             'configuration': {
                 'app_name': 'NewLineaAppName',
                 'app_id': 'NewLineaAppId',
+                'app_secret': 'new-gupshup-secret',
                 'flow_builder_layout': {
                     '1': {'x': 111, 'y': 121},
                     '2': {'x': 222, 'y': 232},
@@ -653,3 +682,39 @@ class LineaTest(OMLBaseTest):
         self.assertEqual(OpcionMenuInteractivoWhatsapp.objects.count(), num_opcion)
         self.assertEqual(OpcionDestino.objects.count(), num_opcion_destino)
         notificar_nueva_linea.assert_called()
+
+    def test_creacion_linea_gupshup_sin_app_secret_falla(self):
+        url = reverse('whatsapp_app:linea-list')
+        data = {
+            'name': 'linea_sin_secreto',
+            'number': '43332221',
+            'provider': self.proveedor_gupshup.id,
+            'configuration': {'app_name': 'LineaAppName', 'app_id': 'LineaAppId'},
+            'destination': {
+                'type': DestinoEntrante.CAMPANA,
+                'data': self.campana.id,
+            }
+        }
+        response = self.client.post(url, data, content_type="application/json")
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn('configuration', response.json()['errors'])
+
+    def test_update_linea_gupshup_sin_app_secret_falla(self):
+        self.crear_linea_a_campana()
+        url = reverse('whatsapp_app:linea-detail', args=[self.linea_a_campana.id])
+        data = {
+            'name': 'Nuevo Nombre',
+            'provider': self.proveedor_gupshup.id,
+            'configuration': {
+                'app_name': 'NewLineaAppName',
+                'app_id': 'NewLineaAppId',
+                'app_secret': '   ',
+            },
+            'destination': {
+                'type': DestinoEntrante.CAMPANA,
+                'data': self.campana_2.id,
+            }
+        }
+        response = self.client.put(url, data, content_type="application/json")
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn('configuration', response.json()['errors'])

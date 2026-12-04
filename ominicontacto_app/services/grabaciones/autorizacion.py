@@ -10,6 +10,7 @@ import os
 import re
 
 from django.conf import settings
+from django.utils.timezone import localtime
 
 from reportes_app.models import InteractionsSummary
 
@@ -53,7 +54,9 @@ def usuario_puede_acceder_grabacion(user, interaction):
 
     if user.get_is_agente():
         agente = user.get_agente_profile()
-        if not agente or interaction.agent_id != agente.id:
+        if not agente or not agente.grupo.acceso_grabaciones_agente:
+            return False
+        if interaction.agent_id != agente.id:
             return False
         campana_ids = agente.queue_set.values_list('campana_id', flat=True)
         return interaction.campaign_id in set(campana_ids)
@@ -94,16 +97,51 @@ def parsear_filename_grabacion(filename):
     return date_folder, interaction_id
 
 
+def _fecha_iso(date_folder):
+    """YYYY-MM-DD o YYYYMMDD → YYYY-MM-DD. None si no son 8 dígitos."""
+    compact = (date_folder or '').replace('-', '')
+    if len(compact) != 8 or not compact.isdigit():
+        return None
+    return '{0}-{1}-{2}'.format(compact[0:4], compact[4:6], compact[6:8])
+
+
+def resolver_clave_grabacion(user, filename):
+    """
+    (interacción, clave S3) si el usuario puede ver esa grabación.
+
+    La fecha del path tiene que ser la de end_time. La extensión sale del
+    filename ya validado (audio, json o txt de esa misma interacción).
+    """
+    parsed = parsear_filename_grabacion(filename)
+    if parsed is None:
+        return None, None
+    date_folder, interaction_id = parsed
+    interaction = resolver_grabacion_autorizada(user, interaction_id)
+    if interaction is None or not interaction.end_time:
+        return None, None
+    canon = localtime(interaction.end_time).strftime('%Y-%m-%d')
+    if _fecha_iso(date_folder) != canon:
+        return None, None
+    ext = filename.strip().rsplit('.', 1)[-1].lower()
+    clave = '{0}/{1}.{2}'.format(canon, interaction.interaction_id, ext)
+    return interaction, clave
+
+
+def clave_firmable_grabacion(user, filename):
+    """Clave S3 autorizada, o None."""
+    _, clave = resolver_clave_grabacion(user, filename)
+    return clave
+
+
 def resolver_grabacion_desde_filename(user, filename):
     """
     Resuelve y autoriza una grabación a partir del path S3/archivo.
     Si el path no matchea el patrón de grabación o no hay permiso → None.
     """
-    parsed = parsear_filename_grabacion(filename)
-    if parsed is None:
+    interaction, clave = resolver_clave_grabacion(user, filename)
+    if clave is None:
         return None
-    _, interaction_id = parsed
-    return resolver_grabacion_autorizada(user, interaction_id)
+    return interaction
 
 
 def auditar_acceso_grabacion(user, filename=None, callid=None, granted=False):

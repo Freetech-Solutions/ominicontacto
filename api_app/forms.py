@@ -23,6 +23,7 @@ from django import forms
 from django.forms.models import ModelChoiceField
 
 from ominicontacto_app.models import Campana, Contacto, AgenteEnSistemaExterno
+from ominicontacto_app.services.click2call import validar_telefono_click2call
 
 
 class Click2CallParametersBaseForm(forms.Form):
@@ -31,6 +32,13 @@ class Click2CallParametersBaseForm(forms.Form):
     def __init__(self, agente, *args, **kwargs):
         super(Click2CallParametersBaseForm, self).__init__(*args, **kwargs)
         self.agente = agente
+
+    def clean_phone(self):
+        phone = self.cleaned_data.get('phone')
+        cleaned, error = validar_telefono_click2call(phone)
+        if error:
+            raise forms.ValidationError(error)
+        return cleaned
 
     def clean_idCampaign(self):
         campana = self.cleaned_data.get('idCampaign', None)

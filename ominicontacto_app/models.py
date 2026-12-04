@@ -228,6 +228,9 @@ class User(AbstractUser):
                 Session.objects.get(session_key=self.last_session_key).delete()
             except Session.DoesNotExist:
                 pass
+        # logout() de Django no corre acá: la sesión se borra a mano.
+        from api_app.authentication import revoke_user_token
+        revoke_user_token(self)
 
     def tiene_agente_asignado(self, agente_profile):
         """

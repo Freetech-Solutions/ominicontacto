@@ -29,6 +29,7 @@ from django.core.exceptions import ValidationError
 from django.utils.translation import gettext as _
 from django.contrib import messages
 from django.urls import reverse
+from django.http import Http404
 from django.http.response import HttpResponseRedirect
 from django.shortcuts import redirect
 from django.views.generic import FormView, CreateView, DetailView, TemplateView
@@ -92,9 +93,9 @@ class CalificacionClienteFormView(FormView):
         if id_contacto is None or id_contacto == '-1':
             return None
 
-        # Patch para poder atender ids de contacto erroneos de campañas entrantes con CallID
+        # Solo contactos de la BD de la campaña (anti-IDOR cross-campaña).
         try:
-            contacto = Contacto.objects.get(pk=id_contacto)
+            contacto = self.campana.bd_contacto.contactos.get(pk=id_contacto)
         except Contacto.DoesNotExist:
             if self.campana_es_entrante_con_identificador_de_cliente():
                 message = _('El Identificador de contacto recibido no permite '
@@ -824,6 +825,17 @@ class RespuestaFormularioDetailView(DetailView):
     template_name = 'formulario/respuesta_formulario_detalle.html'
     model = RespuestaFormularioGestion
 
+    def get_queryset(self):
+        agente = self.request.user.get_agente_profile()
+        if agente is None:
+            raise Http404
+        campana_ids = agente.campana_member.values_list(
+            'queue_name__campana_id', flat=True)
+        return RespuestaFormularioGestion.objects.filter(
+            calificacion__agente=agente,
+            calificacion__opcion_calificacion__campana_id__in=campana_ids,
+        ).distinct()
+
     def dispatch(self, *args, **kwargs):
         self.call_data = json.loads(kwargs['call_data_json']) \
             if 'call_data_json' in kwargs else None
@@ -832,7 +844,7 @@ class RespuestaFormularioDetailView(DetailView):
     def get_context_data(self, **kwargs):
         context = super(
             RespuestaFormularioDetailView, self).get_context_data(**kwargs)
-        respuesta = RespuestaFormularioGestion.objects.get(pk=self.kwargs['pk'])
+        respuesta = self.object
         contacto = respuesta.calificacion.contacto
         bd_contacto = contacto.bd_contacto
         nombres = bd_contacto.get_metadata().nombres_de_columnas_de_datos

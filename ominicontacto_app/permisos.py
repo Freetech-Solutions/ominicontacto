@@ -82,6 +82,39 @@ def cargar_descripciones_y_versiones():
 DESCRIPCIONES, VERSIONES = cargar_descripciones_y_versiones()
 
 
+# URLs accesibles con permisos alternativos (misma regla en middleware y DRF).
+URL_PERMISOS_ALTERNATIVOS = {
+    'api_interaction_transfers_centro_contacto': ('grabacion_buscar',),
+    # Endpoints JSON y sub-vistas del Panel General de supervisión.
+    'supervision_contact_center_campaign': ('supervision_contact_center',),
+    'supervision_contact_center_data': ('supervision_contact_center',),
+    'supervision_contact_center_agentes': ('supervision_contact_center',),
+    'supervision_contact_center_agentes_lista': ('supervision_contact_center',),
+    'supervision_contact_center_bots_campana': ('supervision_contact_center',),
+    'supervision_contact_center_llamadas': ('supervision_contact_center',),
+    # Endpoint JSON de llamadas de voicebot en Supervisión de Agentes.
+    'supervision_voicebot_llamadas': ('supervision_agentes',),
+    # Panel Dialer reutiliza el permiso de Panel General (sin ítem de menú propio).
+    'supervision_panel_dialer': ('supervision_contact_center',),
+    'supervision_panel_dialer_campaign': ('supervision_contact_center',),
+    'supervision_panel_dialer_estado': ('supervision_contact_center',),
+    # APIs JSON del reporte de centro de contacto (pantalla reporte_centro_de_contacto).
+    'api_reporte_centro_de_contacto': ('reporte_centro_de_contacto',),
+    'api_reporte_omnichannel_share': ('reporte_centro_de_contacto',),
+    # Spy / 3-way / hangup voicebot de supervisión reutilizan el permiso de acción sobre agente.
+    'api_call_spy': ('api_accion_sobre_agente',),
+    'api_three_way_conf': ('api_accion_sobre_agente',),
+    'api_call_voicebot_hangup': ('api_accion_sobre_agente',),
+    # Consola de agente v2 reutiliza el permiso de agente_dashboard.
+    'agente_dashboard_v2': ('agente_dashboard',),
+    # API JSON consumida por la pantalla reportes_agents_activity_v2.
+    'agents_kpis_v2': ('reportes_agents_activity_v2',),
+    # Sub-endpoints de campañas y horarios de configuración de cuentas Instagram.
+    'instagram:account-campaigns-list': ('instagram:account-configuration-list',),
+    'instagram:account-schedules-list': ('instagram:account-configuration-list',),
+}
+
+
 # Política de permisos sobre URLs: Deny-by-Default.
 # Toda URL a la que accede un usuario autenticado debe estar registrada como PermisoOML
 # (ver `configuraciones_de_permisos` de cada AppConfig) y el usuario debe tener ese permiso.
@@ -102,6 +135,10 @@ PUBLIC_URL_NAMES = frozenset([
     # Endpoints sin usuario OML o con autenticación propia (firma, token, AllowAny)
     'api_login',
     'api_notify_attended_multinum_call',  # secret interno (X-OML-INTERNAL-SECRET)
+    'api_notify_call_blocked',  # secret interno (X-OML-INTERNAL-SECRET)
+    'api_press_one_tts',  # secret interno (X-OML-INTERNAL-SECRET)
+    'api_press_one_tts_cleanup',  # secret interno (X-OML-INTERNAL-SECRET)
+    'api_press_one_respuesta',  # secret interno (X-OML-INTERNAL-SECRET)
     'signed_whatsapp_media',
     'media_serve',
     'webhook-meta',
@@ -136,3 +173,14 @@ def nombres_de_permiso_de_url(resolver_match, basename=None):
         basename = getattr(resolver_match.func, 'initkwargs', {}).get('basename')
     nombres = (resolver_match.view_name, resolver_match.url_name, basename)
     return set(nombre for nombre in nombres if nombre)
+
+
+def permisos_alternativos_de_url(resolver_match):
+    """Devuelve los permisos alternativos configurados para la URL (con o sin namespace)."""
+    permisos = []
+    for clave in (resolver_match.view_name, resolver_match.url_name):
+        if clave and clave in URL_PERMISOS_ALTERNATIVOS:
+            for permiso in URL_PERMISOS_ALTERNATIVOS[clave]:
+                if permiso not in permisos:
+                    permisos.append(permiso)
+    return tuple(permisos)

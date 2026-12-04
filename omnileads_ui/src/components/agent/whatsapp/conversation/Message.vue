@@ -63,7 +63,7 @@
         </div>
         <div v-if="message.type==='file'">
           <a :href="getSafeMediaUrl(message?.message.url)" style="text-decoration: none; color: inherit;" target="_blank" rel="noopener noreferrer" download>
-            <iframe :src="getSafeMediaUrl(message?.message.url)" frameBorder="0" scrolling="auto" height="100%" width="100%"></iframe>
+            <i class="pi pi-file mr-2"></i>
             {{ message?.message.name }}
           </a>
           <p v-if="hasAttachmentCaption(message)" class="mt-2 mb-0 message-text attachment-caption">
@@ -72,7 +72,7 @@
         </div>
         <div v-if="message.type==='document' || message.type==='application'">
           <a :href="getSafeMediaUrl(message?.message.url)" style="text-decoration: none; color: inherit;" target="_blank" rel="noopener noreferrer" download>
-            <iframe :src="getSafeMediaUrl(message?.message.url)" frameBorder="0" scrolling="auto" height="100%" width="100%"></iframe>
+            <i class="pi pi-file mr-2"></i>
             {{ message?.message.name }}
           </a>
           <p v-if="hasAttachmentCaption(message)" class="mt-2 mb-0 message-text attachment-caption">
@@ -170,7 +170,7 @@
                 class="wa-reply-document"
               >
                 <i class="pi pi-file"></i>
-                <iframe :src="getSafeMediaUrl(message?.message.previewUrl)" frameBorder="0" scrolling="auto" height="100%" width="100%"></iframe>
+                <span>Documento</span>
               </div>
 
               <!-- ===== AUDIO ===== -->
@@ -236,7 +236,7 @@
                 class="wa-reply-document"
               >
                 <i class="pi pi-file"></i>
-                <iframe :src="getSafeMediaUrl(message?.message.previewUrl)" frameBorder="0" scrolling="auto" height="100%" width="100%"></iframe>
+                <span>Documento</span>
               </div>
 
               <!-- ===== AUDIO ===== -->
@@ -308,7 +308,7 @@
                 class="wa-reply-document"
               >
                 <i class="pi pi-file"></i>
-                <iframe :src="getSafeMediaUrl(message?.message.previewUrl)" frameBorder="0" scrolling="auto" height="100%" width="100%"></iframe>
+                <span>Documento</span>
               </div>
 
               <!-- ===== AUDIO ===== -->
@@ -325,7 +325,7 @@
           <!-- MENSAJE ACTUAL -->
           <div class="wa-bubble">
             <a :href="getSafeMediaUrl(message?.message.url)" style="text-decoration: none; color: inherit;" target="_blank" rel="noopener noreferrer" download>
-              <iframe :src="getSafeMediaUrl(message?.message.url)" frameBorder="0" scrolling="auto" height="100%" width="100%"></iframe>
+              <i class="pi pi-file mr-2"></i>
               {{ message?.message.name }}
             </a>
             <p v-if="hasAttachmentCaption(message)" class="mt-2 mb-0 message-text attachment-caption">
@@ -378,7 +378,7 @@
                 class="wa-reply-document"
               >
                 <i class="pi pi-file"></i>
-                <iframe :src="getSafeMediaUrl(message?.message.previewUrl)" frameBorder="0" scrolling="auto" height="100%" width="100%"></iframe>
+                <span>Documento</span>
               </div>
 
               <!-- ===== AUDIO ===== -->

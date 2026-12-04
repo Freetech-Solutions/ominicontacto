@@ -27,22 +27,43 @@ import json
 from django.contrib import messages
 from django.core.exceptions import (
     PermissionDenied, ValidationError)
-from django.shortcuts import redirect
+from django.db.models import Q
+from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse
 from django.utils.translation import gettext as _
 from django.utils.timezone import now, datetime, make_aware
 from django.views.generic import CreateView, FormView, UpdateView
 from django.views.generic.detail import DetailView
-from django.http import StreamingHttpResponse
+from django.http import Http404, StreamingHttpResponse
 from import_export import fields
 from import_export.resources import ModelResource
 
-from ominicontacto_app.models import AgendaContacto, Contacto, Campana, User
+from ominicontacto_app.models import (
+    AgendaContacto, AgenteProfile, Contacto, Campana, User,
+)
 from ominicontacto_app.forms.base import (
     AgendaContactoForm, AgendaBusquedaForm, FiltroUsuarioFechaForm, FiltroAgendasForm)
 from ominicontacto_app.utiles import convert_fecha_datetime
 from ominicontacto_app.services.agenda_contacto import guardar_agenda_contacto
 from notification_app.notification import AgentNotifier
+
+
+def _agente_o_404(request):
+    agente = request.user.get_agente_profile()
+    if agente is None:
+        raise Http404
+    return agente
+
+
+def _agendas_accesibles_agente(agente):
+    """Agendas de campañas asignadas al agente (propias o globales; anti-IDOR)."""
+    campana_ids = agente.campana_member.values_list(
+        'queue_name__campana_id', flat=True)
+    return AgendaContacto.objects.filter(
+        campana_id__in=campana_ids,
+    ).filter(
+        Q(agente=agente) | Q(tipo_agenda=AgendaContacto.TYPE_GLOBAL),
+    ).distinct()
 
 
 class AgendaContactoUpdateView(UpdateView):
@@ -52,19 +73,28 @@ class AgendaContactoUpdateView(UpdateView):
     context_object_name = 'agendacontacto'
     form_class = AgendaContactoForm
 
+    def get_queryset(self):
+        return _agendas_accesibles_agente(_agente_o_404(self.request))
+
     def form_valid(self, form):
         try:
-            self.object = form.save(commit=False)
-            agente = self.request.user.get_agente_profile()
+            agente = _agente_o_404(self.request)
+            agenda_original = self.get_object()
+            campana = agenda_original.campana
+            contacto = agenda_original.contacto
+            if not campana or not agente.esta_asignado_a_campana(campana):
+                raise Http404
+            if contacto.bd_contacto_id != campana.bd_contacto_id:
+                raise Http404
             self.object, _, _ = guardar_agenda_contacto(
                 agente,
-                self.object.campana,
-                self.object.contacto,
-                self.object.fecha,
-                self.object.hora,
-                self.object.telefono,
-                self.object.tipo_agenda,
-                observaciones=self.object.observaciones,
+                campana,
+                contacto,
+                form.cleaned_data['fecha'],
+                form.cleaned_data['hora'],
+                form.cleaned_data['telefono'],
+                form.cleaned_data['tipo_agenda'],
+                observaciones=form.cleaned_data.get('observaciones', ''),
             )
             return redirect(self.get_success_url())
         except ValidationError as e:
@@ -86,6 +116,11 @@ class AgendaContactoCreateView(CreateView):
     def dispatch(self, request, *args, **kwargs):
         pk_contacto = kwargs['pk_contacto']
         pk_campana = kwargs['pk_campana']
+        agente = _agente_o_404(request)
+        campana = get_object_or_404(Campana, pk=pk_campana)
+        if not agente.esta_asignado_a_campana(campana):
+            raise Http404
+        get_object_or_404(campana.bd_contacto.contactos, pk=pk_contacto)
         agenda = AgendaContacto.objects.filter(contacto_id=pk_contacto, campana_id=pk_campana)
         if agenda.exists():
             return redirect(reverse('agenda_contacto_update', kwargs={'pk': agenda.first().id}))
@@ -93,9 +128,10 @@ class AgendaContactoCreateView(CreateView):
 
     def get_initial(self):
         initial = super(AgendaContactoCreateView, self).get_initial()
-        contacto = Contacto.objects.get(pk=self.kwargs['pk_contacto'])
-        agente = self.request.user.get_agente_profile()
-        campana = Campana.objects.get(pk=self.kwargs['pk_campana'])
+        agente = _agente_o_404(self.request)
+        campana = get_object_or_404(Campana, pk=self.kwargs['pk_campana'])
+        contacto = get_object_or_404(
+            campana.bd_contacto.contactos, pk=self.kwargs['pk_contacto'])
         initial.update({'contacto': contacto,
                         'agente': agente,
                         'campana': campana})
@@ -104,23 +140,28 @@ class AgendaContactoCreateView(CreateView):
     def get_context_data(self, **kwargs):
         context = super(
             AgendaContactoCreateView, self).get_context_data(**kwargs)
-        context['contacto'] = Contacto.objects.get(pk=self.kwargs['pk_contacto'])
+        campana = get_object_or_404(Campana, pk=self.kwargs['pk_campana'])
+        context['contacto'] = get_object_or_404(
+            campana.bd_contacto.contactos, pk=self.kwargs['pk_contacto'])
         return context
 
     def form_valid(self, form):
         try:
-            self.object = form.save(commit=False)
-            agente = self.request.user.get_agente_profile()
-            campana = form.instance.campana
+            agente = _agente_o_404(self.request)
+            campana = get_object_or_404(Campana, pk=self.kwargs['pk_campana'])
+            if not agente.esta_asignado_a_campana(campana):
+                raise Http404
+            contacto = get_object_or_404(
+                campana.bd_contacto.contactos, pk=self.kwargs['pk_contacto'])
             self.object, _, despausado = guardar_agenda_contacto(
                 agente,
                 campana,
-                self.object.contacto,
-                self.object.fecha,
-                self.object.hora,
-                self.object.telefono,
-                self.object.tipo_agenda,
-                observaciones=self.object.observaciones,
+                contacto,
+                form.cleaned_data['fecha'],
+                form.cleaned_data['hora'],
+                form.cleaned_data['telefono'],
+                form.cleaned_data['tipo_agenda'],
+                observaciones=form.cleaned_data.get('observaciones', ''),
             )
             if despausado:
                 AgentNotifier().notify_dispositioned(agente.user_id, None, True)
@@ -139,10 +180,13 @@ class AgendaContactoDetailView(DetailView):
     template_name = 'agente/frame/agenda_contacto/agenda_detalle.html'
     model = AgendaContacto
 
+    def get_queryset(self):
+        return _agendas_accesibles_agente(_agente_o_404(self.request))
+
     def get_context_data(self, **kwargs):
         context = super(
             AgendaContactoDetailView, self).get_context_data(**kwargs)
-        agente_profile = self.request.user.get_agente_profile()
+        agente_profile = _agente_o_404(self.request)
         fechas_agendas = AgendaContacto.objects.proximas(agente_profile).values_list(
             'fecha', 'hora')
         fechas_agendas = [
@@ -271,20 +315,47 @@ class AgendaContactosView(FormView):
     form_class = FiltroAgendasForm
     template_name = 'agenda_contacto/listar_agendas.html'
 
+    def _campanas_permitidas(self):
+        if self.request.user.get_is_administrador():
+            return None
+        supervisor = self.request.user.get_supervisor_profile()
+        if supervisor is None:
+            raise PermissionDenied
+        return supervisor.campanas_asignadas_actuales()
+
+    def _agendas_permitidas(self, agendas):
+        campanas = self._campanas_permitidas()
+        if campanas is not None:
+            agendas = agendas.filter(campana__in=campanas)
+        return agendas
+
+    def dispatch(self, request, *args, **kwargs):
+        self._campanas_permitidas()
+        return super().dispatch(request, *args, **kwargs)
+
     def get(self, request, *args, **kwargs):
-        agendas = AgendaContacto.objects.agendas_filtradas_por_fecha('', '')
+        agendas = self._agendas_permitidas(
+            AgendaContacto.objects.agendas_filtradas_por_fecha('', ''))
         return self.render_to_response(
             self.get_context_data(agendas=agendas[:10], cantidad=agendas.count()))
 
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()
         kwargs['initial']['fecha'] = now().date().strftime('%d/%m/%Y - %d/%m/%Y')
+        campanas = self._campanas_permitidas()
+        if campanas is not None:
+            kwargs['campanas_queryset'] = campanas
+            kwargs['agentes_queryset'] = AgenteProfile.objects.filter(
+                Q(campana_member__queue_name__campana__in=campanas) |
+                Q(agendacontacto__campana__in=campanas)
+            ).distinct()
         return kwargs
 
     def form_valid(self, form):
         fecha_desde = form.fecha_desde
         fecha_hasta = form.fecha_hasta
-        agendas = AgendaContacto.objects.agendas_filtradas_por_fecha(fecha_desde, fecha_hasta)
+        agendas = self._agendas_permitidas(
+            AgendaContacto.objects.agendas_filtradas_por_fecha(fecha_desde, fecha_hasta))
         agente = form.cleaned_data['agente']
         campana_list = form.cleaned_data['campana']
         if agente:

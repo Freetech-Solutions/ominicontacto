@@ -29,9 +29,27 @@ from ._utils import FETCH_POLL
 from ._utils import PROTOCOL_IMAP
 from ._utils import PROTOCOL_IMAP_WITH_SSL
 from ._utils import PROTOCOL_IMAP_WITH_TLS
+from .safe_net import open_safe_socket
 
 log = logging.getLogger(__name__)
 log_imaplib = logging.getLogger("imaplib")
+
+
+class SafeIMAP4_SSL(IMAP4_SSL):
+    """IMAP4_SSL con validación anti-SSRF y fijación de IP (anti-DNS-rebinding)."""
+
+    def _create_socket(self, timeout):
+        if timeout is not None and not timeout:
+            raise ValueError("Non-blocking socket (timeout=0) is not supported")
+        sock = open_safe_socket(self.host, self.port, timeout=timeout)
+        try:
+            return self.ssl_context.wrap_socket(sock, server_hostname=self.host)
+        except Exception:
+            try:
+                sock.close()
+            except OSError:
+                pass
+            raise
 
 
 def imap4_mesg(self, s, secs=None):
@@ -55,7 +73,7 @@ def client(config, **kwargs):
         if ssl_check_hostname is not None:
             ssl_context.check_hostname = ssl_check_hostname
         timeout = config.get("timeout", kwargs.get("timeout", socket._GLOBAL_DEFAULT_TIMEOUT))
-        client = IMAP4_SSL(host, port, ssl_context=ssl_context, timeout=timeout)
+        client = SafeIMAP4_SSL(host, port, ssl_context=ssl_context, timeout=timeout)
         client.debug = 5
     elif protocol == PROTOCOL_IMAP_WITH_TLS:
         raise ValueError(f"Unhandled protocol={protocol!r}")

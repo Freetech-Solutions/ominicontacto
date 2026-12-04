@@ -25,10 +25,8 @@ import json
 import threading
 
 from collections import OrderedDict
-from django.views.generic import View
 from django.utils.translation import gettext as _
 from django.utils.timezone import now
-from django.http import JsonResponse
 from django.db.models import Count
 from django.utils import timezone
 
@@ -44,6 +42,7 @@ from easyaudit.models import CRUDEvent, RequestEvent, LoginEvent
 
 from api_app.authentication import ExpiringTokenAuthentication
 from api_app.views.permissions import TienePermisoOML
+from api_app.views.supervisor_access import supervisor_puede_actuar_sobre_agente
 from api_app.serializers.base import (
     CampanaSerializer, AuditSupervisorCRUDEventSerializer, AuditSupervisorLoginEventSerializer,
     AuditSupervisorRequestEventSerializer)
@@ -56,8 +55,9 @@ from reportes_app.reportes.reporte_llamadas_supervision import (
     ReporteDeLLamadasEntrantesDeSupervision, )
 from reportes_app.reportes.reporte_llamadas import ReporteTipoDeLlamadasDeCampana
 from reportes_app.reportes.reporte_llamados_contactados_csv import (
-    ExportacionCampanaCSV, ReporteCalificadosCSV, ReporteCalificacionesPorAgenteCSV,
-    ReporteContactadosCSV, ReporteInteraccionesPorAgenteCSV, ReporteNoAtendidosCSV,
+    ExportacionCampanaCSV, ReporteCSV, ReporteCalificadosCSV,
+    ReporteCalificacionesPorAgenteCSV, ReporteContactadosCSV,
+    ReporteInteraccionesPorAgenteCSV, ReporteNoAtendidosCSV,
     ReportePerformanceAgentesCSV)
 from ominicontacto_app.services.reporte_resultados_de_base_csv import (
     ExportacionReporteCSV
@@ -126,7 +126,8 @@ class SupervisorCampanasActivasViewSet(APIView):
                 agente = AgenteProfile.objects.get(id=agente_id)
             except AgenteProfile.DoesNotExist:
                 return _('Agente inexistente')
-            # TODO: Verificar que el supervisor sea responsable del agente.
+            if not supervisor_puede_actuar_sobre_agente(self.request.user, agente):
+                return _('No tiene permiso sobre el agente indicado')
             self.filtro_campanas_agente = agente.campana_member.values_list(
                 'queue_name__campana_id', flat=True)
 
@@ -252,7 +253,6 @@ class InteraccionDeSupervisorSobreAgenteView(APIView):
     http_method_names = ['post']
 
     def post(self, request, pk):
-        # TODO: Verificar que el supervisor sea responsable del agente.
         self.supervisor = self.request.user.get_supervisor_profile()
         if self.supervisor is None:
             return Response(data={'status': 'ERROR', 'message': 'Wrong user profile'},
@@ -262,6 +262,12 @@ class InteraccionDeSupervisorSobreAgenteView(APIView):
         except AgenteProfile.DoesNotExist:
             return Response(data={'status': 'ERROR', 'message': 'Agent not found'},
                             status=status.HTTP_404_NOT_FOUND)
+
+        if not supervisor_puede_actuar_sobre_agente(request.user, agente_profile):
+            return Response(
+                data={'status': 'ERROR', 'message': 'Forbidden agent'},
+                status=status.HTTP_403_FORBIDDEN,
+            )
 
         accion = request.data.get('accion')
         servicio_acciones = SupervisorActivityAmiManager()
@@ -392,65 +398,98 @@ class DataAgendaContactoView(APIView):
         })
 
 
-# ########################################################
-# TODO: Funcionalidad vieja que podria volver a utilizarse
-class LlamadasDeCampanaView(View):
+def _supervisor_puede_ver_campana(user, campana):
+    """Admin ve todas; resto solo campañas asignadas actuales."""
+    if user.get_is_administrador():
+        return True
+    supervisor = user.get_supervisor_profile()
+    if supervisor is None:
+        return False
+    return supervisor.campanas_asignadas_actuales().filter(pk=campana.pk).exists()
+
+
+class LlamadasDeCampanaView(APIView):
     """
-    Devuelve un JSON con cantidades de tipos de llamadas de la campaña para el dia de la fecha
+    Devuelve un JSON con cantidades de tipos de llamadas de la campaña para el dia de la fecha.
+    Legacy de supervisión: requiere autenticación + PermisoOML.
     """
+    permission_classes = (TienePermisoOML, )
+    authentication_classes = (SessionAuthentication, ExpiringTokenAuthentication, )
+    renderer_classes = (JSONRenderer, )
+    http_method_names = ['get']
+
     TIPOS = OrderedDict([
-        ("recibidas", _(u'Recibidas')),
-        ('efectuadas', _(u'Efectuadas')),
-        ("atendidas", _(u'Atendidas')),
-        ('conectadas', _(u'Conectadas')),
-        ('no_conectadas', _(u'No Conectadas')),
-        ("abandonadas", _(u'Abandonadas')),
-        ("expiradas", _(u'Expiradas')),
-        ("t_espera_conexion", _(u'Tiempo de Espera de Conexión(prom.)')),
-        ('t_espera_atencion', _(u'Tiempo de Espera de Atención(prom.)')),
-        ("t_abandono", _(u'Tiempo de Abandono(prom.)')),
+        ("recibidas", _('Recibidas')),
+        ('efectuadas', _('Efectuadas')),
+        ("atendidas", _('Atendidas')),
+        ('conectadas', _('Conectadas')),
+        ('no_conectadas', _('No Conectadas')),
+        ("abandonadas", _('Abandonadas')),
+        ("expiradas", _('Expiradas')),
+        ("t_espera_conexion", _('Tiempo de Espera de Conexión(prom.)')),
+        ('t_espera_atencion', _('Tiempo de Espera de Atención(prom.)')),
+        ("t_abandono", _('Tiempo de Abandono(prom.)')),
     ])
     TIPOS_MANUALES = OrderedDict([
-        ("efectuadas_manuales", _(u'Efectuadas Manuales')),
-        ("conectadas_manuales", _(u'Conectadas Manuales')),
-        ("no_conectadas_manuales", _(u'No Conectadas Manuales')),
-        ("t_espera_conexion_manuales", _(u'Tiempo de Espera de Conexión Manuales(prom.)')),
+        ("efectuadas_manuales", _('Efectuadas Manuales')),
+        ("conectadas_manuales", _('Conectadas Manuales')),
+        ("no_conectadas_manuales", _('No Conectadas Manuales')),
+        ("t_espera_conexion_manuales", _('Tiempo de Espera de Conexión Manuales(prom.)')),
     ])
 
     def get(self, request, pk_campana):
+        try:
+            campana = Campana.objects.get(pk=pk_campana)
+        except Campana.DoesNotExist:
+            return Response(
+                data={'status': 'Error', 'error_message': _('No existe la campaña')},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+        if not _supervisor_puede_ver_campana(request.user, campana):
+            return Response(
+                data={'status': 'Error', 'error_message': _('No tiene permiso sobre la campaña')},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+
         hoy_ahora = now()
         hoy_inicio = datetime_hora_minima_dia(hoy_ahora)
-        try:
-            reporte = ReporteTipoDeLlamadasDeCampana(hoy_inicio, hoy_ahora, pk_campana)
-            reporte.estadisticas.pop('nombre')
-            data = {'status': 'OK', 'llamadas': []}
-            for campo, nombre in self.TIPOS.iteritems():
-                if campo in reporte.estadisticas:
-                    data['llamadas'].append((nombre, reporte.estadisticas[campo]))
-            for campo, nombre in self.TIPOS_MANUALES.iteritems():
-                if campo in reporte.estadisticas:
-                    if 'manuales' not in data:
-                        data['manuales'] = []
-                    data['manuales'].append((nombre, reporte.estadisticas[campo]))
-
-        except Campana.DoesNotExist:
-            data = {'status': 'Error', 'error_message': _(u'No existe la campaña')}
-
-        return JsonResponse(data=data)
+        reporte = ReporteTipoDeLlamadasDeCampana(hoy_inicio, hoy_ahora, pk_campana)
+        reporte.estadisticas.pop('nombre', None)
+        data = {'status': 'OK', 'llamadas': []}
+        for campo, nombre in self.TIPOS.items():
+            if campo in reporte.estadisticas:
+                data['llamadas'].append((nombre, reporte.estadisticas[campo]))
+        for campo, nombre in self.TIPOS_MANUALES.items():
+            if campo in reporte.estadisticas:
+                if 'manuales' not in data:
+                    data['manuales'] = []
+                data['manuales'].append((nombre, reporte.estadisticas[campo]))
+        return Response(data=data)
 
 
-class CalificacionesDeCampanaView(View):
+class CalificacionesDeCampanaView(APIView):
     """
-    Devuelve un JSON con cantidades de cada tipo de calificación de una campaña del dia de la fecha
+    Devuelve un JSON con cantidades de cada tipo de calificación de una campaña del dia.
+    Legacy de supervisión: requiere autenticación + PermisoOML.
     """
+    permission_classes = (TienePermisoOML, )
+    authentication_classes = (SessionAuthentication, ExpiringTokenAuthentication, )
+    renderer_classes = (JSONRenderer, )
+    http_method_names = ['get']
 
     def get(self, request, pk_campana):
-
         try:
             campana = Campana.objects.get(id=pk_campana)
         except Campana.DoesNotExist:
-            return JsonResponse(data={'status': 'Error',
-                                      'error_message': _(u'No existe la campaña')})
+            return Response(
+                data={'status': 'Error', 'error_message': _('No existe la campaña')},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+        if not _supervisor_puede_ver_campana(request.user, campana):
+            return Response(
+                data={'status': 'Error', 'error_message': _('No tiene permiso sobre la campaña')},
+                status=status.HTTP_403_FORBIDDEN,
+            )
 
         data = {'status': 'OK'}
         for opcion in campana.opciones_calificacion.all():
@@ -464,7 +503,7 @@ class CalificacionesDeCampanaView(View):
         for opcion in cantidades:
             data[opcion['opcion_calificacion__nombre']] = opcion['cantidad']
 
-        return JsonResponse(data=data)
+        return Response(data=data)
 
 
 class ExportarCSVMixin:
@@ -557,12 +596,18 @@ class ExportarCSVContactados(ExportarCSVMixin, APIView):
     http_method_names = ['post', ]
 
     def generar_csv_contactados(self, key_task, campana, desde, hasta):
-
-        reporte_contactados_csv = ReporteContactadosCSV(
-            campana, key_task, desde, hasta)
-        datos_contactados = reporte_contactados_csv.datos
-        service_csv = ExportacionCampanaCSV()
-        service_csv.exportar_reportes_csv(campana, datos_contactados=datos_contactados)
+        try:
+            reporte_contactados_csv = ReporteContactadosCSV(
+                campana, key_task, desde, hasta)
+            datos_contactados = reporte_contactados_csv.datos
+            service_csv = ExportacionCampanaCSV()
+            service_csv.exportar_reportes_csv(campana, datos_contactados=datos_contactados)
+            ReporteCSV.publicar_completado(key_task)
+        except Exception:
+            logger.exception(
+                'Error generando CSV contactados campana=%s key_task=%s',
+                getattr(campana, 'id', campana), key_task,
+            )
 
     def post(self, request):
         campana_id = request.data.get('campana_id')
@@ -602,12 +647,18 @@ class ExportarCSVCalificados(ExportarCSVMixin, APIView):
     http_method_names = ['post', ]
 
     def generar_csv_calificados(self, key_task, campana, desde, hasta):
-
-        reporte_calificados_csv = ReporteCalificadosCSV(
-            campana, key_task, desde, hasta)
-        datos_calificados = reporte_calificados_csv.datos
-        service_csv = ExportacionCampanaCSV()
-        service_csv.exportar_reportes_csv(campana, datos_calificados=datos_calificados)
+        try:
+            reporte_calificados_csv = ReporteCalificadosCSV(
+                campana, key_task, desde, hasta)
+            datos_calificados = reporte_calificados_csv.datos
+            service_csv = ExportacionCampanaCSV()
+            service_csv.exportar_reportes_csv(campana, datos_calificados=datos_calificados)
+            ReporteCSV.publicar_completado(key_task)
+        except Exception:
+            logger.exception(
+                'Error generando CSV calificados campana=%s key_task=%s',
+                getattr(campana, 'id', campana), key_task,
+            )
 
     def post(self, request):
         campana_id = request.data.get('campana_id')
@@ -647,12 +698,18 @@ class ExportarCSVNoAtendidos(ExportarCSVMixin, APIView):
     http_method_names = ['post', ]
 
     def generar_csv_no_atendidos(self, key_task, campana, desde, hasta):
-
-        reporte_no_atendidos_csv = ReporteNoAtendidosCSV(
-            campana, key_task, desde, hasta)
-        datos_no_atendidos = reporte_no_atendidos_csv.datos
-        service_csv = ExportacionCampanaCSV()
-        service_csv.exportar_reportes_csv(campana, datos_no_atendidos=datos_no_atendidos)
+        try:
+            reporte_no_atendidos_csv = ReporteNoAtendidosCSV(
+                campana, key_task, desde, hasta)
+            datos_no_atendidos = reporte_no_atendidos_csv.datos
+            service_csv = ExportacionCampanaCSV()
+            service_csv.exportar_reportes_csv(campana, datos_no_atendidos=datos_no_atendidos)
+            ReporteCSV.publicar_completado(key_task)
+        except Exception:
+            logger.exception(
+                'Error generando CSV no_atendidos campana=%s key_task=%s',
+                getattr(campana, 'id', campana), key_task,
+            )
 
     def post(self, request):
         campana_id = request.data.get('campana_id')
@@ -692,15 +749,22 @@ class ExportarCSVCalificacionesPorAgente(ExportarCSVMixin, APIView):
     http_method_names = ['post', ]
 
     def generar_csv_calificaciones_por_agente(self, key_task, campana, desde, hasta):
-        reporte_csv = ReporteCalificacionesPorAgenteCSV(
-            campana, key_task, desde, hasta
-        )
-        datos_calificaciones_por_agente = reporte_csv.datos
-        service_csv = ExportacionCampanaCSV()
-        service_csv.exportar_reportes_csv(
-            campana,
-            datos_calificaciones_por_agente=datos_calificaciones_por_agente
-        )
+        try:
+            reporte_csv = ReporteCalificacionesPorAgenteCSV(
+                campana, key_task, desde, hasta
+            )
+            datos_calificaciones_por_agente = reporte_csv.datos
+            service_csv = ExportacionCampanaCSV()
+            service_csv.exportar_reportes_csv(
+                campana,
+                datos_calificaciones_por_agente=datos_calificaciones_por_agente
+            )
+            ReporteCSV.publicar_completado(key_task)
+        except Exception:
+            logger.exception(
+                'Error generando CSV calificaciones_por_agente campana=%s key_task=%s',
+                getattr(campana, 'id', campana), key_task,
+            )
 
     def post(self, request):
         campana_id = request.data.get('campana_id')
@@ -740,15 +804,22 @@ class ExportarCSVPerformanceAgentes(ExportarCSVMixin, APIView):
     http_method_names = ['post', ]
 
     def generar_csv_performance_agentes(self, key_task, campana, desde, hasta):
-        reporte_csv = ReportePerformanceAgentesCSV(
-            campana, key_task, desde, hasta
-        )
-        datos_performance_agentes = reporte_csv.datos
-        service_csv = ExportacionCampanaCSV()
-        service_csv.exportar_reportes_csv(
-            campana,
-            datos_performance_agentes=datos_performance_agentes
-        )
+        try:
+            reporte_csv = ReportePerformanceAgentesCSV(
+                campana, key_task, desde, hasta
+            )
+            datos_performance_agentes = reporte_csv.datos
+            service_csv = ExportacionCampanaCSV()
+            service_csv.exportar_reportes_csv(
+                campana,
+                datos_performance_agentes=datos_performance_agentes
+            )
+            ReporteCSV.publicar_completado(key_task)
+        except Exception:
+            logger.exception(
+                'Error generando CSV performance_agentes campana=%s key_task=%s',
+                getattr(campana, 'id', campana), key_task,
+            )
 
     def post(self, request):
         campana_id = request.data.get('campana_id')
@@ -789,15 +860,22 @@ class ExportarCSVInteraccionesPorAgente(ExportarCSVMixin, APIView):
     http_method_names = ['post', ]
 
     def generar_csv_interacciones_por_agente(self, key_task, campana, desde, hasta):
-        reporte_csv = ReporteInteraccionesPorAgenteCSV(
-            campana, key_task, desde, hasta
-        )
-        datos_interacciones_por_agente = reporte_csv.datos
-        service_csv = ExportacionCampanaCSV()
-        service_csv.exportar_reportes_csv(
-            campana,
-            datos_interacciones_por_agente=datos_interacciones_por_agente
-        )
+        try:
+            reporte_csv = ReporteInteraccionesPorAgenteCSV(
+                campana, key_task, desde, hasta
+            )
+            datos_interacciones_por_agente = reporte_csv.datos
+            service_csv = ExportacionCampanaCSV()
+            service_csv.exportar_reportes_csv(
+                campana,
+                datos_interacciones_por_agente=datos_interacciones_por_agente
+            )
+            ReporteCSV.publicar_completado(key_task)
+        except Exception:
+            logger.exception(
+                'Error generando CSV interacciones_por_agente campana=%s key_task=%s',
+                getattr(campana, 'id', campana), key_task,
+            )
 
     def post(self, request):
         campana_id = request.data.get('campana_id')
@@ -1044,6 +1122,8 @@ class DashboardSupervision(APIView):
 
 
 class AuditSupervisor(APIView):
+    permission_classes = (TienePermisoOML, )
+    authentication_classes = (SessionAuthentication, )
 
     def post(self, request):
         data = request.data

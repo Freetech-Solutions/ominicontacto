@@ -10,11 +10,11 @@ from __future__ import unicode_literals
 import logging
 
 from rest_framework import status
-from rest_framework.permissions import AllowAny
 from rest_framework.renderers import JSONRenderer
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from api_app.authentication import InternalSecretAuthentication, IsInternalComponent
 from ominicontacto_app.services.press_one.respuestas import (
     PressOneRespuestaError,
     registrar_respuesta,
@@ -31,7 +31,8 @@ class PressOneRespuestaView(APIView):
           config_id?, contacto_id?, calificacion_id?, opcion_id?
     Response: { "status": "OK", "id": N }
     """
-    permission_classes = (AllowAny,)
+    authentication_classes = (InternalSecretAuthentication,)
+    permission_classes = (IsInternalComponent,)
     http_method_names = ['post', 'POST']
     renderer_classes = (JSONRenderer,)
 

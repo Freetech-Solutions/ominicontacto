@@ -1957,14 +1957,16 @@ class AgendaContactoForm(forms.ModelForm):
         else:
             campana = kwargs['initial']['campana']
             contacto = kwargs['initial']['contacto']
+        for field_name in ('contacto', 'agente', 'campana'):
+            self.fields[field_name].disabled = True
         self.fields['telefono'].choices = [
             (x, x) for x in contacto.lista_de_telefonos_de_contacto()]
         if not campana.type == Campana.TYPE_DIALER:
             self.fields['tipo_agenda'].choices = [(AgendaContacto.TYPE_PERSONAL, 'PERSONAL')]
 
     def clean_tipo_agenda(self):
-        campana = self.cleaned_data.get('campana', None)
-        if not campana and campana.type == Campana.TYPE_DIALER:
+        campana = self.cleaned_data.get('campana') or getattr(self.instance, 'campana', None)
+        if campana and campana.type != Campana.TYPE_DIALER:
             return AgendaContacto.TYPE_PERSONAL
         return self.cleaned_data['tipo_agenda']
 
@@ -3332,6 +3334,15 @@ class FiltroAgendasForm(forms.Form):
                         Campana.ESTADO_FINALIZADA]),
         label=_('Campana'),
         required=False)
+
+    def __init__(self, *args, **kwargs):
+        campanas_queryset = kwargs.pop('campanas_queryset', None)
+        agentes_queryset = kwargs.pop('agentes_queryset', None)
+        super(FiltroAgendasForm, self).__init__(*args, **kwargs)
+        if campanas_queryset is not None:
+            self.fields['campana'].queryset = campanas_queryset
+        if agentes_queryset is not None:
+            self.fields['agente'].queryset = agentes_queryset
 
     def clean_fecha(self):
         fecha = self.cleaned_data.get('fecha')

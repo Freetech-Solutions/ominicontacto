@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 
+import os
 import time
 from copy import deepcopy
 from urllib.parse import urlencode, urljoin, urlparse
@@ -25,13 +26,40 @@ def _build_media_path(relative_path):
     return media_root + relative_path.lstrip('/')
 
 
+def normalize_whatsapp_media_subpath(path):
+    """
+    Normaliza el subpath bajo archivos_whatsapp/ (sin el prefijo).
+
+    Rechaza paths absolutos, vacíos o que escapen con '..'.
+    Ej.: './a.pdf' y 'x/../a.pdf' → 'a.pdf'
+    """
+    if not isinstance(path, str) or not path.strip():
+        raise ValueError('empty path')
+    # Evitar null bytes y absolutos
+    if '\x00' in path or path.startswith('/') or (len(path) > 1 and path[1] == ':'):
+        raise ValueError('absolute or invalid path')
+    normalized = os.path.normpath(path).replace('\\', '/')
+    while normalized.startswith('./'):
+        normalized = normalized[2:]
+    if normalized in ('.', ''):
+        raise ValueError('empty normalized path')
+    if normalized == '..' or normalized.startswith('../'):
+        raise ValueError('path escapes media root')
+    return normalized
+
+
 def get_canonical_media_reference(media_path):
     if not isinstance(media_path, str) or not media_path:
         return media_path
 
     parsed = urlparse(media_path)
     candidate_path = parsed.path if parsed.scheme or parsed.netloc else media_path
-    return '/' + candidate_path.lstrip('/')
+    # Normalizar segmentos redundantes (/media/archivos_whatsapp/./x → .../x)
+    candidate_path = '/' + candidate_path.lstrip('/')
+    normalized = os.path.normpath(candidate_path).replace('\\', '/')
+    if not normalized.startswith('/'):
+        normalized = '/' + normalized
+    return normalized
 
 
 def _sign_media_path(media_path, expires_at):
