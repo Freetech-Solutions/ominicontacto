@@ -29,7 +29,7 @@ from django.utils.translation import gettext as _
 from constance import config
 from ominicontacto_app.errors import OmlError
 from ominicontacto_app.asterisk_config import (
-    SipTrunksConfigCreator, SipRegistrationsConfigCreator,
+    AmdConfigCreator, SipTrunksConfigCreator, SipRegistrationsConfigCreator,
 )
 from ominicontacto_app.services.asterisk.redis_database import (
     RutaSalienteFamily, IVRFamily, ValidacionFechaHoraFamily, GrupoHorarioFamily,
@@ -241,8 +241,14 @@ class SincronizadorDeConfiguracionPausaAsterisk(AbstractConfiguracionAsterisk):
 
 class SincronizadorDeConfiguracionAmdConfAsterisk(AbstractConfiguracionAsterisk):
 
+    def __init__(self):
+        self.generador_amd_conf_en_asterisk = AmdConfigCreator()
+
     def _obtener_generador_family(self):
         return AmdConfFamily()
+
+    def _generar_y_recargar_archivos_conf_asterisk(self, family_member_exclude=None):
+        self.generador_amd_conf_en_asterisk.create_config_asterisk()
 
 
 class SincronizadorDeEsquemaGrabacionesAsterisk(AbstractConfiguracionAsterisk):
