@@ -35,7 +35,7 @@ from django.utils.translation import gettext as _
 from django.core.exceptions import ObjectDoesNotExist
 
 from api_app.services.storage_service import StorageService
-from configuracion_telefonia_app.models import RutaSaliente, TroncalSIP, Playlist
+from configuracion_telefonia_app.models import AmdConf, RutaSaliente, TroncalSIP, Playlist
 from ominicontacto_app.asterisk_config_generador_de_partes import (
     GeneradorDePedazoDeAgenteFactory,
     GeneradorDePedazoDePlaylistFactory,
@@ -764,6 +764,31 @@ class PlaylistsConfigCreator(object):
         self._playlist_config_file.write(playlists_file)
 
 
+class AmdConfigCreator(object):
+
+    def __init__(self):
+        self._amd_config_file = AmdConfigFile()
+
+    def create_config_asterisk(self):
+        amd_conf = AmdConf.objects.first()
+        if amd_conf is None:
+            logger.warning(_("No existe configuración AMD para generar oml_amd.conf"))
+            return
+
+        amd_file = [
+            "initial_silence = {0}\n".format(amd_conf.initial_silence),
+            "greeting = {0}\n".format(amd_conf.greeting),
+            "after_greeting_silence = {0}\n".format(amd_conf.after_greeting_silence),
+            "total_analysis_time = {0}\n".format(amd_conf.total_analysis_time),
+            "min_word_length = {0}\n".format(amd_conf.min_word_length),
+            "between_words_silence = {0}\n".format(amd_conf.between_words_silence),
+            "maximum_number_of_words = {0}\n".format(amd_conf.maximum_number_of_words),
+            "silence_threshold = {0}\n".format(amd_conf.silence_threshold),
+            "maximum_word_length = {0}\n".format(amd_conf.maximum_word_length),
+        ]
+        self._amd_config_file.write(amd_file)
+
+
 # #########################################
 #    Config Files
 # #########################################
@@ -843,6 +868,12 @@ class PlaylistsConfigFile(ConfigFile):
     def __init__(self):
         filename = "oml_moh.conf"
         super(PlaylistsConfigFile, self).__init__(filename)
+
+
+class AmdConfigFile(ConfigFile):
+    def __init__(self):
+        filename = "oml_amd.conf"
+        super(AmdConfigFile, self).__init__(filename)
 
 
 class AudioConfigFile:
