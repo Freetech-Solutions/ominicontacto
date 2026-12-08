@@ -96,19 +96,6 @@ class AgentesContactosTests(OMLBaseTest):
         ids_campanas_devueltas = [int(pk) for pk, _ in response.context_data['campanas']]
         self.assertTrue(self.campana_preview.pk in ids_campanas_devueltas)
 
-    def test_api_contacto_list_devuelve_datos_campana_agente(self):
-        self.client.login(username=self.usuario_agente.username, password=self.DEFAULT_PASSWORD)
-        url = reverse(
-            'api_contactos_campana',
-            kwargs={'pk_campana': self.campana_dialer.pk})
-        response = self.client.get(url, {'start': 0, 'length': 1, 'draw': 1, 'search[value]': ''})
-        self.assertEqual(response.status_code, 200)
-        json_content = json.loads(response.content)
-        self.assertEqual(json_content['draw'], 1)
-        self.assertEqual(json_content['recordsTotal'], 1)
-        self.assertEqual(json_content['recordsFiltered'], 1)
-        self.assertEqual(json_content['data'][0][1], str(self.contacto_camp_dialer.telefono))
-
     def _obtener_datos_post_adicionar_contacto(self, campana):
         contacto_nuevo = ContactoFactory.build(bd_contacto=campana.bd_contacto)
         post_data = {'telefono': contacto_nuevo.telefono}
@@ -238,3 +225,22 @@ class AgentesContactosTests(OMLBaseTest):
         )
         self.assertEqual(
             contacto.lista_de_telefonos_de_contacto(), ['111111', '5555555', '6666666'])
+
+    def test_busqueda_contacto_campana_asignada_ok(self):
+        self.actualizar_permisos()
+        ContactoFactory.create_batch(2, bd_contacto=self.campana_manual.bd_contacto)
+        url = reverse('campana_busqueda_contacto', args=[self.campana_manual.pk])
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(self.contacto_camp_manual, response.context_data['listado_de_contacto'])
+
+    def test_busqueda_contacto_campana_ajena_404(self):
+        self.actualizar_permisos()
+        campana_ajena = CampanaFactory.create(
+            type=Campana.TYPE_MANUAL, estado=Campana.ESTADO_ACTIVA)
+        QueueFactory.create(campana=campana_ajena)
+        contacto_ajeno = ContactoFactory.create(bd_contacto=campana_ajena.bd_contacto)
+        url = reverse('campana_busqueda_contacto', args=[campana_ajena.pk])
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 404)
+        self.assertNotContains(response, contacto_ajeno.telefono, status_code=404)

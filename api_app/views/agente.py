@@ -34,6 +34,7 @@ from django.conf import settings
 
 from rest_framework import viewsets
 from rest_framework.authentication import SessionAuthentication
+from rest_framework.exceptions import PermissionDenied
 from rest_framework.renderers import JSONRenderer
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -46,7 +47,12 @@ from api_app.serializers.base import (
     CalificacionClienteNuevoContactoSerializer)
 from api_app.serializers.agents import AgentesParaTransferenciaSerializer
 from api_app.views.permissions import TienePermisoOML
-from api_app.views.transfer import _get_redis_client, _resolve_channel
+from api_app.views.transfer import (
+    _get_redis_client,
+    _get_session_agente_or_response,
+    _resolve_channel,
+    _resolve_owned_call_id,
+)
 
 from ominicontacto_app.models import (
     Campana, SistemaExterno, CalificacionCliente, Contacto, AuditoriaCalificacion, AgenteProfile)
@@ -55,8 +61,9 @@ from reportes_app.agent_activity_dual_write import write_hold_activity_event_v2
 from reportes_app.models import AgentActivityEventV2
 from ominicontacto_app.services.asterisk.agent_activity import AgentActivityAmiManager
 from ominicontacto_app.services.agent.presence import AgentPresenceManager
-from ominicontacto_app.services.click2call import Click2CallOriginator
-from ominicontacto_app.services.redis.connection import create_redis_connection
+from ominicontacto_app.services.click2call import (
+    Click2CallOriginator, validar_telefono_click2call,
+)
 
 from ominicontacto_app.services.kamailio_service import KamailioService
 from api_app.services.calificacion_llamada import CalificacionLLamada
@@ -64,6 +71,7 @@ from ominicontacto_app.services.asterisk.supervisor_activity import (
     SupervisorActivityAmiManager)
 
 from notification_app.notification import AgentNotifier
+from ominicontacto_app.services.redis.connection import create_redis_connection
 
 if apps.is_installed("enterprise_app"):
     from enterprise_app.services import conference_mute
@@ -130,6 +138,9 @@ class OpcionesCalificacionViewSet(viewsets.ModelViewSet):
         else:
             campana = get_object_or_404(Campana, pk=pk_campana)
         if campana is not None:
+            agente = self.request.user.get_agente_profile()
+            if agente is None or not agente.esta_asignado_a_campana(campana):
+                raise PermissionDenied('Agent is not assigned to this campaign')
             queryset = campana.opciones_calificacion.all()
             return queryset
         else:
@@ -250,9 +261,20 @@ class API_ObtenerContactosCampanaView(APIView):
         }
         return result_dict
 
+    def _get_campana_del_agente(self, request, pk_campana):
+        """ Devuelve la campaña sólo si el agente autenticado es miembro de ella.
+            Si no lo es (o no existe) se responde 404 para no revelar su existencia.
+        """
+        agente = request.user.get_agente_profile()
+        if agente is None:
+            raise Http404
+        campanas_del_agente = Campana.objects.filter(
+            queue_campana__queuemember__member=agente).distinct()
+        return get_object_or_404(campanas_del_agente, pk=pk_campana)
+
     def get(self, request, *args, **kwargs):
         pk_campana = kwargs.get('pk_campana')
-        campana = Campana.objects.get(pk=pk_campana)
+        campana = self._get_campana_del_agente(request, pk_campana)
         contactos = self._procesar_api(request, campana)
         result_dict = self._procesar_contactos_salida(
             request, campana, contactos)
@@ -264,13 +286,21 @@ class Click2CallView(APIView):
         Vista para ejecutar un click2call desde un sistema externo
         Params:
         - idExternalSystem (opcional)
-        - idCampaign, idAgent, idContact, phone
+        - idCampaign, idContact, phone
+        El agente se obtiene del usuario autenticado
     """
     permission_classes = (TienePermisoOML, )
     authentication_classes = (SessionAuthentication, ExpiringTokenAuthentication, )
     renderer_classes = (JSONRenderer, )
 
     def post(self, request):
+        agente = request.user.get_agente_profile()
+        if agente is None:
+            return Response(data={
+                'status': 'ERROR',
+                'message': _('Usted no tiene permiso para realizar esta acción'),
+            }, status=HTTP_403_FORBIDDEN)
+
         self.sistema_externo = None
         if 'idExternalSystem' in request.data:
             try:
@@ -282,14 +312,13 @@ class Click2CallView(APIView):
                     'message': _('Hubo errores en los datos recibidos'),
                     'errors': {'idExternalSystem': [_('Sistema externo inexistente.')]}
                 })
-            form = Click2CallExternalSiteParametersForm(sistema_externo=self.sistema_externo,
+            form = Click2CallExternalSiteParametersForm(agente=agente,
+                                                        sistema_externo=self.sistema_externo,
                                                         data=request.data)
         else:
-            form = Click2CallOMLParametersForm(request.data)
+            form = Click2CallOMLParametersForm(agente=agente, data=request.data)
 
         if form.is_valid():
-            # TODO: Verificar que el agente que dispara la llamada es el mismo de la autenticación
-            agente = form.get_agente()
             campana = form.get_campana()
             contacto_id = form.get_contacto_id()
             telefono = form.cleaned_data.get('phone')
@@ -332,7 +361,7 @@ class Click2CallOutsideCampaign(APIView):
 
     def post(self, request):
         agente = self.request.user.get_agente_profile()
-        if not agente or not agente.grupo.call_off_camp:
+        if not agente:
             return Response(data={
                 'status': 'ERROR',
                 'message': _('Usted no tiene permiso para realizar esta acción'),
@@ -343,23 +372,44 @@ class Click2CallOutsideCampaign(APIView):
 
         originator = Click2CallOriginator()
         if tipo_destino == Click2CallOriginator.AGENT:
+            if not agente.grupo.call_another_agent:
+                return Response(data={
+                    'status': 'ERROR',
+                    'message': _('Usted no tiene permiso para realizar esta acción'),
+                }, status=HTTP_403_FORBIDDEN)
             try:
-                agente_destino = AgenteProfile.objects.get(id=destino)
-            except AgenteProfile.DoesNotExist:
+                agente_destino = AgenteProfile.objects.get(id=int(destino))
+            except (AgenteProfile.DoesNotExist, ValueError, TypeError):
                 return Response(data={
                     'status': 'ERROR',
                     'message': _('Valor de destination inválido'),
                 }, status=HTTP_400_BAD_REQUEST)
-            else:
-                originator.call_agent(agente, agente_destino)
+            error = originator.call_agent(agente, agente_destino)
         elif tipo_destino == Click2CallOriginator.EXTERNAL:
-            # TODO: Validar destino como un numero valido?
-            originator.call_external(agente, destino)
+            if not agente.grupo.call_off_camp:
+                return Response(data={
+                    'status': 'ERROR',
+                    'message': _('Usted no tiene permiso para realizar esta acción'),
+                }, status=HTTP_403_FORBIDDEN)
+            destino, phone_error = validar_telefono_click2call(destino)
+            if phone_error:
+                return Response(data={
+                    'status': 'ERROR',
+                    'message': phone_error,
+                }, status=HTTP_400_BAD_REQUEST)
+            error = originator.call_external(agente, destino)
         else:
             return Response(data={
                 'status': 'ERROR',
                 'message': _('Valor de destination_type inválido'),
             }, status=HTTP_400_BAD_REQUEST)
+
+        if isinstance(error, str) and error:
+            return Response(data={
+                'status': 'ERROR',
+                'message': error,
+            }, status=HTTP_400_BAD_REQUEST)
+
         return Response(data={
             'status': 'OK',
             'message': _('Llamada fuera de campaña iniciada'),
@@ -829,11 +879,23 @@ class ApiConsultativeConferHold(APIView):
     http_method_names = ['post']
 
     def post(self, request):
-        callid = self.request.POST.get('callid', None)
-        if not callid:
-            return Response(data={'status': 'ERROR',
-                                  'message': _('Campo requerido: "{0}"').format('callid')})
-        action = self.request.POST.get('action', None)
+        agente, err = _get_session_agente_or_response(request)
+        if err:
+            return err
+
+        r_client = _get_redis_client()
+        if not r_client:
+            return Response(data={
+                'status': 'ERROR',
+                'message': _('Redis no inicializado'),
+            }, status=503)
+
+        callid_req = self.request.POST.get('callid') or self.request.data.get('callid')
+        callid, err = _resolve_owned_call_id(r_client, agente, callid_req)
+        if err:
+            return err
+
+        action = self.request.POST.get('action') or self.request.data.get('action')
         if not action:
             return Response(data={'status': 'ERROR',
                                   'message': _('Campo requerido: "{0}"').format('action')})
@@ -841,7 +903,7 @@ class ApiConsultativeConferHold(APIView):
             return Response(data={'status': 'ERROR',
                                   'message': _('Valor inválido para el campo: "{0}"').format(
                                       'action')})
-        target = self.request.POST.get('target', None)
+        target = self.request.POST.get('target') or self.request.data.get('target')
         if not target:
             return Response(data={'status': 'ERROR',
                                   'message': _('Campo requerido: "{0}"').format('target')})

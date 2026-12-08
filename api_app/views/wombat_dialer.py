@@ -32,9 +32,9 @@ from constance import config as config_constance
 from api_app.views.permissions import TienePermisoOML
 from ominicontacto_app.services.dialer.wombat_api import WombatReloader
 from ominicontacto_app.services.dialer import wombat_habilitado, get_dialer_service
-from ominicontacto_app.services.redis.connection import create_redis_connection
 from ominicontacto_app.models import Campana
 from supervision_app.services.data_management import DialerDataManager
+from ominicontacto_app.services.redis.connection import create_redis_connection
 
 
 class ReiniciarWombat(APIView):

@@ -7,6 +7,7 @@ import os
 import datetime
 import redis
 import psycopg2
+from ominicontacto_app.services.redis.connection import create_redis_connection
 
 OMNILEADS_HOSTNAME = os.environ.get('OMNILEADS_HOSTNAME') or 'localhost'
 WSURL = f'wss://{OMNILEADS_HOSTNAME}/consumers/stream/survey_app/answers/updates'
@@ -65,10 +66,7 @@ class PersistidorCallCustomVarLog(object):
 
 
 def start():
-    redis_connection = redis.Redis(
-        host=os.getenv('REDIS_HOSTNAME'),
-        port=6379,  # settings.CONSTANCE_REDIS_CONNECTION['port'],
-        decode_responses=True)
+    redis_connection = create_redis_connection()
     persistidor = PersistidorCallCustomVarLog(logger)
     alive = True
     while alive:

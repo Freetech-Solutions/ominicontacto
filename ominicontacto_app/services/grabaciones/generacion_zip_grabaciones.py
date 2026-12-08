@@ -32,8 +32,33 @@ import logging
 
 from api_app.services.storage_service import StorageService
 from ominicontacto_app.models import Contacto
+from ominicontacto_app.services.grabaciones.autorizacion import (
+    obtener_interaccion_grabacion,
+    parsear_filename_grabacion,
+    path_zip_canonico,
+)
+from ominicontacto_app.services.redis.connection import create_redis_connection
 
 logger = logging.getLogger(__name__)
+
+
+def _datos_contacto_de_grabacion(rel_archivo):
+    """
+    Resuelve PII del contacto desde InteractionsSummary de la grabación.
+    Ignora cualquier contacto_id enviado por el cliente.
+    """
+    parsed = parsear_filename_grabacion(rel_archivo)
+    if parsed is None:
+        return {}
+    _, interaction_id = parsed
+    interaction = obtener_interaccion_grabacion(interaction_id)
+    if interaction is None or not interaction.customer_id or interaction.customer_id == -1:
+        return {}
+    try:
+        contacto = Contacto.objects.get(pk=interaction.customer_id)
+    except Contacto.DoesNotExist:
+        return {}
+    return contacto.obtener_datos()
 
 
 class GeneracionZipGrabaciones:
@@ -47,10 +72,7 @@ class GeneracionZipGrabaciones:
             os.makedirs(self.zip_path, mode=0o755)
         self.zip_name = os.path.join(self.zip_path, self._generar_zip_name(self.username))
 
-        self.redis_connection = redis.Redis(
-            host=settings.REDIS_HOSTNAME,
-            port=settings.CONSTANCE_REDIS_CONNECTION['port'],
-            decode_responses=True)
+        self.redis_connection = create_redis_connection()
 
     def genera_zip(self):
         compression = zipfile.ZIP_DEFLATED
@@ -73,14 +95,18 @@ class GeneracionZipGrabaciones:
 
         for archivo in self.listado_archivos:
             obs = ''
-            s3_handler.download_file(archivo['archivo'], settings.SENDFILE_ROOT)
-
-            archivo_path = os.path.join(settings.SENDFILE_ROOT, archivo['archivo'])
-            try:
-                zf.write(archivo_path, archivo['archivo'], compress_type=compression)
-            except Exception as e:
-                logger.error(f'Error guardando en ZIP {e.__str__()}')
+            rel_archivo = (archivo.get('archivo') or '').lstrip('/')
+            archivo_path = path_zip_canonico(rel_archivo)
+            if archivo_path is None:
+                logger.error('Path de grabación inválido para ZIP: %s', archivo.get('archivo'))
                 obs = ' (ERROR EN DESCARGA)'
+            else:
+                s3_handler.download_file(rel_archivo, settings.SENDFILE_ROOT)
+                try:
+                    zf.write(archivo_path, rel_archivo, compress_type=compression)
+                except Exception as e:
+                    logger.error(f'Error guardando en ZIP {e.__str__()}')
+                    obs = ' (ERROR EN DESCARGA)'
 
             progreso = ceil(i / cantidad_archivos * 100)
             self.redis_connection.publish(self.key_task, progreso)
@@ -92,17 +118,11 @@ class GeneracionZipGrabaciones:
                 archivo['agente'],
                 archivo['campana'],
                 archivo['calificacion'],
-                archivo['archivo'] + obs
+                rel_archivo + obs
             ]]
             if self.mostrar_datos_contacto:
-                try:
-                    datos_contacto = {}
-                    if int(archivo['contacto_id']) != -1:
-                        contacto = Contacto.objects.get(pk=archivo['contacto_id'])
-                        datos_contacto = contacto.obtener_datos()
-                    csv_line[0].extend([archivo['agente_username'], datos_contacto])
-                except Exception as e:
-                    print(archivo['contacto_id'] + ' ' + e.__str__())
+                datos_contacto = _datos_contacto_de_grabacion(rel_archivo)
+                csv_line[0].extend([archivo.get('agente_username', ''), datos_contacto])
             csv_writer.writerows(csv_line)
         in_memory_csv.seek(0)
         zf.writestr('datos.csv', in_memory_csv.getvalue(), compress_type=compression)

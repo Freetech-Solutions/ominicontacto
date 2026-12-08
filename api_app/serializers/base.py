@@ -22,6 +22,7 @@ import json
 
 from django.forms import ValidationError
 from rest_framework import serializers
+from rest_framework.exceptions import PermissionDenied
 from ominicontacto_app.forms.base import FormularioNuevoContacto
 from ominicontacto_app.models import (
     AgenteEnContacto, AgenteProfile, ArchivoDeAudio, CalificacionCliente,
@@ -114,6 +115,14 @@ class OpcionCalificacionSerializer(serializers.ModelSerializer):
         fields = ('id', 'name', 'hidden')
 
 
+def _get_agente_for_campana_or_403(request, campana):
+    """Devuelve el AgenteProfile autenticado si pertenece a la campaña; si no, 403."""
+    agente = request.user.get_agente_profile()
+    if agente is None or not agente.esta_asignado_a_campana(campana):
+        raise PermissionDenied('Agent is not assigned to this campaign')
+    return agente
+
+
 class CalificacionClienteSerializer(
         CalificacionClienteSerializerMixin, serializers.ModelSerializer):
 
@@ -139,7 +148,7 @@ class CalificacionClienteSerializer(
             else:
                 opcion_calificacion = OpcionCalificacion.objects.filter(
                     pk=id_opcion_calificacion, oculta=False).first()
-        except ValueError:
+        except (ValueError, TypeError):
             opcion_calificacion = None
 
         if opcion_calificacion is None:
@@ -148,7 +157,7 @@ class CalificacionClienteSerializer(
                 'idDispositionOption': 'Disposition option id not found'
             }
             raise serializers.ValidationError(errors)
-        agente = request.user.agenteprofile
+        agente = _get_agente_for_campana_or_403(request, opcion_calificacion.campana)
         contacto = None
         if id_sistema_externo is None:
             # se asume que el id de contacto es "interno"
@@ -213,16 +222,20 @@ class CalificacionClienteNuevoContactoSerializer(
             id_externo = None
         id_opcion_calificacion = data.get('idDispositionOption')
         observaciones = data.get('comments', '')
-        opcion_calificacion = OpcionCalificacion.objects.filter(
-            oculta=False, pk=id_opcion_calificacion).first()
+        try:
+            id_opcion_calificacion = int(id_opcion_calificacion)
+            opcion_calificacion = OpcionCalificacion.objects.filter(
+                oculta=False, pk=id_opcion_calificacion).first()
+        except (ValueError, TypeError):
+            opcion_calificacion = None
         if opcion_calificacion is None:
             errors = {
                 'status': 'ERROR',
                 'idDispositionOption': 'Disposition option id not found'
             }
             raise serializers.ValidationError(errors)
-        agente = request.user.agenteprofile
         campana = opcion_calificacion.campana
+        agente = _get_agente_for_campana_or_403(request, campana)
         bd_contacto = campana.bd_contacto
         # obtenemos los campos de la BD del contacto
         metadata = bd_contacto.get_metadata()

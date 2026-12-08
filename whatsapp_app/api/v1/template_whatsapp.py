@@ -27,11 +27,14 @@ from rest_framework import viewsets
 from rest_framework.authentication import SessionAuthentication
 from rest_framework.decorators import action
 from api_app.views.permissions import TienePermisoOML
-from api_app.services.media_url import build_public_media_url
+from api_app.services.media_url import build_public_media_url, sign_whatsapp_media_url
 from whatsapp_app.api.utils import HttpResponseStatus, get_response_data
 from whatsapp_app.models import Linea, ConfiguracionProveedor, TemplateWhatsapp
 from orquestador_app.core.whatsapp.send_message import sync_templates
-from orquestador_app.core.whatsapp.media_management import meta_get_media_template
+from orquestador_app.core.whatsapp.media_management import (
+    gupshup_get_media_template,
+    meta_get_media_template,
+)
 
 
 class ListSerializer(serializers.Serializer):
@@ -40,7 +43,7 @@ class ListSerializer(serializers.Serializer):
     name = serializers.CharField(source='nombre')
     identifier = serializers.CharField(source='identificador')
     identifier_media = serializers.CharField(source='identificador_media')
-    link_media = serializers.CharField()
+    link_media = serializers.SerializerMethodField()
     text_header = serializers.CharField(source='texto_header')
     text = serializers.CharField(source='texto')
     buttons = serializers.JSONField(source='botones')
@@ -51,6 +54,9 @@ class ListSerializer(serializers.Serializer):
     type = serializers.CharField(source='tipo')
     category = serializers.CharField(source='categoria')
     is_active = serializers.BooleanField(default=True)
+
+    def get_link_media(self, obj):
+        return sign_whatsapp_media_url(obj.link_media, request=self.context.get('request'))
 
 
 class RetrieveSerializer(serializers.Serializer):
@@ -77,7 +83,7 @@ class ViewSet(viewsets.ViewSet):
     def list(self, request):
         try:
             queryset = TemplateWhatsapp.objects.all().order_by("nombre")
-            serializer = ListSerializer(queryset, many=True)
+            serializer = ListSerializer(queryset, many=True, context={'request': request})
             return response.Response(
                 data=get_response_data(
                     status=HttpResponseStatus.SUCCESS,
@@ -141,6 +147,16 @@ class ViewSet(viewsets.ViewSet):
                     # if 'footer' in containerMeta:
                     #     texto = texto + ' ' + containerMeta['footer']
 
+                    link_template_media = ''
+                    if containerMeta.get('mediaUrl'):
+                        nombre_archivo = gupshup_get_media_template(
+                            linea, containerMeta['mediaUrl']
+                        )
+                        link_template_media = build_public_media_url(
+                            request,
+                            settings.MEDIA_URL + 'archivos_whatsapp/' + nombre_archivo
+                        )
+
                     linea.templates_whatsapp.update_or_create(
                         identificador=attrs['id'], defaults={
                             'nombre': attrs['elementName'],
@@ -157,8 +173,7 @@ class ViewSet(viewsets.ViewSet):
                             'is_active': attrs['status'] == 'APPROVED',
                             'identificador_media':
                                 containerMeta['mediaId'] if 'mediaId' in containerMeta else '',
-                            'link_media':
-                                containerMeta['mediaUrl'] if 'mediaUrl' in containerMeta else '',
+                            'link_media': link_template_media,
                         }
                     )
             elif proveedor.tipo_proveedor == ConfiguracionProveedor.TIPO_META:

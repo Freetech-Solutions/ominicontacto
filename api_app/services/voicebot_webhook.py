@@ -27,6 +27,7 @@ import json
 import logging
 
 from ominicontacto_app.models import AgendaContacto, AgenteProfile, CalificacionCliente
+from ominicontacto_app.services.redis.connection import create_redis_connection
 
 logger = logging.getLogger(__name__)
 
@@ -183,7 +184,6 @@ def read_required_field(body_data, headers, field_name):
 def publicar_voicebot_transfer_proceed(call_id):
     """Publica el comando voicebot_transfer_proceed en Redis para el ACD."""
     try:
-        from ominicontacto_app.services.redis.connection import create_redis_connection
 
         r_client = create_redis_connection(db=0)
         payload = {

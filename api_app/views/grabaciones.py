@@ -36,11 +36,12 @@ from rest_framework import status
 
 from api_app.services.storage_service import StorageService
 from api_app.views.permissions import TienePermisoOML
+from api_app.authentication import ExpiringTokenAuthentication
 from ominicontacto_app.services.grabaciones.autorizacion import (
     auditar_acceso_grabacion,
     path_zip_canonico,
+    resolver_clave_grabacion,
     resolver_grabacion_autorizada,
-    resolver_grabacion_desde_filename,
     zip_filename_permitido,
 )
 from ominicontacto_app.services.grabaciones.generacion_zip_grabaciones \
@@ -52,7 +53,7 @@ class ObtenerArchivoGrabacionView(APIView):
     """Servicio que devuelve un archivo de grabación según su nombre
     """
     permission_classes = (TienePermisoOML, )
-    authentication_classes = (SessionAuthentication, )
+    authentication_classes = (SessionAuthentication, ExpiringTokenAuthentication, )
     http_method_names = ['get']
 
     def get(self, request):
@@ -76,20 +77,26 @@ class ObtenerArchivoGrabacionView(APIView):
                 request.user, filename=zip_rel, granted=True)
             return sendfile(request, zip_abs)
 
-        interaction = resolver_grabacion_desde_filename(request.user, filename)
-        if interaction is None:
+        interaction, clave = resolver_clave_grabacion(request.user, filename)
+        if interaction is None or clave is None:
             auditar_acceso_grabacion(
                 request.user, filename=filename, granted=False)
             return HttpResponseNotFound()
 
+        s3_handler = StorageService()
+        if not s3_handler.object_exists(clave):
+            auditar_acceso_grabacion(
+                request.user, filename=clave, callid=interaction.interaction_id,
+                granted=False)
+            return HttpResponseNotFound()
+
         auditar_acceso_grabacion(
             request.user,
-            filename=filename,
+            filename=clave,
             callid=interaction.interaction_id,
             granted=True,
         )
-        s3_handler = StorageService()
-        signed_url = s3_handler.get_file_url(filename, request=request)
+        signed_url = s3_handler.get_file_url(clave, request=request)
         if not signed_url:
             return HttpResponseNotFound()
         return HttpResponseRedirect(signed_url)
@@ -128,13 +135,15 @@ class ObtenerArchivosGrabacionView(APIView):
 
         for archivo in listado_archivos:
             path = archivo.get('archivo') if isinstance(archivo, dict) else None
-            if not path or resolver_grabacion_desde_filename(request.user, path) is None:
+            clave = resolver_clave_grabacion(request.user, path)[1]
+            if clave is None:
                 auditar_acceso_grabacion(
                     request.user, filename=path, granted=False)
                 return Response(
                     data={'status': 'ERROR'},
                     status=status.HTTP_404_NOT_FOUND,
                 )
+            archivo['archivo'] = clave
 
         mostrar_datos_contacto = params.get('mostrar_datos_contacto') == 'true'
         key_task = 'OML:STATUS_DOWNLOAD:RECORDINGS:{0}:{1}'.format(supervisor_id, TASK_ID)
@@ -183,6 +192,12 @@ class ProcessSpeechAnalisisTaskView(APIView):
             return Response(
                 data={'status': 'ERROR'},
                 status=status.HTTP_400_BAD_REQUEST
+            )
+
+        if resolver_grabacion_autorizada(request.user, callid) is None:
+            return Response(
+                data={'status': 'ERROR'},
+                status=status.HTTP_404_NOT_FOUND
             )
 
         date, source_file = InteractionsSummary.objects.get_datos_grabacion(callid)

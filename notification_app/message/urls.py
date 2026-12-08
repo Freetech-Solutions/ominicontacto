@@ -15,10 +15,15 @@
 # You should have received a copy of the GNU Lesser General Public License
 # along with this program.  If not, see http://www.gnu.org/licenses/.
 #
+from django.contrib.auth.decorators import login_required
 from django.urls import path
 from . import views
 
 urlpatterns = [
-    path("emsg", views.EmailListView.as_view(), name="notification-message--emsg-list"),
-    path("emsg/<pk>", views.EmailDetailView.as_view(), name="notification-message--emsg-detail"),
+    path("emsg",
+         login_required(views.EmailListView.as_view()),
+         name="notification-message--emsg-list"),
+    path("emsg/<pk>",
+         login_required(views.EmailDetailView.as_view()),
+         name="notification-message--emsg-detail"),
 ]

@@ -21,8 +21,8 @@ from unittest.mock import AsyncMock, MagicMock, patch
 from django.test import TestCase
 from django.urls import reverse
 
-from ominicontacto_app.models import User
-from ominicontacto_app.tests.utiles import OMLBaseTest
+from ominicontacto_app.models import Campana, User
+from ominicontacto_app.tests.utiles import OMLBaseTest, PASSWORD
 from supervision_app.services.data_management import (
     DialerDataManager,
     InboundDataManager,
@@ -549,3 +549,116 @@ class DialerCampaignPHitTests(TestCase):
         redis_dialer = MagicMock()
         redis_dialer.hget.return_value = None
         self.assertIsNone(_dialer_campaign_p_hit(redis_dialer, 7, predictive=True))
+
+
+class VistasSupervisionTest(OMLBaseTest):
+    """
+    El stream que se registra es siempre el del supervisor de la sesión, con las campañas
+    que tiene asignadas, sin importar lo que llegue en la request.
+    """
+
+    ejecutar_actualizar_permisos = True
+    SERVICE = 'supervision_app.views.SupervisionStreamService'
+
+    def setUp(self):
+        super(VistasSupervisionTest, self).setUp()
+        self.supervisor = self.crear_supervisor_profile(rol=User.SUPERVISOR)
+        self.otro_supervisor = self.crear_supervisor_profile(rol=User.SUPERVISOR)
+        self.campanas = {}
+        self.campanas_ajenas = {}
+        for tipo, crear in (('entrantes', self.crear_campana_entrante),
+                            ('dialers', self.crear_campana_dialer)):
+            self.campanas[tipo] = self.crear_activa(crear, self.supervisor)
+            self.campanas_ajenas[tipo] = self.crear_activa(crear, self.otro_supervisor)
+        self.client.login(username=self.supervisor.user.username, password=PASSWORD)
+
+    def crear_activa(self, crear, supervisor):
+        campana = crear(user=supervisor.user)
+        campana.estado = Campana.ESTADO_ACTIVA
+        campana.save()
+        return campana
+
+    def parametros_maliciosos(self):
+        ajenas = ','.join(str(c.id) for c in self.campanas_ajenas.values())
+        return {'supervisor_id': self.otro_supervisor.id, 'campanas_ids': ajenas,
+                'campanas': ajenas}
+
+    def test_vista_entrantes_usa_supervisor_y_campanas_de_la_sesion(self):
+        with patch(self.SERVICE) as service:
+            response = self.client.get(reverse('supervision_campanas_entrantes'),
+                                       self.parametros_maliciosos())
+        self.assertEqual(response.status_code, 200)
+        metodo = service.return_value.registra_stream_supervisor_entrantes
+        metodo.assert_called_once()
+        supervisor_id, campanas_ids, campanas = metodo.call_args[0]
+        self.assertEqual(supervisor_id, self.supervisor.id)
+        campanas_ids = {int(camp_id) for camp_id in campanas_ids.split(',')}
+        self.assertEqual(campanas_ids, {self.campanas['entrantes'].id})
+        self.assertEqual(set(campanas.keys()), {self.campanas['entrantes'].id})
+
+    @patch('supervision_app.views.wombat_habilitado', return_value=False)
+    def test_vista_dialers_usa_supervisor_de_la_sesion(self, wombat_habilitado):
+        with patch(self.SERVICE) as service:
+            response = self.client.get(reverse('supervision_campanas_dialer'),
+                                       self.parametros_maliciosos())
+        self.assertEqual(response.status_code, 200)
+        service.return_value.registra_stream_supervisor_dialers.assert_called_once_with(
+            self.supervisor.id)
+        self.assertEqual(set(response.context['campanas'].keys()),
+                         {self.campanas['dialers'].id})
+
+    @patch('supervision_app.views.KamailioService')
+    def test_vista_de_agentes_usa_supervisor_de_la_sesion(self, kamailio):
+        kamailio.return_value.generar_sip_user.return_value = 'sip_user'
+        kamailio.return_value.generar_sip_password.return_value = 'sip_password'
+        with patch(self.SERVICE) as service:
+            response = self.client.get(reverse('supervision_agentes'),
+                                       self.parametros_maliciosos(), HTTP_HOST='localhost',
+                                       HTTP_X_FORWARDED_PORT='443')
+        self.assertEqual(response.status_code, 200)
+        service.return_value.registra_stream_supervisor.assert_called_once_with(
+            self.supervisor.id)
+
+    def test_usuario_anonimo_no_modifica_streams(self):
+        self.client.logout()
+        with patch(self.SERVICE) as service:
+            for url_name in ('supervision_agentes', 'supervision_campanas_entrantes',
+                             'supervision_campanas_dialer'):
+                response = self.client.get(reverse(url_name))
+                self.assertNotEqual(response.status_code, 200)
+        service.assert_not_called()
+
+    @patch('supervision_app.views.KamailioService')
+    def test_panel_general_y_voicebot_data_accesibles_por_supervisor_y_bloqueados_para_agente(
+            self, kamailio):
+        kamailio.return_value.generar_sip_user.return_value = 'sip_user'
+        kamailio.return_value.generar_sip_password.return_value = 'sip_password'
+        rutas_panel = (
+            reverse('supervision_contact_center_campaign', args=[self.campanas['entrantes'].id]),
+            reverse('supervision_contact_center_data'),
+            reverse('supervision_contact_center_agentes'),
+            reverse('supervision_contact_center_agentes_lista'),
+            reverse('supervision_contact_center_bots_campana'),
+            reverse('supervision_contact_center_llamadas'),
+            reverse('supervision_voicebot_llamadas'),
+        )
+        # Supervisor con permisos estándar de supervisión no debe recibir 403 del middleware.
+        for url in rutas_panel:
+            response = self.client.get(url, HTTP_HOST='testserver', HTTP_X_FORWARDED_PORT='443')
+            self.assertNotEqual(
+                response.status_code,
+                403,
+                f'Supervisor no debería recibir 403 en {url}',
+            )
+
+        # Agente sin permisos de supervisión debe recibir 403 en todas ellas.
+        usr_agente = self.crear_user_agente(username='agente_sin_sup')
+        self.crear_agente_profile(usr_agente)
+        self.client.login(username=usr_agente.username, password=PASSWORD)
+        for url in rutas_panel:
+            response = self.client.get(url, HTTP_HOST='testserver', HTTP_X_FORWARDED_PORT='443')
+            self.assertEqual(
+                response.status_code,
+                403,
+                f'Agente debería recibir 403 en {url}',
+            )

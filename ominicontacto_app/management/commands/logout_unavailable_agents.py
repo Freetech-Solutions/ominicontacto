@@ -22,6 +22,7 @@ from django.core.management.base import BaseCommand, CommandError
 from django.contrib.sessions.models import Session
 from django.utils.timezone import now
 
+from api_app.authentication import revoke_user_token
 from ominicontacto_app.services.asterisk.agent_activity import AgentActivityAmiManager
 from ominicontacto_app.models import AgenteProfile
 
@@ -57,6 +58,7 @@ class Command(BaseCommand):
 
             if session is None or session.expire_date < hora_actual:
                 agent_activity.set_agent_as_unavailable(agente_profile)
+                revoke_user_token(agente_profile.user)
                 agentes_marcados.append(str(agente_profile.id))
 
         if agentes_marcados:

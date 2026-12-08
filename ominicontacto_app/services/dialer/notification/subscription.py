@@ -15,8 +15,8 @@
 # You should have received a copy of the GNU Lesser General Public License
 # along with this program.  If not, see http://www.gnu.org/licenses/.
 #
-from ominicontacto_app.services.redis.connection import create_redis_connection
 from ominicontacto_app.models import Campana
+from ominicontacto_app.services.redis.connection import create_redis_connection
 
 # Manejo las suscripciones por campaña
 SUBSCRIBERS_KEY = "OML:DIALER-STATS:SUBSCRIBERS:{0}"

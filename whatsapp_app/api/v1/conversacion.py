@@ -37,6 +37,7 @@ from api_app.services.media_url import (
     build_signed_whatsapp_attachment_url,
     get_canonical_media_reference,
     sign_outbound_whatsapp_attachment_content,
+    sign_whatsapp_content_media_urls,
 )
 from whatsapp_app.api.utils import HttpResponseStatus, get_response_data
 from whatsapp_app.api.v1.mensaje import MensajeListSerializer, MensajeAtachmentCreateSerializer
@@ -46,12 +47,12 @@ from whatsapp_app.models import (
     ConversacionWhatsapp, Linea, MensajeWhatsapp, PlantillaMensaje,
     TemplateWhatsapp)
 from ominicontacto_app.models import Campana, AgenteProfile, Contacto, CalificacionCliente
-from ominicontacto_app.services.redis.connection import create_redis_connection
 from notification_app.notification import AgentNotifier
 from orquestador_app.core.whatsapp.send_message import (
     send_template_message, send_text_message, send_multimedia_file)
 from orquestador_app.core.whatsapp.gupshup_code_error import GUPSHUP_CODE_ERROR
 from whatsapp_app.api.v1.linea import ListSerializer as LineSerializer
+from ominicontacto_app.services.redis.connection import create_redis_connection
 
 logger = logging.getLogger(__name__)
 redis_2 = create_redis_connection(db=2)
@@ -320,12 +321,12 @@ class MensajesSerializerEx(serializers.Serializer):
                     .format(obj.content['title'],
                             obj.content['description'] if 'description' in obj.content else '')
                 return _merge_forward_flags(obj.content, {'text': text})
-            if obj.file:
-                signed_content = sign_outbound_whatsapp_attachment_content(
-                    obj.content, obj.file.url, request=self.context.get('request')
-                )
-                return _merge_forward_flags(obj.content, signed_content)
-            return _merge_forward_flags(obj.content, obj.content)
+            signed_content = sign_whatsapp_content_media_urls(
+                obj.content,
+                request=self.context.get('request'),
+                fallback_media_path=obj.file.url if obj.file else None,
+            )
+            return _merge_forward_flags(obj.content, signed_content)
         return {}
 
 

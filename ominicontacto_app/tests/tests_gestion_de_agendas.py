@@ -30,7 +30,7 @@ from django.utils import timezone
 
 from ominicontacto_app.tests.utiles import OMLBaseTest, PASSWORD
 from ominicontacto_app.models import (
-    NombreCalificacion, Campana, OpcionCalificacion, AgendaContacto, )
+    NombreCalificacion, Campana, OpcionCalificacion, AgendaContacto, User, )
 from ominicontacto_app.tests.factories import (
     CampanaFactory, QueueFactory, ContactoFactory, QueueMemberFactory, OpcionCalificacionFactory,
     AgendaContactoFactory, CalificacionClienteFactory,
@@ -174,6 +174,9 @@ class ExportCsvAgendasTests(OMLBaseTest):
         self.campana1 = CampanaFactory.create(nombre='campana1', estado=Campana.ESTADO_ACTIVA)
         self.campana2 = CampanaFactory.create(nombre='campana2', estado=Campana.ESTADO_ACTIVA)
         self.campana3 = CampanaFactory.create(nombre='campana3', estado=Campana.ESTADO_ACTIVA)
+        self.campana1.supervisors.add(self.supervisor.user)
+        self.campana2.supervisors.add(self.supervisor.user)
+        self.campana3.supervisors.add(self.supervisor.user)
 
         self.contacto_1 = ContactoFactory.create()
         self.contacto_2 = ContactoFactory.create()
@@ -293,3 +296,57 @@ class ExportCsvAgendasTests(OMLBaseTest):
         )
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.context['cantidad'], 0)
+
+    def test_supervisor_solo_ve_exporta_y_elimina_campanas_asignadas(self):
+        supervisor_limitado = self.crear_supervisor_profile(rol=User.SUPERVISOR)
+        self.campana1.supervisors.add(supervisor_limitado.user)
+        self.client.logout()
+        self.client.login(
+            username=supervisor_limitado.user.username, password=PASSWORD)
+
+        fecha = timezone.now().date().strftime('%d/%m/%Y - %d/%m/%Y')
+
+        # GET: solo agenda_1 (campana1), no campana2
+        res_get = self.client.get(reverse("agenda_contactos"))
+        self.assertEqual(res_get.status_code, 200)
+        self.assertEqual(res_get.context['cantidad'], 1)
+        self.assertEqual(
+            list(res_get.context['form'].fields['campana'].queryset),
+            [self.campana1],
+        )
+
+        # POST con campana ajena: formulario invalido, no expone agendas ajenas
+        res_ajena = self.client.post(
+            reverse("agenda_contactos"),
+            {"campana": [self.campana2.id], "fecha": fecha},
+        )
+        self.assertEqual(res_ajena.status_code, 200)
+        self.assertTrue(res_ajena.context['form'].errors)
+
+        # CSV export sin filtrar campana: solo exporta campana1
+        res_csv = self.client.post(
+            reverse("agenda_contactos"),
+            {"agente": self.agente_1.id, "fecha": fecha, "_exportar": ['']},
+        )
+        lines = res_csv.getvalue().decode().splitlines()
+        self.assertEqual(len(lines), 2)
+        self.assertIn('campana1,11111', lines[1])
+        self.assertNotIn('campana2', '\n'.join(lines))
+
+        # Borrado masivo sin filtrar campana: borra solo campana1, preserva campana2
+        res_del = self.client.post(
+            reverse("agenda_contactos"),
+            {"agente": self.agente_1.id, "fecha": fecha, "_eliminar": ['']},
+        )
+        self.assertEqual(res_del.status_code, 200)
+        self.assertFalse(AgendaContacto.objects.filter(pk=self.agenda_1.pk).exists())
+        self.assertTrue(AgendaContacto.objects.filter(pk=self.agenda_2.pk).exists())
+        self.assertTrue(AgendaContacto.objects.filter(pk=self.agenda_3.pk).exists())
+
+    def test_administrador_ve_todas_las_campanas(self):
+        admin = self.crear_supervisor_profile(rol=User.ADMINISTRADOR)
+        self.client.logout()
+        self.client.login(username=admin.user.username, password=PASSWORD)
+        res_get = self.client.get(reverse("agenda_contactos"))
+        self.assertEqual(res_get.status_code, 200)
+        self.assertEqual(res_get.context['cantidad'], 3)

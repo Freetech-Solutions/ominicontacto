@@ -19,6 +19,7 @@
 from __future__ import unicode_literals
 
 import json
+from datetime import datetime
 from django import forms
 from django.conf import settings
 
@@ -962,13 +963,27 @@ class GrabacionBusquedaFormEx(forms.Form):
         if value:
             return value.id
 
+    def clean_fecha(self):
+        rango = self.cleaned_data["fecha"].split(" - ")
+        error = forms.ValidationError(
+            _('El rango de fechas debe tener el formato dd/mm/aaaa - dd/mm/aaaa'))
+        if len(rango) != 2:
+            raise error
+        for fecha in rango:
+            try:
+                datetime.strptime(fecha, '%d/%m/%Y')
+            except ValueError:
+                raise error
+        return rango
+
     def clean(self):
         cleaned_data = super().clean()
-        fecha = cleaned_data.pop("fecha").split(" - ")
-        cleaned_data.update({
-            "fecha_desde": fecha[0],
-            "fecha_hasta": fecha[1],
-        })
+        if "fecha" in cleaned_data:
+            fecha_desde, fecha_hasta = cleaned_data.pop("fecha")
+            cleaned_data.update({
+                "fecha_desde": fecha_desde,
+                "fecha_hasta": fecha_hasta,
+            })
         return cleaned_data
 
 
@@ -1942,14 +1957,16 @@ class AgendaContactoForm(forms.ModelForm):
         else:
             campana = kwargs['initial']['campana']
             contacto = kwargs['initial']['contacto']
+        for field_name in ('contacto', 'agente', 'campana'):
+            self.fields[field_name].disabled = True
         self.fields['telefono'].choices = [
             (x, x) for x in contacto.lista_de_telefonos_de_contacto()]
         if not campana.type == Campana.TYPE_DIALER:
             self.fields['tipo_agenda'].choices = [(AgendaContacto.TYPE_PERSONAL, 'PERSONAL')]
 
     def clean_tipo_agenda(self):
-        campana = self.cleaned_data.get('campana', None)
-        if not campana and campana.type == Campana.TYPE_DIALER:
+        campana = self.cleaned_data.get('campana') or getattr(self.instance, 'campana', None)
+        if campana and campana.type != Campana.TYPE_DIALER:
             return AgendaContacto.TYPE_PERSONAL
         return self.cleaned_data['tipo_agenda']
 
@@ -2823,6 +2840,10 @@ class CampanaSupervisorUpdateForm(forms.ModelForm):
 
 
 class CampanaManualForm(CampanaMixinForm, forms.ModelForm):
+    musiconhold = forms.ModelChoiceField(
+        queryset=Playlist.objects.none(), required=False,
+        widget=forms.Select(attrs={'class': 'form-control'}),
+        label=_('Musica de espera:'))
     auto_grabacion = forms.BooleanField(required=False, initial=True)
     detectar_contestadores = forms.BooleanField(required=False)
     summarize_percentage = forms.IntegerField(
@@ -2847,6 +2868,8 @@ class CampanaManualForm(CampanaMixinForm, forms.ModelForm):
         super(CampanaManualForm, self).__init__(*args, **kwargs)
         instance = getattr(self, 'instance', None)
         self.fields['outr'].queryset = RutaSaliente.objects.all()
+        self.fields['musiconhold'].queryset = Playlist.objects.annotate(
+            Count('musicas')).filter(musicas__count__gte=1)
         if instance.pk is None:
             self.fields['bd_contacto'].required = False
         else:
@@ -2859,6 +2882,7 @@ class CampanaManualForm(CampanaMixinForm, forms.ModelForm):
             except Queue.DoesNotExist:
                 queue = None
             if queue:
+                self.initial.setdefault('musiconhold', queue.musiconhold_id)
                 self.initial.setdefault('summarize_percentage', queue.summarize_percentage)
                 self.initial.setdefault('transcription_percentage', queue.transcription_percentage)
         else:
@@ -2892,6 +2916,10 @@ class CampanaManualForm(CampanaMixinForm, forms.ModelForm):
 
 
 class CampanaPreviewForm(CampanaMixinForm, forms.ModelForm):
+    musiconhold = forms.ModelChoiceField(
+        queryset=Playlist.objects.none(), required=False,
+        widget=forms.Select(attrs={'class': 'form-control'}),
+        label=_('Musica de espera:'))
     auto_grabacion = forms.BooleanField(required=False, initial=True)
     summarize_percentage = forms.IntegerField(
         min_value=0,
@@ -2913,6 +2941,8 @@ class CampanaPreviewForm(CampanaMixinForm, forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super(CampanaPreviewForm, self).__init__(*args, **kwargs)
         self.fields['outr'].queryset = RutaSaliente.objects.all()
+        self.fields['musiconhold'].queryset = Playlist.objects.annotate(
+            Count('musicas')).filter(musicas__count__gte=1)
         instance = getattr(self, 'instance', None)
         self.fields['permitir_calificar_telefonos'].initial = True
         if instance and instance.pk and not self.initial.get('es_template', False):
@@ -2925,6 +2955,7 @@ class CampanaPreviewForm(CampanaMixinForm, forms.ModelForm):
             except Queue.DoesNotExist:
                 queue = None
             if queue:
+                self.initial.setdefault('musiconhold', queue.musiconhold_id)
                 self.initial.setdefault('summarize_percentage', queue.summarize_percentage)
                 self.initial.setdefault('transcription_percentage', queue.transcription_percentage)
         else:
@@ -3303,6 +3334,15 @@ class FiltroAgendasForm(forms.Form):
                         Campana.ESTADO_FINALIZADA]),
         label=_('Campana'),
         required=False)
+
+    def __init__(self, *args, **kwargs):
+        campanas_queryset = kwargs.pop('campanas_queryset', None)
+        agentes_queryset = kwargs.pop('agentes_queryset', None)
+        super(FiltroAgendasForm, self).__init__(*args, **kwargs)
+        if campanas_queryset is not None:
+            self.fields['campana'].queryset = campanas_queryset
+        if agentes_queryset is not None:
+            self.fields['agente'].queryset = agentes_queryset
 
     def clean_fecha(self):
         fecha = self.cleaned_data.get('fecha')

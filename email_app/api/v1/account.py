@@ -14,6 +14,10 @@
 # You should have received a copy of the GNU Lesser General Public License
 # along with this program.  If not, see http://www.gnu.org/licenses/.
 
+import logging
+import smtplib as smtplib_std
+import socket
+import ssl
 from email.message import EmailMessage
 from email.utils import parseaddr
 from django.core.paginator import Page
@@ -31,8 +35,38 @@ from rest_framework import viewsets
 from ... import models
 from ...adapter import imaplib
 from ...adapter import smtplib
+from ...adapter.safe_net import DestinoNoPermitidoError
+from ...adapter.safe_net import validar_host_puerto
 from ...crypter import encrypt
+from ...vendor.imaplib import IMAP4 as VendorIMAP4
 from ..permissions import ViewPermission
+
+logger = logging.getLogger(__name__)
+
+
+def _sanitize_test_error(exc, channel, account_id):
+    """Registra el error técnico en el servidor y devuelve un mensaje seguro
+    para el cliente (sin filtrar errnos, banners, IPs internas ni exc.args)."""
+    logger.warning(
+        "Email account test failed (account=%s channel=%s): %s: %s",
+        account_id,
+        channel,
+        type(exc).__name__,
+        exc,
+    )
+    if isinstance(exc, DestinoNoPermitidoError):
+        return str(exc)
+    if isinstance(exc, ssl.SSLError):
+        return _("Error de verificación TLS/SSL al conectar con el servidor de correo.")
+    if isinstance(exc, (socket.timeout, TimeoutError, ConnectionError, OSError)):
+        return _("No se pudo conectar con el servidor de correo.")
+    if isinstance(exc, smtplib_std.SMTPAuthenticationError):
+        return _("Error de autenticación con el servidor SMTP.")
+    if isinstance(exc, smtplib_std.SMTPException):
+        return _("Error de protocolo al comunicarse con el servidor SMTP.")
+    if isinstance(exc, VendorIMAP4.error):
+        return _("Error de autenticación o protocolo con el servidor IMAP.")
+    return _("No se pudo completar la prueba de conexión con el servidor de correo.")
 
 
 class AssignedCampaignMixin(serializers.Serializer):
@@ -100,7 +134,7 @@ class Pagination(pagination.PageNumberPagination):
 class InboundSerializer(serializers.Serializer):
     protocol = serializers.ChoiceField(choices=["imap+ssl"])
     host = serializers.CharField()
-    port = serializers.IntegerField(min_value=0, max_value=65535)
+    port = serializers.IntegerField(min_value=1, max_value=65535)
     # NOTE: "xoauth2" (OAuth2) is not implemented yet; only basic auth is
     # supported (e.g. Gmail / Google Workspace via an App Password).
     auth_type = serializers.ChoiceField(choices=["basic"])
@@ -120,11 +154,21 @@ class InboundSerializer(serializers.Serializer):
             self.fields["password"].fail("blank")
         return value
 
+    def validate(self, attrs):
+        host = attrs.get("host")
+        port = attrs.get("port")
+        if host is not None and port is not None:
+            try:
+                validar_host_puerto(host, port)
+            except DestinoNoPermitidoError as exc:
+                raise serializers.ValidationError({"host": [str(exc)]})
+        return attrs
+
 
 class OutboundSerializer(serializers.Serializer):
     protocol = serializers.ChoiceField(choices=["smtp+tls", "smtp+ssl"])
     host = serializers.CharField()
-    port = serializers.IntegerField(min_value=0, max_value=65535)
+    port = serializers.IntegerField(min_value=1, max_value=65535)
     # NOTE: "xoauth2" (OAuth2) is not implemented yet; only basic auth is
     # supported (e.g. Gmail / Google Workspace via an App Password).
     auth_type = serializers.ChoiceField(choices=["basic"])
@@ -153,6 +197,16 @@ class OutboundSerializer(serializers.Serializer):
         if self.parent.instance is None and value == "":
             self.fields["password"].fail("blank")
         return value
+
+    def validate(self, attrs):
+        host = attrs.get("host")
+        port = attrs.get("port")
+        if host is not None and port is not None:
+            try:
+                validar_host_puerto(host, port)
+            except DestinoNoPermitidoError as exc:
+                raise serializers.ValidationError({"host": [str(exc)]})
+        return attrs
 
 
 class ListSerializer(AssignedCampaignMixin, serializers.Serializer):
@@ -419,7 +473,10 @@ class TestSerializer(serializers.Serializer):
                     imaplib.validate_fetch_mode(client, config)
             except Exception as exc:
                 is_inbd_valid = False
-                attrs["inbound"] = {"ok": False, "errors": exc.args}
+                attrs["inbound"] = {
+                    "ok": False,
+                    "errors": [_sanitize_test_error(exc, "inbound", self.instance.pk)],
+                }
             else:
                 is_inbd_valid = True
                 attrs["inbound"] = {"ok": True}
@@ -436,7 +493,10 @@ class TestSerializer(serializers.Serializer):
                     smtplib.send(client, config, _build_test_message(config, test_to))
             except Exception as exc:
                 is_oubd_valid = False
-                attrs["outbound"] = {"ok": False, "errors": [str(a) for a in exc.args]}
+                attrs["outbound"] = {
+                    "ok": False,
+                    "errors": [_sanitize_test_error(exc, "outbound", self.instance.pk)],
+                }
             else:
                 is_oubd_valid = True
                 attrs["outbound"] = {"ok": True}

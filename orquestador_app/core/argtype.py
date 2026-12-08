@@ -15,9 +15,10 @@
 # You should have received a copy of the GNU Lesser General Public License
 # along with this program.  If not, see http://www.gnu.org/licenses/.
 #
+import os
 from argparse import ArgumentTypeError
 from typing import NamedTuple
-from urllib.parse import urlparse
+from urllib.parse import unquote, urlparse
 
 from redis.asyncio import Redis
 
@@ -27,15 +28,32 @@ class Address(NamedTuple):
     port: int
 
 
+def _redis_auth_kwargs(url_username=None, url_password=None):
+    """Auth ACL desde env (preferido) o userinfo de la URL."""
+    password = os.getenv('REDIS_PASSWORD', '') or (unquote(url_password) if url_password else '')
+    if not password:
+        return {}
+    username = (
+        os.getenv('REDIS_USERNAME', '')
+        or (unquote(url_username) if url_username else '')
+        or 'omnileads'
+    )
+    return {'username': username, 'password': password}
+
+
 class RedisServer(NamedTuple):
     address: Address
+    username: str | None = None
+    password: str | None = None
 
     def client(self):
-        return Redis(
-            host=self.address.host,
-            port=self.address.port,
-            socket_timeout=10,
-        )
+        kwargs = {
+            'host': self.address.host,
+            'port': self.address.port,
+            'socket_timeout': 10,
+        }
+        kwargs.update(_redis_auth_kwargs(self.username, self.password))
+        return Redis(**kwargs)
 
 
 def redis_host(value: str):
@@ -43,6 +61,10 @@ def redis_host(value: str):
         url = urlparse(value)
         if url.hostname:
             if url.scheme == "redis":
-                return RedisServer(Address(url.hostname, url.port or 6379))
+                return RedisServer(
+                    Address(url.hostname, url.port or 6379),
+                    username=url.username,
+                    password=url.password,
+                )
         raise ArgumentTypeError("redisrc formats: redis://host[:port]")
     return None

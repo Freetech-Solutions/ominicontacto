@@ -25,7 +25,11 @@ from rest_framework.permissions import AllowAny
 from ominicontacto_app.services.redis.redis_streams import RedisStreams
 
 from facebook_meta_app.models import PaginaMetaFacebook
-from orquestador_app.meta_webhook_signature import verify_meta_webhook_signature
+from orquestador_app.meta_webhook_signature import (
+    build_webhook_plain_response,
+    verify_meta_webhook_challenge,
+    verify_meta_webhook_signature,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -49,21 +53,16 @@ class WebhookFacebookMessengerView(APIView):
 
     def get(self, request, app_id):
         try:
-            mode = request.GET.get("hub.mode", None)
-            token = request.GET.get("hub.verify_token", None)
-            challenge = request.GET.get("hub.challenge", None)
-            if token:
-                pagina = PaginaMetaFacebook.objects.filter(app_id=app_id).first()
-                if mode and pagina:
-                    if mode == "subscribe" and\
-                       token == pagina.verify_token:
-                        return HttpResponse(challenge, status=status.HTTP_200_OK)
-                return HttpResponse(challenge, status=status.HTTP_403_FORBIDDEN)
-            else:
-                return HttpResponse(challenge, status=status.HTTP_200_OK)
+            pagina = PaginaMetaFacebook.objects.filter(
+                app_id=app_id, is_active=True
+            ).first()
+            expected_token = pagina.verify_token if pagina else None
+            return verify_meta_webhook_challenge(
+                request, expected_token, app_id, 'Facebook'
+            )
         except Exception as e:
             logger.exception("Error en webhook facebook messenger: %s", e)
-            return HttpResponse(challenge, status=status.HTTP_403_FORBIDDEN)
+            return build_webhook_plain_response('', status.HTTP_403_FORBIDDEN)
 
     def post(self, request, app_id):
         try:
@@ -73,14 +72,13 @@ class WebhookFacebookMessengerView(APIView):
             return HttpResponse(status=status.HTTP_200_OK)
 
         pagina = self._get_page_from_payload(payload, app_id)
-        app_secret = pagina.app_secret if pagina else None
-        if not verify_meta_webhook_signature(
-                request, app_secret, app_id, 'Facebook'):
-            return HttpResponse(status=status.HTTP_403_FORBIDDEN)
         if pagina is None:
             logger.warning(
-                "Webhook Facebook: no se encontro pagina activa app_id=%s", app_id)
-            return HttpResponse(status=status.HTTP_200_OK)
+                "Webhook Facebook Messenger: no se encontro pagina activa para app_id=%s", app_id)
+            return HttpResponse(status=status.HTTP_403_FORBIDDEN)
+        if not verify_meta_webhook_signature(
+                request, pagina.app_secret, app_id, 'Facebook'):
+            return HttpResponse(status=status.HTTP_403_FORBIDDEN)
 
         self.redis_stream.write_stream(
             pagina.get_stream_name, request.body, max_stream_length=100000)

@@ -8,7 +8,11 @@ from rest_framework.views import APIView
 
 from instagram_app.models import CuentaInstagram
 from ominicontacto_app.services.redis.redis_streams import RedisStreams
-from orquestador_app.meta_webhook_signature import verify_meta_webhook_signature
+from orquestador_app.meta_webhook_signature import (
+    build_webhook_plain_response,
+    verify_meta_webhook_challenge,
+    verify_meta_webhook_signature,
+)
 
 
 logger = logging.getLogger(__name__)
@@ -35,31 +39,30 @@ class WebhookInstagramView(APIView):
         return self._get_account(app_id)
 
     def get(self, request, app_id):
-        challenge = request.GET.get("hub.challenge", None)
         try:
-            mode = request.GET.get("hub.mode", None)
-            token = request.GET.get("hub.verify_token", None)
             account = self._get_account(app_id)
-            if mode == "subscribe" and account and token == account.verify_token:
-                if not account.validated:
-                    account.validated = True
-                    account.save(update_fields=["validated"])
-                return HttpResponse(challenge, status=status.HTTP_200_OK)
-            return HttpResponse(challenge, status=status.HTTP_403_FORBIDDEN)
+            expected_token = account.verify_token if account else None
+            response = verify_meta_webhook_challenge(
+                request, expected_token, app_id, 'Instagram'
+            )
+            if response.status_code == status.HTTP_200_OK and account and not account.validated:
+                account.validated = True
+                account.save(update_fields=["validated"])
+            return response
         except Exception as exception:
             logger.exception("Error en webhook Instagram: %s", exception)
-            return HttpResponse(challenge, status=status.HTTP_403_FORBIDDEN)
+            return build_webhook_plain_response('', status.HTTP_403_FORBIDDEN)
 
     def post(self, request, app_id):
         try:
             payload = json.loads(request.body.decode("utf-8"))
         except ValueError:
             logger.warning("Webhook Instagram: payload invalido app_id=%s", app_id)
-            return HttpResponse(status=status.HTTP_200_OK)
+            return HttpResponse(status=status.HTTP_403_FORBIDDEN)
         account = self._get_account_from_payload(payload, app_id)
         if account is None:
             logger.warning("Webhook Instagram: no se encontro cuenta para app_id=%s", app_id)
-            return HttpResponse(status=status.HTTP_200_OK)
+            return HttpResponse(status=status.HTTP_403_FORBIDDEN)
         if not verify_meta_webhook_signature(
                 request, account.app_secret, app_id, 'Instagram'):
             return HttpResponse(status=status.HTTP_403_FORBIDDEN)

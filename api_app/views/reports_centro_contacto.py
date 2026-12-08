@@ -42,6 +42,7 @@ from rest_framework.renderers import JSONRenderer
 from rest_framework.authentication import SessionAuthentication
 
 from api_app.authentication import ExpiringTokenAuthentication
+from api_app.views.permissions import TienePermisoOML
 
 from ominicontacto_app.models import Campana, Grupo, AgenteProfile, CalificacionCliente
 from ominicontacto_app.utiles import (
@@ -221,7 +222,8 @@ def _resolve_overflow_source_campaign(channel_data, destination_campaign_id):
             if not isinstance(hop, dict):
                 continue
             try:
-                to_id = int(hop.get('to_campaign_id')) if hop.get('to_campaign_id') is not None else None
+                to_campaign_id = hop.get('to_campaign_id')
+                to_id = int(to_campaign_id) if to_campaign_id is not None else None
             except (TypeError, ValueError):
                 to_id = None
             if to_id != dest_id:
@@ -378,7 +380,8 @@ def _obtener_overflows_entre_campanas_por_campana(
         if (
             destination_campaign_id is not None
             and (scope_set is None or destination_campaign_id in scope_set)
-            and (selected_campaigns_set is None or destination_campaign_id in selected_campaigns_set)
+            and (selected_campaigns_set is None
+                 or destination_campaign_id in selected_campaigns_set)
         ):
             overflow_in_counts[destination_campaign_id] += 1
 
@@ -682,7 +685,7 @@ OMNICHANNEL_CHART_COLORS = {
 
 
 def get_omnichannel_share_data(start_date=None, end_date=None, duracion_agente_min=None,
-                               duracion_bot_min=None):
+                               duracion_bot_min=None, allowed_campaigns=None):
     """
     Calcula la distribución de interacciones por canal (Voz, WhatsApp, Facebook, Email)
     en un rango de fechas para el gráfico Donut (Market Share Omnicanal).
@@ -690,6 +693,7 @@ def get_omnichannel_share_data(start_date=None, end_date=None, duracion_agente_m
     Si start_date o end_date son None, se usa el día actual (hoy) en timezone del servidor.
     - duracion_agente_min: si se indica (entero > 0), solo cuenta voz con agent_duration >= ese valor.  # noqa: E501
     - duracion_bot_min: si se indica (entero > 0), solo cuenta voz con bot_duration >= ese valor.
+    - allowed_campaigns: si se indica, restringe a interacciones de esas campañas.
     """
     hoy = fecha_local(timezone.now())
     if start_date is None:
@@ -706,29 +710,38 @@ def get_omnichannel_share_data(start_date=None, end_date=None, duracion_agente_m
     else:
         hasta = datetime_hora_maxima_dia(end_date)
 
-    count_voz = InteractionsSummary.objects.filter(
+    qs_voz = InteractionsSummary.objects.filter(
         channel_type='VOICE',
         start_time__gte=desde,
         start_time__lte=hasta,
     )
     if duracion_agente_min is not None:
-        count_voz = count_voz.filter(agent_duration__gte=duracion_agente_min)
+        qs_voz = qs_voz.filter(agent_duration__gte=duracion_agente_min)
     if duracion_bot_min is not None:
-        count_voz = count_voz.filter(bot_duration__gte=duracion_bot_min)
-    count_voz = count_voz.count()
-    count_whatsapp = ConversacionWhatsapp.objects.conversaciones_entrantes(
+        qs_voz = qs_voz.filter(bot_duration__gte=duracion_bot_min)
+    qs_whatsapp = ConversacionWhatsapp.objects.conversaciones_entrantes(
         desde, hasta
-    ).count()
-    count_facebook = InteractionsSummary.objects.filter(
+    )
+    qs_facebook = InteractionsSummary.objects.filter(
         channel_type__in=['FBMSN', 'FACEBOOK_MSN'],
         start_time__gte=desde,
         start_time__lte=hasta,
-    ).count()
-    count_email = InteractionsSummary.objects.filter(
+    )
+    qs_email = InteractionsSummary.objects.filter(
         channel_type='EMAIL',
         start_time__gte=desde,
         start_time__lte=hasta,
-    ).count()
+    )
+    if allowed_campaigns is not None:
+        qs_voz = qs_voz.filter(campaign_id__in=allowed_campaigns)
+        qs_whatsapp = qs_whatsapp.filter(campana_id__in=allowed_campaigns)
+        qs_facebook = qs_facebook.filter(campaign_id__in=allowed_campaigns)
+        qs_email = qs_email.filter(campaign_id__in=allowed_campaigns)
+
+    count_voz = qs_voz.count()
+    count_whatsapp = qs_whatsapp.count()
+    count_facebook = qs_facebook.count()
+    count_email = qs_email.count()
 
     total_volume = count_voz + count_whatsapp + count_facebook + count_email
     if total_volume > 0:
@@ -7172,6 +7185,32 @@ class ReporteCentroContactoFormView(FormView):
         return context
 
 
+def _resolve_allowed_campaigns_or_403(user, campaign_id=None):
+    """
+    Resuelve el conjunto de campañas permitidas para reportes API.
+    - Administrador: (None, None) (todas las campañas).
+    - Supervisor/Gerente/Referente: lista de IDs asignados; 403 si solicita campaign_id ajeno.
+    - Sin SupervisorProfile: 403.
+    """
+    if user.get_is_administrador():
+        return None, None
+    supervisor = user.get_supervisor_profile()
+    if supervisor is None:
+        return None, Response(
+            {'error': _('No autorizado.')},
+            status=status.HTTP_403_FORBIDDEN,
+        )
+    allowed_campaigns = list(
+        supervisor.campanas_asignadas_actuales().values_list('pk', flat=True)
+    )
+    if campaign_id is not None and campaign_id not in allowed_campaigns:
+        return None, Response(
+            {'error': _('No autorizado para consultar esta campaña.')},
+            status=status.HTTP_403_FORBIDDEN,
+        )
+    return allowed_campaigns, None
+
+
 class ReporteCentroContactoAPIView(APIView):
     """
     GET /api/reporte/centro_de_contacto/
@@ -7179,6 +7218,8 @@ class ReporteCentroContactoAPIView(APIView):
     Sin campaign_id: métricas globales (todas las campañas o solo las permitidas al usuario).
     Devuelve KPIs de rendimiento desde interactions_summary.
     """
+    permission_classes = (TienePermisoOML,)
+    authentication_classes = (SessionAuthentication,)
     renderer_classes = (JSONRenderer,)
     http_method_names = ['get']
 
@@ -7202,14 +7243,11 @@ class ReporteCentroContactoAPIView(APIView):
         start_date = parse_datetime(start_date_raw) if start_date_raw else None
         end_date = parse_datetime(end_date_raw) if end_date_raw else None
 
-        allowed_campaigns = None
-        if campaign_id is None:
-            if request.user.get_is_administrador():
-                allowed_campaigns = None
-            else:
-                supervisor = request.user.get_supervisor_profile()
-                campanas = supervisor.campanas_asignadas_actuales()
-                allowed_campaigns = list(campanas.values_list('pk', flat=True))
+        allowed_campaigns, err_response = _resolve_allowed_campaigns_or_403(
+            request.user, campaign_id=campaign_id
+        )
+        if err_response is not None:
+            return err_response
 
         payload = obtener_kpis_centro_contacto(
             campaign_id=campaign_id,
@@ -7225,15 +7263,37 @@ class ReporteCentroContactoAPIView(APIView):
 class GetOmnichannelShareDataView(APIView):
     """
     GET /api/reporte/omnichannel_share/
-    Parámetros opcionales: start_date, end_date (ISO date o datetime).
+    Parámetros opcionales: campaign_id, start_date, end_date (ISO date o datetime).
     Si no se envían, se usa el día actual (hoy).
     Devuelve JSON listo para Chart.js (donut): total_volume, chart_data, shares.
     """
+    permission_classes = (TienePermisoOML,)
+    authentication_classes = (SessionAuthentication,)
     renderer_classes = (JSONRenderer,)
     http_method_names = ['get']
 
     def get(self, request):
         from django.utils.dateparse import parse_datetime, parse_date
+
+        campaign_id_param = request.query_params.get('campaign_id')
+        if campaign_id_param is not None and campaign_id_param != '':
+            try:
+                campaign_id = int(campaign_id_param)
+            except (TypeError, ValueError):
+                return Response(
+                    {'error': 'campaign_id debe ser un entero'},
+                    status=status.HTTP_400_BAD_REQUEST
+                )
+        else:
+            campaign_id = None
+
+        allowed_campaigns, err_response = _resolve_allowed_campaigns_or_403(
+            request.user, campaign_id=campaign_id
+        )
+        if err_response is not None:
+            return err_response
+        if campaign_id is not None:
+            allowed_campaigns = [campaign_id]
 
         start_date_raw = request.query_params.get('start_date')
         end_date_raw = request.query_params.get('end_date')
@@ -7244,7 +7304,11 @@ class GetOmnichannelShareDataView(APIView):
         if end_date_raw:
             end_date = parse_datetime(end_date_raw) or parse_date(end_date_raw)
 
-        payload = get_omnichannel_share_data(start_date=start_date, end_date=end_date)
+        payload = get_omnichannel_share_data(
+            start_date=start_date,
+            end_date=end_date,
+            allowed_campaigns=allowed_campaigns,
+        )
         return Response(payload, status=status.HTTP_200_OK)
 
 
@@ -7382,9 +7446,9 @@ from reportes_app.services.exportacion_whatsapp_mensajes_por_mes_egresos_centro_
     KEY_TASK_TEMPLATE as KEY_TASK_TEMPLATE_WA_MSG_MES_EGRESOS,
     generar_csv_whatsapp_mensajes_por_mes_egresos_centro_contacto,
 )
+from reportes_app.services.tarea_exportacion import id_archivo, task_id_valido  # noqa: E402,E501
 from api_app.views.permissions import (  # noqa: E402,E501
     TienePermisoInteractionTransfersOGrabacionBuscar,
-    TienePermisoOML,
 )
 
 
@@ -7846,6 +7910,12 @@ def _parse_export_filters(request):
             {'error': _('Falta task_id')},
             status=status.HTTP_400_BAD_REQUEST
         )
+    task_id = str(task_id).strip()
+    if not task_id_valido(task_id):
+        return None, Response(
+            {'error': _('task_id inválido')},
+            status=status.HTTP_400_BAD_REQUEST
+        )
 
     desde_str = data.get('desde') or ''
     hasta_str = data.get('hasta') or ''
@@ -8030,12 +8100,12 @@ class ExportarCSVCanalidadesCentroContacto(ExportarCSVCentroContactoAPIView):
          customer_id, address_query, callid, hora_desde, hora_hasta, duracion_agente_min,
          duracion_bot_min) = parsed
 
-        key_task = KEY_TASK_TEMPLATE.format(task_id=task_id)
+        key_task = KEY_TASK_TEMPLATE.format(user_id=request.user.id, task_id=task_id)
         thread = threading.Thread(
             target=generar_csv_canalidades_centro_contacto,
             kwargs={
                 'key_task': key_task,
-                'task_id': task_id,
+                'task_id': id_archivo(request.user.id, task_id),
                 'start_date': desde,
                 'end_date': hasta,
                 'allowed_campaigns': allowed_campaigns,
@@ -8072,12 +8142,13 @@ class ExportarCSVCanalidadesEgresosCentroContacto(ExportarCSVCentroContactoAPIVi
          customer_id, address_query, callid, hora_desde, hora_hasta, duracion_agente_min,
          duracion_bot_min) = parsed
 
-        key_task = KEY_TASK_TEMPLATE_CANALIDADES_EGRESOS.format(task_id=task_id)
+        key_task = KEY_TASK_TEMPLATE_CANALIDADES_EGRESOS.format(
+            user_id=request.user.id, task_id=task_id)
         thread = threading.Thread(
             target=generar_csv_canalidades_egresos_centro_contacto,
             kwargs={
                 'key_task': key_task,
-                'task_id': task_id,
+                'task_id': id_archivo(request.user.id, task_id),
                 'start_date': desde,
                 'end_date': hasta,
                 'allowed_campaigns': allowed_campaigns,
@@ -8114,12 +8185,13 @@ class ExportarCSVCanalidadesPorHoraCentroContacto(ExportarCSVCentroContactoAPIVi
          customer_id, address_query, callid, hora_desde, hora_hasta, duracion_agente_min,
          duracion_bot_min) = parsed
 
-        key_task = KEY_TASK_TEMPLATE_CANALIDADES_POR_HORA.format(task_id=task_id)
+        key_task = KEY_TASK_TEMPLATE_CANALIDADES_POR_HORA.format(
+            user_id=request.user.id, task_id=task_id)
         thread = threading.Thread(
             target=generar_csv_canalidades_por_hora_centro_contacto,
             kwargs={
                 'key_task': key_task,
-                'task_id': task_id,
+                'task_id': id_archivo(request.user.id, task_id),
                 'start_date': desde,
                 'end_date': hasta,
                 'allowed_campaigns': allowed_campaigns,
@@ -8156,12 +8228,13 @@ class ExportarCSVCanalidadesPorHoraEgresosCentroContacto(ExportarCSVCentroContac
          customer_id, address_query, callid, hora_desde, hora_hasta, duracion_agente_min,
          duracion_bot_min) = parsed
 
-        key_task = KEY_TASK_TEMPLATE_CANALIDADES_POR_HORA_EGRESOS.format(task_id=task_id)
+        key_task = KEY_TASK_TEMPLATE_CANALIDADES_POR_HORA_EGRESOS.format(
+            user_id=request.user.id, task_id=task_id)
         thread = threading.Thread(
             target=generar_csv_canalidades_por_hora_egresos_centro_contacto,
             kwargs={
                 'key_task': key_task,
-                'task_id': task_id,
+                'task_id': id_archivo(request.user.id, task_id),
                 'start_date': desde,
                 'end_date': hasta,
                 'allowed_campaigns': allowed_campaigns,
@@ -8198,12 +8271,13 @@ class ExportarCSVCanalidadesPorDiaCentroContacto(ExportarCSVCentroContactoAPIVie
          customer_id, address_query, callid, hora_desde, hora_hasta, duracion_agente_min,
          duracion_bot_min) = parsed
 
-        key_task = KEY_TASK_TEMPLATE_CANALIDADES_POR_DIA.format(task_id=task_id)
+        key_task = KEY_TASK_TEMPLATE_CANALIDADES_POR_DIA.format(
+            user_id=request.user.id, task_id=task_id)
         thread = threading.Thread(
             target=generar_csv_canalidades_por_dia_centro_contacto,
             kwargs={
                 'key_task': key_task,
-                'task_id': task_id,
+                'task_id': id_archivo(request.user.id, task_id),
                 'start_date': desde,
                 'end_date': hasta,
                 'allowed_campaigns': allowed_campaigns,
@@ -8240,12 +8314,13 @@ class ExportarCSVCanalidadesPorDiaEgresosCentroContacto(ExportarCSVCentroContact
          customer_id, address_query, callid, hora_desde, hora_hasta, duracion_agente_min,
          duracion_bot_min) = parsed
 
-        key_task = KEY_TASK_TEMPLATE_CANALIDADES_POR_DIA_EGRESOS.format(task_id=task_id)
+        key_task = KEY_TASK_TEMPLATE_CANALIDADES_POR_DIA_EGRESOS.format(
+            user_id=request.user.id, task_id=task_id)
         thread = threading.Thread(
             target=generar_csv_canalidades_por_dia_egresos_centro_contacto,
             kwargs={
                 'key_task': key_task,
-                'task_id': task_id,
+                'task_id': id_archivo(request.user.id, task_id),
                 'start_date': desde,
                 'end_date': hasta,
                 'allowed_campaigns': allowed_campaigns,
@@ -8282,12 +8357,13 @@ class ExportarCSVCanalidadesPorMesCentroContacto(ExportarCSVCentroContactoAPIVie
          customer_id, address_query, callid, hora_desde, hora_hasta, duracion_agente_min,
          duracion_bot_min) = parsed
 
-        key_task = KEY_TASK_TEMPLATE_CANALIDADES_POR_MES.format(task_id=task_id)
+        key_task = KEY_TASK_TEMPLATE_CANALIDADES_POR_MES.format(
+            user_id=request.user.id, task_id=task_id)
         thread = threading.Thread(
             target=generar_csv_canalidades_por_mes_centro_contacto,
             kwargs={
                 'key_task': key_task,
-                'task_id': task_id,
+                'task_id': id_archivo(request.user.id, task_id),
                 'start_date': desde,
                 'end_date': hasta,
                 'allowed_campaigns': allowed_campaigns,
@@ -8324,12 +8400,13 @@ class ExportarCSVCanalidadesPorMesEgresosCentroContacto(ExportarCSVCentroContact
          customer_id, address_query, callid, hora_desde, hora_hasta, duracion_agente_min,
          duracion_bot_min) = parsed
 
-        key_task = KEY_TASK_TEMPLATE_CANALIDADES_POR_MES_EGRESOS.format(task_id=task_id)
+        key_task = KEY_TASK_TEMPLATE_CANALIDADES_POR_MES_EGRESOS.format(
+            user_id=request.user.id, task_id=task_id)
         thread = threading.Thread(
             target=generar_csv_canalidades_por_mes_egresos_centro_contacto,
             kwargs={
                 'key_task': key_task,
-                'task_id': task_id,
+                'task_id': id_archivo(request.user.id, task_id),
                 'start_date': desde,
                 'end_date': hasta,
                 'allowed_campaigns': allowed_campaigns,
@@ -8366,12 +8443,13 @@ class ExportarCSVLlamadasAtendidasCentroContacto(ExportarCSVCentroContactoAPIVie
          customer_id, address_query, callid, hora_desde, hora_hasta, duracion_agente_min,
          duracion_bot_min) = parsed
 
-        key_task = KEY_TASK_TEMPLATE_LLAMADAS_ATENDIDAS.format(task_id=task_id)
+        key_task = KEY_TASK_TEMPLATE_LLAMADAS_ATENDIDAS.format(
+            user_id=request.user.id, task_id=task_id)
         thread = threading.Thread(
             target=generar_csv_llamadas_atendidas_centro_contacto,
             kwargs={
                 'key_task': key_task,
-                'task_id': task_id,
+                'task_id': id_archivo(request.user.id, task_id),
                 'start_date': desde,
                 'end_date': hasta,
                 'allowed_campaigns': allowed_campaigns,
@@ -8412,12 +8490,13 @@ class ExportarCSVLlamadasAtendidasEgresosCentroContacto(ExportarCSVCentroContact
          customer_id, address_query, callid, hora_desde, hora_hasta, duracion_agente_min,
          duracion_bot_min) = parsed
 
-        key_task = KEY_TASK_TEMPLATE_LLAMADAS_ATENDIDAS_EGRESOS.format(task_id=task_id)
+        key_task = KEY_TASK_TEMPLATE_LLAMADAS_ATENDIDAS_EGRESOS.format(
+            user_id=request.user.id, task_id=task_id)
         thread = threading.Thread(
             target=generar_csv_llamadas_atendidas_egresos_centro_contacto,
             kwargs={
                 'key_task': key_task,
-                'task_id': task_id,
+                'task_id': id_archivo(request.user.id, task_id),
                 'start_date': desde,
                 'end_date': hasta,
                 'allowed_campaigns': allowed_campaigns,
@@ -8454,12 +8533,13 @@ class ExportarCSVLlamadasNoAtendidasCentroContacto(ExportarCSVCentroContactoAPIV
          customer_id, address_query, callid, hora_desde, hora_hasta, duracion_agente_min,
          duracion_bot_min) = parsed
 
-        key_task = KEY_TASK_TEMPLATE_LLAMADAS_NO_ATENDIDAS.format(task_id=task_id)
+        key_task = KEY_TASK_TEMPLATE_LLAMADAS_NO_ATENDIDAS.format(
+            user_id=request.user.id, task_id=task_id)
         thread = threading.Thread(
             target=generar_csv_llamadas_no_atendidas_centro_contacto,
             kwargs={
                 'key_task': key_task,
-                'task_id': task_id,
+                'task_id': id_archivo(request.user.id, task_id),
                 'start_date': desde,
                 'end_date': hasta,
                 'allowed_campaigns': allowed_campaigns,
@@ -8500,12 +8580,13 @@ class ExportarCSVLlamadasNoAtendidasEgresosCentroContacto(ExportarCSVCentroConta
          customer_id, address_query, callid, hora_desde, hora_hasta, duracion_agente_min,
          duracion_bot_min) = parsed
 
-        key_task = KEY_TASK_TEMPLATE_LLAMADAS_NO_ATENDIDAS_EGRESOS.format(task_id=task_id)
+        key_task = KEY_TASK_TEMPLATE_LLAMADAS_NO_ATENDIDAS_EGRESOS.format(
+            user_id=request.user.id, task_id=task_id)
         thread = threading.Thread(
             target=generar_csv_llamadas_no_atendidas_egresos_centro_contacto,
             kwargs={
                 'key_task': key_task,
-                'task_id': task_id,
+                'task_id': id_archivo(request.user.id, task_id),
                 'start_date': desde,
                 'end_date': hasta,
                 'allowed_campaigns': allowed_campaigns,
@@ -8542,12 +8623,12 @@ class ExportarCSVLlamadasVozCentroContacto(ExportarCSVCentroContactoAPIView):
          customer_id, address_query, callid, hora_desde, hora_hasta, duracion_agente_min,
          duracion_bot_min, visible_campaigns) = parsed
 
-        key_task = KEY_TASK_TEMPLATE_LLAMADAS_VOZ.format(task_id=task_id)
+        key_task = KEY_TASK_TEMPLATE_LLAMADAS_VOZ.format(user_id=request.user.id, task_id=task_id)
         thread = threading.Thread(
             target=generar_csv_llamadas_voz_centro_contacto,
             kwargs={
                 'key_task': key_task,
-                'task_id': task_id,
+                'task_id': id_archivo(request.user.id, task_id),
                 'start_date': desde,
                 'end_date': hasta,
                 'allowed_campaigns': allowed_campaigns,
@@ -8585,12 +8666,13 @@ class ExportarCSVLlamadasVozEgresosCentroContacto(ExportarCSVCentroContactoAPIVi
          customer_id, address_query, callid, hora_desde, hora_hasta, duracion_agente_min,
          duracion_bot_min) = parsed
 
-        key_task = KEY_TASK_TEMPLATE_LLAMADAS_VOZ_EGRESOS.format(task_id=task_id)
+        key_task = KEY_TASK_TEMPLATE_LLAMADAS_VOZ_EGRESOS.format(
+            user_id=request.user.id, task_id=task_id)
         thread = threading.Thread(
             target=generar_csv_llamadas_voz_egresos_centro_contacto,
             kwargs={
                 'key_task': key_task,
-                'task_id': task_id,
+                'task_id': id_archivo(request.user.id, task_id),
                 'start_date': desde,
                 'end_date': hasta,
                 'allowed_campaigns': allowed_campaigns,
@@ -8627,12 +8709,13 @@ class ExportarCSVLlamadasPorHoraCentroContacto(ExportarCSVCentroContactoAPIView)
          customer_id, address_query, callid, hora_desde, hora_hasta, duracion_agente_min,
          duracion_bot_min) = parsed
 
-        key_task = KEY_TASK_TEMPLATE_LLAMADAS_POR_HORA.format(task_id=task_id)
+        key_task = KEY_TASK_TEMPLATE_LLAMADAS_POR_HORA.format(
+            user_id=request.user.id, task_id=task_id)
         thread = threading.Thread(
             target=generar_csv_llamadas_por_hora_centro_contacto,
             kwargs={
                 'key_task': key_task,
-                'task_id': task_id,
+                'task_id': id_archivo(request.user.id, task_id),
                 'start_date': desde,
                 'end_date': hasta,
                 'allowed_campaigns': allowed_campaigns,
@@ -8669,12 +8752,13 @@ class ExportarCSVLlamadasPorHoraEgresosCentroContacto(ExportarCSVCentroContactoA
          customer_id, address_query, callid, hora_desde, hora_hasta, duracion_agente_min,
          duracion_bot_min) = parsed
 
-        key_task = KEY_TASK_TEMPLATE_LLAMADAS_POR_HORA_EGRESOS.format(task_id=task_id)
+        key_task = KEY_TASK_TEMPLATE_LLAMADAS_POR_HORA_EGRESOS.format(
+            user_id=request.user.id, task_id=task_id)
         thread = threading.Thread(
             target=generar_csv_llamadas_por_hora_egresos_centro_contacto,
             kwargs={
                 'key_task': key_task,
-                'task_id': task_id,
+                'task_id': id_archivo(request.user.id, task_id),
                 'start_date': desde,
                 'end_date': hasta,
                 'allowed_campaigns': allowed_campaigns,
@@ -8711,12 +8795,13 @@ class ExportarCSVLlamadasPorDiaCentroContacto(ExportarCSVCentroContactoAPIView):
          customer_id, address_query, callid, hora_desde, hora_hasta, duracion_agente_min,
          duracion_bot_min) = parsed
 
-        key_task = KEY_TASK_TEMPLATE_LLAMADAS_POR_DIA.format(task_id=task_id)
+        key_task = KEY_TASK_TEMPLATE_LLAMADAS_POR_DIA.format(
+            user_id=request.user.id, task_id=task_id)
         thread = threading.Thread(
             target=generar_csv_llamadas_por_dia_centro_contacto,
             kwargs={
                 'key_task': key_task,
-                'task_id': task_id,
+                'task_id': id_archivo(request.user.id, task_id),
                 'start_date': desde,
                 'end_date': hasta,
                 'allowed_campaigns': allowed_campaigns,
@@ -8753,12 +8838,13 @@ class ExportarCSVLlamadasPorDiaEgresosCentroContacto(ExportarCSVCentroContactoAP
          customer_id, address_query, callid, hora_desde, hora_hasta, duracion_agente_min,
          duracion_bot_min) = parsed
 
-        key_task = KEY_TASK_TEMPLATE_LLAMADAS_POR_DIA_EGRESOS.format(task_id=task_id)
+        key_task = KEY_TASK_TEMPLATE_LLAMADAS_POR_DIA_EGRESOS.format(
+            user_id=request.user.id, task_id=task_id)
         thread = threading.Thread(
             target=generar_csv_llamadas_por_dia_egresos_centro_contacto,
             kwargs={
                 'key_task': key_task,
-                'task_id': task_id,
+                'task_id': id_archivo(request.user.id, task_id),
                 'start_date': desde,
                 'end_date': hasta,
                 'allowed_campaigns': allowed_campaigns,
@@ -8795,12 +8881,13 @@ class ExportarCSVLlamadasPorMesCentroContacto(ExportarCSVCentroContactoAPIView):
          customer_id, address_query, callid, hora_desde, hora_hasta, duracion_agente_min,
          duracion_bot_min) = parsed
 
-        key_task = KEY_TASK_TEMPLATE_LLAMADAS_POR_MES.format(task_id=task_id)
+        key_task = KEY_TASK_TEMPLATE_LLAMADAS_POR_MES.format(
+            user_id=request.user.id, task_id=task_id)
         thread = threading.Thread(
             target=generar_csv_llamadas_por_mes_centro_contacto,
             kwargs={
                 'key_task': key_task,
-                'task_id': task_id,
+                'task_id': id_archivo(request.user.id, task_id),
                 'start_date': desde,
                 'end_date': hasta,
                 'allowed_campaigns': allowed_campaigns,
@@ -8837,12 +8924,13 @@ class ExportarCSVLlamadasPorMesEgresosCentroContacto(ExportarCSVCentroContactoAP
          customer_id, address_query, callid, hora_desde, hora_hasta, duracion_agente_min,
          duracion_bot_min) = parsed
 
-        key_task = KEY_TASK_TEMPLATE_LLAMADAS_POR_MES_EGRESOS.format(task_id=task_id)
+        key_task = KEY_TASK_TEMPLATE_LLAMADAS_POR_MES_EGRESOS.format(
+            user_id=request.user.id, task_id=task_id)
         thread = threading.Thread(
             target=generar_csv_llamadas_por_mes_egresos_centro_contacto,
             kwargs={
                 'key_task': key_task,
-                'task_id': task_id,
+                'task_id': id_archivo(request.user.id, task_id),
                 'start_date': desde,
                 'end_date': hasta,
                 'allowed_campaigns': allowed_campaigns,
@@ -8879,12 +8967,12 @@ class ExportarCSVConversacionesRespondidasCentroContacto(ExportarCSVCentroContac
          customer_id, address_query, callid, hora_desde, hora_hasta, duracion_agente_min,
          duracion_bot_min) = parsed
 
-        key_task = KEY_TASK_TEMPLATE_CONV_RESP.format(task_id=task_id)
+        key_task = KEY_TASK_TEMPLATE_CONV_RESP.format(user_id=request.user.id, task_id=task_id)
         thread = threading.Thread(
             target=generar_csv_conversaciones_respondidas_centro_contacto,
             kwargs={
                 'key_task': key_task,
-                'task_id': task_id,
+                'task_id': id_archivo(request.user.id, task_id),
                 'start_date': desde,
                 'end_date': hasta,
                 'allowed_campaigns': allowed_campaigns,
@@ -8921,12 +9009,13 @@ class ExportarCSVConversacionesRespondidasEgresosCentroContacto(ExportarCSVCentr
          customer_id, address_query, callid, hora_desde, hora_hasta, duracion_agente_min,
          duracion_bot_min) = parsed
 
-        key_task = KEY_TASK_TEMPLATE_CONV_RESP_EGRESOS.format(task_id=task_id)
+        key_task = KEY_TASK_TEMPLATE_CONV_RESP_EGRESOS.format(
+            user_id=request.user.id, task_id=task_id)
         thread = threading.Thread(
             target=generar_csv_conversaciones_respondidas_egresos_centro_contacto,
             kwargs={
                 'key_task': key_task,
-                'task_id': task_id,
+                'task_id': id_archivo(request.user.id, task_id),
                 'start_date': desde,
                 'end_date': hasta,
                 'allowed_campaigns': allowed_campaigns,
@@ -8963,12 +9052,12 @@ class ExportarCSVConversacionesNoRespondidasCentroContacto(ExportarCSVCentroCont
          customer_id, address_query, callid, hora_desde, hora_hasta, duracion_agente_min,
          duracion_bot_min) = parsed
 
-        key_task = KEY_TASK_TEMPLATE_CONV_NO_RESP.format(task_id=task_id)
+        key_task = KEY_TASK_TEMPLATE_CONV_NO_RESP.format(user_id=request.user.id, task_id=task_id)
         thread = threading.Thread(
             target=generar_csv_conversaciones_no_respondidas_centro_contacto,
             kwargs={
                 'key_task': key_task,
-                'task_id': task_id,
+                'task_id': id_archivo(request.user.id, task_id),
                 'start_date': desde,
                 'end_date': hasta,
                 'allowed_campaigns': allowed_campaigns,
@@ -9005,12 +9094,13 @@ class ExportarCSVConversacionesNoRespondidasEgresosCentroContacto(ExportarCSVCen
          customer_id, address_query, callid, hora_desde, hora_hasta, duracion_agente_min,
          duracion_bot_min) = parsed
 
-        key_task = KEY_TASK_TEMPLATE_CONV_NO_RESP_EGRESOS.format(task_id=task_id)
+        key_task = KEY_TASK_TEMPLATE_CONV_NO_RESP_EGRESOS.format(
+            user_id=request.user.id, task_id=task_id)
         thread = threading.Thread(
             target=generar_csv_conversaciones_no_respondidas_egresos_centro_contacto,
             kwargs={
                 'key_task': key_task,
-                'task_id': task_id,
+                'task_id': id_archivo(request.user.id, task_id),
                 'start_date': desde,
                 'end_date': hasta,
                 'allowed_campaigns': allowed_campaigns,
@@ -9047,12 +9137,12 @@ class ExportarCSVWhatsappMensajesPorHoraCentroContacto(ExportarCSVCentroContacto
          customer_id, address_query, callid, hora_desde, hora_hasta, duracion_agente_min,
          duracion_bot_min) = parsed
 
-        key_task = KEY_TASK_TEMPLATE_WA_MSG_HORA.format(task_id=task_id)
+        key_task = KEY_TASK_TEMPLATE_WA_MSG_HORA.format(user_id=request.user.id, task_id=task_id)
         thread = threading.Thread(
             target=generar_csv_whatsapp_mensajes_por_hora,
             kwargs={
                 'key_task': key_task,
-                'task_id': task_id,
+                'task_id': id_archivo(request.user.id, task_id),
                 'start_date': desde,
                 'end_date': hasta,
                 'allowed_campaigns': allowed_campaigns,
@@ -9088,12 +9178,13 @@ class ExportarCSVWhatsappMensajesPorHoraEgresosCentroContacto(ExportarCSVCentroC
          customer_id, address_query, callid, hora_desde, hora_hasta, duracion_agente_min,
          duracion_bot_min) = parsed
 
-        key_task = KEY_TASK_TEMPLATE_WA_MSG_HORA_EGRESOS.format(task_id=task_id)
+        key_task = KEY_TASK_TEMPLATE_WA_MSG_HORA_EGRESOS.format(
+            user_id=request.user.id, task_id=task_id)
         thread = threading.Thread(
             target=generar_csv_whatsapp_mensajes_por_hora_egresos_centro_contacto,
             kwargs={
                 'key_task': key_task,
-                'task_id': task_id,
+                'task_id': id_archivo(request.user.id, task_id),
                 'start_date': desde,
                 'end_date': hasta,
                 'allowed_campaigns': allowed_campaigns,
@@ -9129,12 +9220,12 @@ class ExportarCSVWhatsappMensajesPorCampanaCentroContacto(ExportarCSVCentroConta
          customer_id, address_query, callid, hora_desde, hora_hasta, duracion_agente_min,
          duracion_bot_min) = parsed
 
-        key_task = KEY_TASK_TEMPLATE_WA_MSG_CAMPANA.format(task_id=task_id)
+        key_task = KEY_TASK_TEMPLATE_WA_MSG_CAMPANA.format(user_id=request.user.id, task_id=task_id)
         thread = threading.Thread(
             target=generar_csv_whatsapp_mensajes_por_campana,
             kwargs={
                 'key_task': key_task,
-                'task_id': task_id,
+                'task_id': id_archivo(request.user.id, task_id),
                 'start_date': desde,
                 'end_date': hasta,
                 'allowed_campaigns': allowed_campaigns,
@@ -9170,12 +9261,13 @@ class ExportarCSVWhatsappMensajesPorCampanaEgresosCentroContacto(ExportarCSVCent
          customer_id, address_query, callid, hora_desde, hora_hasta, duracion_agente_min,
          duracion_bot_min) = parsed
 
-        key_task = KEY_TASK_TEMPLATE_WA_MSG_CAMPANA_EGRESOS.format(task_id=task_id)
+        key_task = KEY_TASK_TEMPLATE_WA_MSG_CAMPANA_EGRESOS.format(
+            user_id=request.user.id, task_id=task_id)
         thread = threading.Thread(
             target=generar_csv_whatsapp_mensajes_por_campana_egresos_centro_contacto,
             kwargs={
                 'key_task': key_task,
-                'task_id': task_id,
+                'task_id': id_archivo(request.user.id, task_id),
                 'start_date': desde,
                 'end_date': hasta,
                 'allowed_campaigns': allowed_campaigns,
@@ -9212,12 +9304,12 @@ class ExportarCSVWhatsappMensajesPorDiaCentroContacto(ExportarCSVCentroContactoA
          customer_id, address_query, callid, hora_desde, hora_hasta, duracion_agente_min,
          duracion_bot_min) = parsed
 
-        key_task = KEY_TASK_TEMPLATE_WA_MSG_DIA.format(task_id=task_id)
+        key_task = KEY_TASK_TEMPLATE_WA_MSG_DIA.format(user_id=request.user.id, task_id=task_id)
         thread = threading.Thread(
             target=generar_csv_whatsapp_mensajes_por_dia,
             kwargs={
                 'key_task': key_task,
-                'task_id': task_id,
+                'task_id': id_archivo(request.user.id, task_id),
                 'start_date': desde,
                 'end_date': hasta,
                 'allowed_campaigns': allowed_campaigns,
@@ -9253,12 +9345,13 @@ class ExportarCSVWhatsappMensajesPorDiaEgresosCentroContacto(ExportarCSVCentroCo
          customer_id, address_query, callid, hora_desde, hora_hasta, duracion_agente_min,
          duracion_bot_min) = parsed
 
-        key_task = KEY_TASK_TEMPLATE_WA_MSG_DIA_EGRESOS.format(task_id=task_id)
+        key_task = KEY_TASK_TEMPLATE_WA_MSG_DIA_EGRESOS.format(
+            user_id=request.user.id, task_id=task_id)
         thread = threading.Thread(
             target=generar_csv_whatsapp_mensajes_por_dia_egresos_centro_contacto,
             kwargs={
                 'key_task': key_task,
-                'task_id': task_id,
+                'task_id': id_archivo(request.user.id, task_id),
                 'start_date': desde,
                 'end_date': hasta,
                 'allowed_campaigns': allowed_campaigns,
@@ -9294,12 +9387,12 @@ class ExportarCSVWhatsappMensajesPorMesCentroContacto(ExportarCSVCentroContactoA
          customer_id, address_query, callid, hora_desde, hora_hasta, duracion_agente_min,
          duracion_bot_min) = parsed
 
-        key_task = KEY_TASK_TEMPLATE_WA_MSG_MES.format(task_id=task_id)
+        key_task = KEY_TASK_TEMPLATE_WA_MSG_MES.format(user_id=request.user.id, task_id=task_id)
         thread = threading.Thread(
             target=generar_csv_whatsapp_mensajes_por_mes,
             kwargs={
                 'key_task': key_task,
-                'task_id': task_id,
+                'task_id': id_archivo(request.user.id, task_id),
                 'start_date': desde,
                 'end_date': hasta,
                 'allowed_campaigns': allowed_campaigns,
@@ -9335,12 +9428,13 @@ class ExportarCSVWhatsappMensajesPorMesEgresosCentroContacto(ExportarCSVCentroCo
          customer_id, address_query, callid, hora_desde, hora_hasta, duracion_agente_min,
          duracion_bot_min) = parsed
 
-        key_task = KEY_TASK_TEMPLATE_WA_MSG_MES_EGRESOS.format(task_id=task_id)
+        key_task = KEY_TASK_TEMPLATE_WA_MSG_MES_EGRESOS.format(
+            user_id=request.user.id, task_id=task_id)
         thread = threading.Thread(
             target=generar_csv_whatsapp_mensajes_por_mes_egresos_centro_contacto,
             kwargs={
                 'key_task': key_task,
-                'task_id': task_id,
+                'task_id': id_archivo(request.user.id, task_id),
                 'start_date': desde,
                 'end_date': hasta,
                 'allowed_campaigns': allowed_campaigns,

@@ -33,12 +33,13 @@ from django.conf import settings
 from django.utils import timezone
 from django.utils.encoding import force_str
 from django.utils.translation import gettext as _
+from ominicontacto_app.services.redis.connection import create_redis_connection
 
 logger = logging.getLogger(__name__)
 
 DIRECTORIO_REPORTE = 'reporte_centro_contacto'
 PREFIJO_ARCHIVO = 'llamadas_atendidas'
-KEY_TASK_TEMPLATE = 'OML:STATUS_CSV_REPORT:LLAMADAS_ATENDIDAS_CC:cc:{task_id}'
+KEY_TASK_TEMPLATE = 'OML:STATUS_CSV_REPORT:LLAMADAS_ATENDIDAS_CC:{user_id}:{task_id}'
 
 
 def _to_str(value):
@@ -82,15 +83,11 @@ def generar_csv_llamadas_atendidas_centro_contacto(
 ):
     """
     Genera el archivo CSV del Listado de llamadas atendidas (Ingresos/Voz) y publica
-    progreso en Redis (0 y 100). key_task debe ser OML:STATUS_CSV_REPORT:LLAMADAS_ATENDIDAS_CC:cc:{task_id}.  # noqa: E501
+    progreso en Redis (0 y 100). key_task debe ser OML:STATUS_CSV_REPORT:LLAMADAS_ATENDIDAS_CC:{user_id}:{task_id}.  # noqa: E501
     """
     from api_app.views.reports_centro_contacto import obtener_listado_llamadas_atendidas
 
-    redis_conn = redis.Redis(
-        host=settings.REDIS_HOSTNAME,
-        port=settings.CONSTANCE_REDIS_CONNECTION['port'],
-        decode_responses=True,
-    )
+    redis_conn = create_redis_connection()
 
     try:
         redis_conn.publish(key_task, 0)

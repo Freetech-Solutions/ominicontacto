@@ -46,7 +46,7 @@
 <script type="text/javascript" src="{% static 'ominicontacto/JS/ext/select2.min.js' %}"></script>
 {% get_current_language as LANGUAGE_CODE %}
 <input type="hidden" value="{{ LANGUAGE_CODE }}" id="languageCode">
-<script type="text/javascript" src="{% static 'reportes_app/JS/reporte_centro_contacto.js' %}"></script>
+<script type="text/javascript" src="{% static 'reportes_app/JS/reporte_centro_contacto.js' %}?v=ws-auth-1"></script>
 {% endblock %}
 
 {% block content %}
@@ -539,6 +539,7 @@
                                 <h2 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">{% trans 'Canalidades por campaña' %}</h2>
                                 <div class="mb-3 d-flex flex-wrap align-items-center">
                                     <input type="hidden" id="csv_canalidades_task_id" value="">
+                                    <input type="hidden" id="csv_ws_user_id" value="{{ request.user.id }}">
                                     <input type="hidden" id="csv_canalidades_api_export_url" value="{% url 'api_exportar_csv_canalidades_centro_contacto' %}">
                                     <input type="hidden" id="csv_canalidades_download_url_prefix" value="{% url 'reporte_centro_de_contacto_descargar_canalidades_csv' 'TASKID' %}">
                                     <input type="button" class="btn btn-outline-primary btn-sm mr-2" id="csvCanalidadesDescarga" value="{% trans 'Generar reporte Canalidades por campaña (CSV)' %}">

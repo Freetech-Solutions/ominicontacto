@@ -18,10 +18,9 @@
 
 from django.conf import settings
 from django.urls import include, re_path, path
-from django.views.static import serve
 from django.contrib.auth.decorators import login_required
 
-from api_app.views.media import SignedWhatsappMediaView
+from api_app.views.media import AuthenticatedMediaServeView, SignedWhatsappMediaView
 from ominicontacto_app import (
     views_base_de_datos_contacto, views_contacto, views_campana_creacion,
     views_grabacion, views_calificacion, views_formulario, views_agente,
@@ -1005,7 +1004,15 @@ urlpatterns += [
         name='signed_whatsapp_media',
     ),
 ]
-urlpatterns += [re_path(r'^media/(?P<path>.*)$', serve, {'document_root': settings.MEDIA_ROOT}), ]
+# MEDIA_ROOT: solo usuarios autenticados. WhatsApp firmado va por la ruta de arriba;
+# AuthenticatedMediaServeView también reenvía variantes (./, ..) a la vista firmada.
+urlpatterns += [
+    re_path(
+        r'^media/(?P<path>.*)$',
+        AuthenticatedMediaServeView.as_view(),
+        name='media_serve',
+    ),
+]
 
 if settings.DEBUG:
     #     # static files (images, css, javascript, etc.)

@@ -24,6 +24,7 @@ class ExportCSVAgentsActivityV2ListadoAPITest(OMLBaseTest):
     def setUp(self):
         super(ExportCSVAgentsActivityV2ListadoAPITest, self).setUp()
         admin = self.crear_administrador(username='admin_export_agents_activity_v2')
+        self.admin = admin
         self.client.login(username=admin.username, password=PASSWORD)
         self.url = reverse('api_exportar_csv_agents_activity_v2_listado')
 
@@ -69,9 +70,11 @@ class ExportCSVAgentsActivityV2ListadoAPITest(OMLBaseTest):
         thread_kwargs = mock_thread.call_args[1].get('kwargs')
         self.assertEqual(
             thread_kwargs.get('key_task'),
-            'OML:STATUS_CSV_REPORT:AGENTS_ACTIVITY_LISTADO:cc:{0}'.format(task_id),
+            'OML:STATUS_CSV_REPORT:AGENTS_ACTIVITY_LISTADO:{0}:{1}'.format(
+                self.admin.id, task_id),
         )
-        self.assertEqual(thread_kwargs.get('task_id'), task_id)
+        # El archivo queda separado por usuario: <prefijo>_<user_id>_<task_id>.csv
+        self.assertEqual(thread_kwargs.get('task_id'), '{0}_{1}'.format(self.admin.id, task_id))
         self.assertEqual(
             thread_kwargs.get('allowed_agent_ids'),
             sorted([self.agent_visible_a.id, self.agent_visible_b.id]),
@@ -89,6 +92,20 @@ class ExportCSVAgentsActivityV2ListadoAPITest(OMLBaseTest):
         self.assertEqual(response.status_code, 400)
         body = json.loads(response.content.decode('utf-8'))
         self.assertIn('task_id', body.get('error', ''))
+
+    @patch('api_app.views.permissions.TienePermisoOML.has_permission', return_value=True)
+    @patch('api_app.views.reports_agent_activity_v2.threading.Thread')
+    def test_task_id_invalido_retorna_400(self, mock_thread, _mock_permission):
+        for task_id in ('../x', 'a/b', 'a' * 65, 'con espacio'):
+            response = self._post({
+                'task_id': task_id,
+                'desde': '01/02/2025',
+                'hasta': '01/02/2025',
+                'agente': ['__all_agents__'],
+                'grupo_agente': ['__all_groups__'],
+            })
+            self.assertEqual(response.status_code, 400, task_id)
+        mock_thread.assert_not_called()
 
     @patch('api_app.views.permissions.TienePermisoOML.has_permission', return_value=True)
     def test_rango_mayor_a_31_dias_retorna_400(self, _mock_permission):

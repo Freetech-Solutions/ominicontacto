@@ -26,6 +26,7 @@ from babel.dates import format_date
 from .. import models
 from ..crypter import decrypt
 from ..vendor.aioimaplib import IMAP4
+from ..vendor.aioimaplib import IMAP4ClientProtocol
 from ..vendor.aioimaplib import IMAP4_SSL
 from ..vendor.aioimaplib import STOP_WAIT_SERVER_PUSH
 from ._utils import AUTH_BASIC
@@ -33,6 +34,7 @@ from ._utils import AUTH_XOAUTH2
 from ._utils import PROTOCOL_IMAP
 from ._utils import PROTOCOL_IMAP_WITH_SSL
 from ._utils import PROTOCOL_IMAP_WITH_TLS
+from .safe_net import resolve_safe_endpoints_async
 
 log = logging.getLogger(__name__)
 
@@ -48,6 +50,41 @@ except ImportError:
         return iter(lambda: tuple(islice(iterable, size)), tuple())
 
 
+class SafeAsyncIMAP4_SSL(IMAP4_SSL):
+    """IMAP4_SSL asíncrono que conecta directo a la IP validada preservando SNI."""
+
+    def __init__(
+        self,
+        host: str,
+        port: int,
+        *,
+        connect_ip: str,
+        family: int = 0,
+        loop: asyncio.AbstractEventLoop = None,
+        timeout: float = IMAP4.TIMEOUT_SECONDS,
+        ssl_context: ssl.SSLContext = None,
+    ):
+        self._connect_ip = connect_ip
+        self._connect_family = family
+        super().__init__(host, port, loop=loop, timeout=timeout, ssl_context=ssl_context)
+
+    def create_client(self, host, port, loop, conn_lost_cb=None, ssl_context=None) -> None:
+        if ssl_context is None:
+            ssl_context = ssl.create_default_context(ssl.Purpose.SERVER_AUTH)
+        local_loop = loop if loop is not None else asyncio.get_running_loop()
+        self.protocol = IMAP4ClientProtocol(local_loop, conn_lost_cb)
+        self._client_task = local_loop.create_task(
+            local_loop.create_connection(
+                lambda: self.protocol,
+                self._connect_ip,
+                port,
+                ssl=ssl_context,
+                server_hostname=host,
+                family=self._connect_family,
+            )
+        )
+
+
 async def client(account: "models.Account", **kwargs) -> IMAP4:
     host = account.settings["inbound"]["host"]
     port = account.settings["inbound"]["port"]
@@ -55,12 +92,22 @@ async def client(account: "models.Account", **kwargs) -> IMAP4:
     if protocol == PROTOCOL_IMAP:
         raise ValueError(f"Unhandled protocol={protocol!r}")
     elif protocol == PROTOCOL_IMAP_WITH_SSL:
+        resultados = await resolve_safe_endpoints_async(host, port)
+        family, _socktype, _proto, _canonname, sockaddr = resultados[0]
+        connect_ip = sockaddr[0].split("%")[0]
         ssl_context = ssl.create_default_context(ssl.Purpose.SERVER_AUTH)
         ssl_check_hostname = account.settings["inbound"].get("ssl_check_hostname")
         if ssl_check_hostname is not None:
             ssl_context.check_hostname = ssl_check_hostname
         timeout = account.settings["inbound"].get("timeout", kwargs.get("timeout", TIMEOUT))
-        client = IMAP4_SSL(host, port, ssl_context=ssl_context, timeout=timeout)
+        client = SafeAsyncIMAP4_SSL(
+            host,
+            port,
+            connect_ip=connect_ip,
+            family=family,
+            ssl_context=ssl_context,
+            timeout=timeout,
+        )
         await client.wait_hello_from_server()
     elif protocol == PROTOCOL_IMAP_WITH_TLS:
         raise ValueError(f"Unhandled protocol={protocol!r}")

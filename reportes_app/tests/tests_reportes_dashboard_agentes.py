@@ -27,8 +27,9 @@ from unittest.mock import patch, MagicMock
 
 from django.db import connection
 from django.db import connections
-from django.utils.timezone import now, timedelta
+from django.utils.timezone import now, localtime, timedelta
 
+from ominicontacto_app.utiles import datetime_hora_minima_dia
 from ominicontacto_app.tests.utiles import OMLBaseTest
 from ominicontacto_app.tests.factories import (CampanaFactory, UserFactory, PausaFactory)
 from ominicontacto_app.models import Campana, Pausa
@@ -123,6 +124,11 @@ class DashboardAgenteTests(OMLBaseTest):
             updated_at=end_time,
         )
 
+    def _inicio_del_dia(self):
+        # El reporte solo abarca el día actual: anclar los logs al inicio del día evita que
+        # caigan en el día siguiente si el test corre cerca de la medianoche.
+        return datetime_hora_minima_dia(localtime(now()).date()) + timedelta(minutes=1)
+
     def test_se_muestran_estadisticas_del_dia_actual(self):
         ayer = now() - timedelta(days=1)
         self._create_interaction('call-ayer', '35100001111', end_time=ayer)
@@ -150,7 +156,7 @@ class DashboardAgenteTests(OMLBaseTest):
 
     def test_se_muestra_el_tiempo_de_sesion_correctamente(self):
         horas_sesion = 1
-        tiempo_inicial = now()
+        tiempo_inicial = self._inicio_del_dia()
         tiempo_removemember_1 = tiempo_inicial + timedelta(microseconds=20000)
         tiempo_addmember = tiempo_removemember_1 + timedelta(microseconds=3000)
         tiempo_removemember_2 = tiempo_addmember + timedelta(hours=horas_sesion)
@@ -168,7 +174,7 @@ class DashboardAgenteTests(OMLBaseTest):
 
     def test_se_muestran_los_tiempos_de_pausa_correctamente(self):
         horas_sesion = 1
-        tiempo_inicial = now()
+        tiempo_inicial = self._inicio_del_dia()
         pausa1 = PausaFactory(tipo=Pausa.TIPO_PRODUCTIVA)
         pausa2 = PausaFactory(tipo=Pausa.TIPO_RECREATIVA)
         tiempo_addmember = tiempo_inicial + timedelta(microseconds=3000)

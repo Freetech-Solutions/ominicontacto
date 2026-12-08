@@ -372,7 +372,7 @@
             $csvDescargaLink.addClass('hidden');
             $barraCSV.removeClass('hidden').find('.progress-bar').width('0%').text('0%');
 
-            var wsPath = '/consumers/reporte_grafico_campana/agents_activity_listado/cc/' + taskId;
+            var wsPath = '/consumers/reporte_grafico_campana/agents_activity_listado/' + $('#csv_ws_user_id').val() + '/' + taskId;
             if (window.location.protocol === 'https:') {
                 wsPath = 'wss://' + window.location.host + wsPath;
             } else {

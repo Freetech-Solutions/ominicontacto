@@ -24,7 +24,6 @@ import sys
 from django.core.management.base import BaseCommand
 
 from ominicontacto_app.services.dialer import wombat_habilitado
-from ominicontacto_app.services.redis.connection import create_redis_connection
 from ominicontacto_app.services.redis.event_stream_consumer import (
     EventStreamConsumer,
     create_async_redis,
@@ -36,6 +35,7 @@ from ominicontacto_app.services.redis.redis_streams import (
     STREAM_DISPOSITIONEVENTS,
 )
 from supervision_app.services.events_management import SupervisionEventManager
+from ominicontacto_app.services.redis.connection import create_redis_connection
 
 logger = logging.getLogger(__name__)
 

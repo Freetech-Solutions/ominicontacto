@@ -32,8 +32,8 @@ import socket
 import threading
 import time
 import uuid
-
 from ominicontacto_app.services.redis.connection import create_redis_connection
+
 
 logger = logging.getLogger(__name__)
 

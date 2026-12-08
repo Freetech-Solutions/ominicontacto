@@ -26,6 +26,7 @@ from rest_framework.views import APIView
 from rest_framework.permissions import AllowAny
 from whatsapp_app.models import Linea, ConfiguracionProveedor
 from ominicontacto_app.services.redis.redis_streams import RedisStreams
+from orquestador_app.meta_webhook_signature import build_webhook_plain_response
 
 logger = logging.getLogger(__name__)
 
@@ -49,29 +50,33 @@ class WebhookGupshupView(APIView):
 
     def _verify_signature(self, request, linea):
         """
-        Gupshup puede firmar webhooks con el header 'X-Gupshup-Signature'.
-        Si la linea tiene configurado 'app_secret' se valida esa firma.
-        Se mantiene compatibilidad hacia atras con 'webhook_secret'
-        para configuraciones previas. Si no hay secreto configurado,
-        se permite el request (se recomienda complementar con
-        IP whitelisting de los rangos de Gupshup).
+        Valida la firma HMAC-SHA256 enviada por Gupshup en 'X-Gupshup-Signature'.
+        Se usa 'app_secret' de la línea (con fallback a 'webhook_secret' por
+        compatibilidad). Fail-closed: si la línea no existe o no tiene secreto
+        configurado, se rechaza el request.
         """
-        webhook_secret = ''
-        if linea:
-            webhook_secret = (
-                linea.configuracion.get('app_secret')
-                or linea.configuracion.get('webhook_secret')
-                or ''
+        if not linea or not isinstance(linea.configuracion, dict):
+            return False
+
+        webhook_secret = (
+            linea.configuracion.get('app_secret')
+            or linea.configuracion.get('webhook_secret')
+            or ''
+        )
+        if not isinstance(webhook_secret, str) or not webhook_secret.strip():
+            logger.warning(
+                "Webhook Gupshup (app_id=%s): no hay app_secret/webhook_secret configurado. "
+                "Se rechaza el request.",
+                linea.configuracion.get('app_id', 'desconocido')
             )
-        if not webhook_secret:
-            return True
+            return False
 
         signature_header = request.headers.get('X-Gupshup-Signature', '')
         if not signature_header:
             logger.warning(
                 "Webhook Gupshup (app_id=%s): request sin header "
                 "X-Gupshup-Signature.",
-                linea.configuracion.get('app_id') if linea else 'desconocido'
+                linea.configuracion.get('app_id', 'desconocido')
             )
             return False
 
@@ -81,27 +86,31 @@ class WebhookGupshupView(APIView):
             hashlib.sha256
         ).hexdigest()
 
-        if not hmac.compare_digest(signature_header, expected):
+        provided = signature_header.strip()
+        if provided.startswith('sha256='):
+            provided = provided[len('sha256='):]
+
+        if not hmac.compare_digest(provided, expected):
             logger.warning(
                 "Webhook Gupshup (app_id=%s): firma invalida. "
                 "Posible solicitud no autorizada.",
-                linea.configuracion.get('app_id') if linea else 'desconocido'
+                linea.configuracion.get('app_id', 'desconocido')
             )
             return False
 
         return True
 
     def get(self, request, identificador):
-        return HttpResponse("OK", status=status.HTTP_200_OK)
+        return build_webhook_plain_response("OK", status.HTTP_200_OK)
 
     def post(self, request, identificador):
         linea = self._get_linea(identificador)
-        if not self._verify_signature(request, linea):
-            return HttpResponse(status=status.HTTP_403_FORBIDDEN)
         if linea is None:
             logger.warning(
                 "Webhook Gupshup: no se encontro Linea para app_id=%s", identificador)
-            return HttpResponse(status=status.HTTP_200_OK)
+            return HttpResponse(status=status.HTTP_403_FORBIDDEN)
+        if not self._verify_signature(request, linea):
+            return HttpResponse(status=status.HTTP_403_FORBIDDEN)
 
         self.redis_stream.write_stream(
             linea.get_stream_name,

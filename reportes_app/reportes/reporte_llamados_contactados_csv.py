@@ -45,6 +45,7 @@ from ominicontacto_app.services.estadisticas_campana import EstadisticasBaseCamp
 from ominicontacto_app.services.estadisticas_campana_v2 import EstadisticasServiceV2
 
 from reportes_app.models import LlamadaResumen
+from ominicontacto_app.services.redis.connection import create_redis_connection
 
 logger = logging.getLogger(__name__)
 
@@ -88,11 +89,22 @@ NO_CONECTADO_DESCRIPCION = {
 
 class ReporteCSV:
 
-    redis_connection = redis.Redis(
-        host=settings.REDIS_HOSTNAME,
-        # FIXME: debería existir un setting para REDIS_PORT
-        port=settings.CONSTANCE_REDIS_CONNECTION['port'],
-        decode_responses=True)
+    redis_connection = create_redis_connection()
+
+    @classmethod
+    def publicar_progreso(cls, key_task, percentage):
+        """Publica avance; nunca 100 (reservado a archivo ya escrito en disco)."""
+        capped = max(0, min(99, int(percentage)))
+        cls.redis_connection.publish(key_task, capped)
+
+    @classmethod
+    def publicar_completado(cls, key_task):
+        """
+        Señala 100% solo cuando el CSV ya está disponible para descarga.
+        Evita la carrera UI (link habilitado) vs escritura del archivo.
+        """
+        time.sleep(0.5)
+        cls.redis_connection.publish(key_task, 100)
 
     def _obtener_datos_contacto(self, contacto_id, campos_contacto, contactos_dict):
         contacto = contactos_dict.get(contacto_id, -1)
@@ -134,23 +146,19 @@ class ReporteContactadosCSV(EstadisticasBaseCampana, ReporteCSV):
         numero_logs_llamadas = (
             len(logs_llamadas) if isinstance(logs_llamadas, list) else logs_llamadas.count()
         )
-        if numero_logs_llamadas == 0:
-            porcentaje_inicial = 100
-        else:
-            porcentaje_inicial = 0
-        self.redis_connection.publish(key_task, porcentaje_inicial)  # percentage of task completed
+        self.publicar_progreso(key_task, 0)
 
         callids_analizados = set()
         i = 0
-        last_percentage = porcentaje_inicial
+        last_percentage = 0
         paginator = Paginator(logs_llamadas, 2000)
         for page_number in paginator.page_range:
             page = paginator.page(page_number)
             for log_llamada in page:
                 i += 1
-                percentage = int((i / numero_logs_llamadas) * 100)
+                percentage = int((i / numero_logs_llamadas) * 100) if numero_logs_llamadas else 0
                 if (percentage - last_percentage) >= 10:
-                    self.redis_connection.publish(key_task, percentage)
+                    self.publicar_progreso(key_task, percentage)
                     last_percentage = percentage
 
                 callid = log_llamada.callid
@@ -172,9 +180,7 @@ class ReporteContactadosCSV(EstadisticasBaseCampana, ReporteCSV):
                         callids_analizados.add(callid)
                 except Exception as e:
                     logger.error("Error generando fila csv: " + e.__str__())
-        # Forzar el cierre de la conexión del WS
-        time.sleep(1)
-        self.redis_connection.publish(key_task, 100)
+        # 100% se publica tras escribir el CSV (ExportarCSVContactados.generar_csv_*)
 
     def _obtener_datos_contacto_contactados(self, llamada_log, calificacion, datos_contacto):
         tel_status = _('Fuera de base')
@@ -302,15 +308,11 @@ class ReporteCalificadosCSV(EstadisticasBaseCampana, ReporteCSV):
         numero_logs_llamadas = (
             len(logs_llamadas) if isinstance(logs_llamadas, list) else logs_llamadas.count()
         )
-        if numero_logs_llamadas == 0:
-            porcentaje_inicial = 100
-        else:
-            porcentaje_inicial = 0
         calificaciones_analizadas = set()
-        self.redis_connection.publish(key_task, porcentaje_inicial)  # percentage of task completed
+        self.publicar_progreso(key_task, 0)
         for i, log_llamada in enumerate(logs_llamadas, start=1):
-            percentage = int((i / numero_logs_llamadas) * 100)
-            self.redis_connection.publish(key_task, percentage)
+            percentage = int((i / numero_logs_llamadas) * 100) if numero_logs_llamadas else 0
+            self.publicar_progreso(key_task, percentage)
             callid = log_llamada.callid
             calificacion_historica = self.calificaciones_historicas_dict.get(callid, False)
             calificacion_final = self.calificaciones_finales_dict.get(callid, False)
@@ -439,14 +441,10 @@ class ReporteNoAtendidosCSV(EstadisticasBaseCampana, ReporteCSV):
         numero_logs_llamadas = (
             len(logs_llamadas) if isinstance(logs_llamadas, list) else logs_llamadas.count()
         )
-        if numero_logs_llamadas == 0:
-            porcentaje_inicial = 100
-        else:
-            porcentaje_inicial = 0
-        self.redis_connection.publish(key_task, porcentaje_inicial)  # percentage of task completed
+        self.publicar_progreso(key_task, 0)
         for i, log_llamada in enumerate(logs_llamadas, start=1):
-            percentage = int((i / numero_logs_llamadas) * 100)
-            self.redis_connection.publish(key_task, percentage)
+            percentage = int((i / numero_logs_llamadas) * 100) if numero_logs_llamadas else 0
+            self.publicar_progreso(key_task, percentage)
             self._escribir_linea_log(log_llamada, self.contactos_dict, self.agentes_dict)
 
     def _escribir_encabezado(self):
@@ -541,16 +539,15 @@ class ReporteCalificacionesPorAgenteCSV(ReporteCSV):
         self._escribir_encabezado(calificaciones)
 
         cantidad_agentes = len(agentes_venta)
-        porcentaje_inicial = 100 if cantidad_agentes == 0 else 0
-        self.redis_connection.publish(key_task, porcentaje_inicial)
+        self.publicar_progreso(key_task, 0)
 
         for i, estadisticas_agente in enumerate(agentes_venta.values(), start=1):
-            percentage = int((i / cantidad_agentes) * 100)
-            self.redis_connection.publish(key_task, percentage)
+            percentage = int((i / cantidad_agentes) * 100) if cantidad_agentes else 0
+            self.publicar_progreso(key_task, percentage)
             self._escribir_linea_agente(estadisticas_agente, calificaciones)
 
         self._escribir_linea_totales(calificaciones, total_ventas, total_calificados)
-        self.redis_connection.publish(key_task, 100)
+        # 100% tras escribir CSV en ExportarCSVCalificacionesPorAgente
 
     def _escribir_encabezado(self, calificaciones):
         encabezado = [_('Agente'), _('Gestiones')]
@@ -597,15 +594,14 @@ class ReporteInteraccionesPorAgenteCSV(ReporteCSV):
         self._escribir_encabezado()
 
         cantidad = len(interacciones)
-        porcentaje_inicial = 100 if cantidad == 0 else 0
-        self.redis_connection.publish(key_task, porcentaje_inicial)
+        self.publicar_progreso(key_task, 0)
 
         for i, row in enumerate(interacciones, start=1):
-            percentage = int((i / cantidad) * 100)
-            self.redis_connection.publish(key_task, percentage)
+            percentage = int((i / cantidad) * 100) if cantidad else 0
+            self.publicar_progreso(key_task, percentage)
             self._escribir_linea_agente(row)
 
-        self.redis_connection.publish(key_task, 100)
+        # 100% tras escribir CSV en ExportarCSVInteraccionesPorAgente
 
     def _escribir_encabezado(self):
         encabezado = [
@@ -656,15 +652,14 @@ class ReportePerformanceAgentesCSV(ReporteCSV):
         self._escribir_encabezado()
 
         cantidad = len(performance)
-        porcentaje_inicial = 100 if cantidad == 0 else 0
-        self.redis_connection.publish(key_task, porcentaje_inicial)
+        self.publicar_progreso(key_task, 0)
 
         for i, row in enumerate(performance, start=1):
-            percentage = int((i / cantidad) * 100)
-            self.redis_connection.publish(key_task, percentage)
+            percentage = int((i / cantidad) * 100) if cantidad else 0
+            self.publicar_progreso(key_task, percentage)
             self._escribir_linea_agente(row)
 
-        self.redis_connection.publish(key_task, 100)
+        # 100% tras escribir CSV en ExportarCSVPerformanceAgentes
 
     def _escribir_encabezado(self):
         encabezado = [
@@ -748,13 +743,17 @@ class ArchivoDeReporteCsv(object):
 class ExportacionCampanaCSV(object):
 
     def obtener_url_reporte_csv_descargar(self, campana, nombre_reporte):
+        """
+        Devuelve la URL de descarga si el CSV existe en MEDIA_ROOT.
+        Si aún no está listo, retorna None (sin AssertionError).
+        """
         archivo_de_reporte = ArchivoDeReporteCsv(campana, nombre_reporte, None)
         if archivo_de_reporte.ya_existe():
             return archivo_de_reporte.url_descarga
-        # Esto no debería suceder.
         logger.error(_("obtener_url_reporte_csv_descargar(): NO existe archivo"
-                       " CSV de descarga para la campana {0}".format(campana.nombre)))
-        assert os.path.exists(archivo_de_reporte.url_descarga)
+                       " CSV de descarga para la campana {0}. Ruta: {1}".format(
+                           campana.nombre, archivo_de_reporte.ruta)))
+        return None
 
     def exportar_reportes_csv(self, campana, datos_contactados=None,
                               datos_calificados=None, datos_no_atendidos=None,

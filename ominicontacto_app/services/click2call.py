@@ -22,11 +22,66 @@ from django.utils.translation import gettext as _
 from django.conf import settings
 import gearman
 import json
+import re
 
 import logging as _logging
 
+from ominicontacto_app.services.redis.connection import create_redis_connection
+
 
 logger = _logging.getLogger(__name__)
+
+# Debe coincidir con BlacklistFamily.BLACKLIST_KEY (redis_database.py)
+BLACKLIST_REDIS_KEY = 'OML:BLACKLIST'
+
+# Formato seguro de teléfono/destino PSTN (evita inyección de dialstring SIP/PJSIP)
+SAFE_CLICK2CALL_PHONE_RE = re.compile(r'^\+?[0-9*#]{2,25}$')
+
+
+def validar_telefono_click2call(telefono):
+    """
+    Valida y normaliza un destino telefónico para click2call.
+
+    Acepta dígitos, prefijo '+' opcional y códigos internos con '*' / '#' (2-25 chars).
+    Rechaza '@', '/', ';', ':', espacios y cualquier carácter de inyección SIP.
+    Retorna (telefono_limpio, None) o (None, mensaje_error).
+    """
+    if telefono is None:
+        return None, _("Teléfono no válido")
+    value = str(telefono).strip()
+    if not value or not SAFE_CLICK2CALL_PHONE_RE.match(value):
+        return None, _("Formato de teléfono no válido")
+    return value, None
+
+
+def _decode_redis_str(value):
+    if value is None:
+        return ""
+    if isinstance(value, bytes):
+        return value.decode('utf-8', errors='replace').strip()
+    return str(value).strip()
+
+
+def telefono_en_blacklist(telefono, redis_connection=None, fail_closed=True):
+    """
+    True si el teléfono está en OML:BLACKLIST (Lista Robinson / DNC).
+
+    fail_closed=True: ante error de Redis se bloquea la llamada.
+    """
+    if telefono is None:
+        return False
+    phone = str(telefono).strip()
+    if not phone:
+        return False
+    try:
+        redis_conn = redis_connection or create_redis_connection()
+        return bool(redis_conn.sismember(BLACKLIST_REDIS_KEY, phone))
+    except Exception:
+        logger.exception(
+            "Error consultando blacklist para telefono=%s (fail_closed=%s)",
+            phone, fail_closed,
+        )
+        return bool(fail_closed)
 
 
 class Click2CallOriginator(object):
@@ -40,6 +95,73 @@ class Click2CallOriginator(object):
         """Inicializa el cliente Gearman."""
         self.gearman_client = None
         self._init_gearman_client()
+
+    def _reject_if_blacklisted(self, telefono):
+        """Devuelve mensaje de error si el número está en blacklist; si no, None."""
+        if telefono_en_blacklist(telefono, fail_closed=True):
+            error = _("El número está en la lista Robinson (blacklist) y no puede ser llamado.")
+            logger.warning("Click2Call bloqueado por blacklist: telefono=%s", telefono)
+            return error
+        return None
+
+    def _check_rate_limit_and_concurrency(self, agente_id, redis_connection=None):
+        """
+        Control previo a Gearman (OML-P3-D03):
+        1. Bloquea originates paralelos si el agente ya está ONCALL con CALLID activo.
+        2. Aplica rate-limit por agente y global en Redis (configurable vía settings).
+        Devuelve mensaje de error si se rechaza; si no, None.
+        """
+        max_per_agent = int(getattr(settings, 'CLICK2CALL_RATE_LIMIT_MAX', 5))
+        window_agent = int(getattr(settings, 'CLICK2CALL_RATE_LIMIT_WINDOW_SECONDS', 10))
+        max_global = int(getattr(settings, 'CLICK2CALL_GLOBAL_RATE_LIMIT_MAX', 200))
+        window_global = int(getattr(settings, 'CLICK2CALL_GLOBAL_RATE_LIMIT_WINDOW_SECONDS', 10))
+        block_when_oncall = getattr(settings, 'CLICK2CALL_BLOCK_WHEN_ONCALL', True)
+
+        try:
+            redis_conn = redis_connection or create_redis_connection(db=0)
+            if block_when_oncall:
+                raw_status, raw_callid = redis_conn.hmget(
+                    f'OML:AGENT:{agente_id}', 'STATUS', 'CALLID'
+                )
+                status_val = _decode_redis_str(raw_status).upper()
+                callid_val = _decode_redis_str(raw_callid)
+                if status_val == 'ONCALL' and callid_val:
+                    logger.warning(
+                        "Click2Call bloqueado por concurrencia: agente=%s ya ONCALL callid=%s",
+                        agente_id, callid_val,
+                    )
+                    return _("El agente ya posee una llamada activa.")
+
+            if max_per_agent > 0 and window_agent > 0:
+                agent_rl_key = f'OML:CLICK2CALL:RL:AGENT:{agente_id}'
+                count = int(redis_conn.incr(agent_rl_key))
+                if count == 1:
+                    redis_conn.expire(agent_rl_key, window_agent)
+                if count > max_per_agent:
+                    logger.warning(
+                        "Click2Call bloqueado por rate-limit agente=%s count=%s/%s (%ss)",
+                        agente_id, count, max_per_agent, window_agent,
+                    )
+                    return _("Límite de llamadas por intervalo excedido. Intente nuevamente.")
+
+            if max_global > 0 and window_global > 0:
+                global_rl_key = 'OML:CLICK2CALL:RL:GLOBAL'
+                gcount = int(redis_conn.incr(global_rl_key))
+                if gcount == 1:
+                    redis_conn.expire(global_rl_key, window_global)
+                if gcount > max_global:
+                    logger.warning(
+                        "Click2Call bloqueado por rate-limit global count=%s/%s (%ss)",
+                        gcount, max_global, window_global,
+                    )
+                    return _("Límite global de llamadas concurrentes excedido. Intente nuevamente.")
+        except Exception:
+            logger.warning(
+                "Error verificando rate-limit/concurrencia click2call para agente=%s",
+                agente_id,
+                exc_info=True,
+            )
+        return None
 
     def _init_gearman_client(self):
         """
@@ -130,10 +252,18 @@ class Click2CallOriginator(object):
                 logger.error(error)
                 return error
 
-            if not telefono:
-                error = _("Teléfono no válido")
-                logger.error(error)
-                return error
+            telefono, phone_error = validar_telefono_click2call(telefono)
+            if phone_error:
+                logger.warning("Click2Call rechazado por teléfono inválido: agente=%s", agente.id)
+                return phone_error
+
+            blacklisted = self._reject_if_blacklisted(telefono)
+            if blacklisted:
+                return blacklisted
+
+            limit_error = self._check_rate_limit_and_concurrency(agente.id)
+            if limit_error:
+                return limit_error
 
             # Construir payload con formato correcto esperado por el ACD
             payload = {
@@ -183,6 +313,10 @@ class Click2CallOriginator(object):
                 error = _("Agente destino no válido")
                 logger.error(error)
                 return error
+
+            limit_error = self._check_rate_limit_and_concurrency(agente_origen.id)
+            if limit_error:
+                return limit_error
 
             # Construir payload para llamada agent2agent con formato correcto
             # Para agent2agent, usamos el ID del agente destino como number
@@ -254,10 +388,25 @@ class Click2CallOriginator(object):
                 # Llamada interna a agente
                 channel_type = "to_agent"
                 call_type = "5"  # Agent2agent call
+                numero = str(numero).strip()
             else:
                 # Llamada externa a PSTN
+                numero, phone_error = validar_telefono_click2call(numero)
+                if phone_error:
+                    logger.warning(
+                        "Click2Call externo rechazado por destino inválido: agente=%s",
+                        agente.id,
+                    )
+                    return phone_error
                 channel_type = "to_pstn"
                 call_type = "1"  # Manual call
+                blacklisted = self._reject_if_blacklisted(numero)
+                if blacklisted:
+                    return blacklisted
+
+            limit_error = self._check_rate_limit_and_concurrency(agente.id)
+            if limit_error:
+                return limit_error
 
             # Construir payload para llamada fuera de campaña con formato correcto
             # campaign_id=0 indica que es fuera de campaña

@@ -26,6 +26,20 @@ _redis_pools = {}
 _pools_lock = threading.Lock()
 
 
+def redis_auth_kwargs():
+    """
+    Kwargs de autenticación Redis ACL (solo si REDIS_PASSWORD está definido).
+
+    Returns:
+        dict: vacío, o {'username': ..., 'password': ...}
+    """
+    password = getattr(settings, 'REDIS_PASSWORD', None) or ''
+    if not password:
+        return {}
+    username = getattr(settings, 'REDIS_USERNAME', None) or 'omnileads'
+    return {'username': username, 'password': password}
+
+
 def create_redis_connection(db=0):
     """
     Crea o retorna una conexión Redis reutilizando connection pools.
@@ -47,13 +61,15 @@ def create_redis_connection(db=0):
             # Double-check pattern: verificar nuevamente dentro del lock
             # para evitar crear múltiples pools si varios threads llegaron aquí
             if db not in _redis_pools:
-                pool = redis.ConnectionPool(
-                    host=settings.REDIS_HOSTNAME,
-                    port=settings.CONSTANCE_REDIS_CONNECTION['port'],
-                    db=db,
-                    decode_responses=True,
-                    max_connections=50
-                )
+                pool_kwargs = {
+                    'host': settings.REDIS_HOSTNAME,
+                    'port': settings.CONSTANCE_REDIS_CONNECTION['port'],
+                    'db': db,
+                    'decode_responses': True,
+                    'max_connections': 50,
+                }
+                pool_kwargs.update(redis_auth_kwargs())
+                pool = redis.ConnectionPool(**pool_kwargs)
                 _redis_pools[db] = pool
 
     # Retornar una conexión del pool

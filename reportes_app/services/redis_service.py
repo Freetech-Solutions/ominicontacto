@@ -16,16 +16,13 @@
 # along with this program.  If not, see http://www.gnu.org/licenses/.
 #
 from __future__ import unicode_literals
+from ominicontacto_app.services.redis.connection import create_redis_connection
 
-import redis
-from django.conf import settings
 
 
 class RedisService(object):
     def __init__(self):
-        self.redis_connection = redis.Redis(
-            host=settings.REDIS_HOSTNAME, port=settings.CONSTANCE_REDIS_CONNECTION['port'],
-            decode_responses=True)
+        self.redis_connection = create_redis_connection()
 
     def obtener_estadisticas_campanas_entrantes(self, campanas_id_list):
         estadisticas = {}

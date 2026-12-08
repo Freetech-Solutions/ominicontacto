@@ -6,9 +6,11 @@ from rest_framework import viewsets
 from rest_framework import serializers
 from rest_framework.response import Response
 from rest_framework import status
+from rest_framework.authentication import SessionAuthentication
 from configuracion_telefonia_app.models import (DestinoEntrante, OpcionDestino,
                                                 GrupoHorario)
 from ominicontacto_app.models import Campana
+from api_app.views.permissions import TienePermisoOML
 
 from facebook_meta_app.models import (PaginaMetaFacebook, MenuInteractivoMessengerMetaApp,
                                       OpcionMenuInteractivoMessengerMetaApp,
@@ -236,8 +238,7 @@ class MessengerMetaAppPageConfigurationCreateSerializer(serializers.ModelSeriali
     access_token = serializers.CharField(max_length=500)
     verify_token = serializers.CharField(max_length=255)
     app_id = serializers.CharField(max_length=255)
-    app_secret = serializers.CharField(
-        max_length=255, allow_blank=True, allow_null=True, required=False)
+    app_secret = serializers.CharField(max_length=255)
     page_id = serializers.CharField(max_length=255)
     schedule = serializers.PrimaryKeyRelatedField(
         queryset=GrupoHorario.objects.all(), allow_null=True, required=False, source='horario')
@@ -343,6 +344,9 @@ class MessengerMetaAppPageConfigurationSerializer(serializers.Serializer):
 
 
 class ViewSet(viewsets.ViewSet):
+    permission_classes = [TienePermisoOML]
+    authentication_classes = (SessionAuthentication, )
+
     @staticmethod
     def _ensure_page_destination(page, destino):
         if page.destination_id != destino.id:

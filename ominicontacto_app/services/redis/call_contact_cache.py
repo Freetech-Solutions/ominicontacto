@@ -22,6 +22,7 @@ from redis.exceptions import RedisError, ConnectionError
 
 from django.conf import settings
 from django.utils.timezone import datetime, timedelta
+from ominicontacto_app.services.redis.connection import create_redis_connection
 
 logger = _logging.getLogger(__name__)
 
@@ -37,10 +38,7 @@ class CallContactCache(object):
 
     def get_redis_connection(self):
         if not self.redis_connection:
-            self.redis_connection = redis.Redis(
-                host=settings.REDIS_HOSTNAME,
-                port=settings.CONSTANCE_REDIS_CONNECTION['port'],
-                decode_responses=True)
+            self.redis_connection = create_redis_connection()
         return self.redis_connection
 
     def get_hour_key(self, hour):

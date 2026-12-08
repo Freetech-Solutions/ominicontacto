@@ -22,8 +22,8 @@ from decimal import Decimal, InvalidOperation
 from django.core.management.base import BaseCommand, CommandError
 
 from ominicontacto_app.models import Campana
-from ominicontacto_app.services.redis.connection import create_redis_connection
 from reportes_app.models import InteractionsSummary
+from ominicontacto_app.services.redis.connection import create_redis_connection
 
 
 class Command(BaseCommand):

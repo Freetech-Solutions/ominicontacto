@@ -138,7 +138,9 @@ class DialerDataManager(AbstractDataManager):
     }
     # EXIT_SHORTCALL: fin de llamada (canales) y no atendida en tiempo real
     # EXIT_AMD: contestador; el logger publica CAMP en CALLEVENTS para tiempo real
-    CALL_EVENTS = ('DIAL', 'CONNECT') + EVENTOS_ATENDIDAS + ('EXIT_SHORTCALL', 'EXIT_AMD') \
+    # EXIT_AMD_HANGUP: cuelgue mid-AMD (no contestadores); se trata como no-contacto
+    CALL_EVENTS = ('DIAL', 'CONNECT') + EVENTOS_ATENDIDAS + (
+        'EXIT_SHORTCALL', 'EXIT_AMD', 'EXIT_AMD_HANGUP') \
         + LlamadaLog.EVENTOS_NO_CONEXION \
         + LlamadaLog.EVENTOS_NO_CONTACTACION \
         + LlamadaLog.EVENTOS_NO_DIALOGO \
@@ -403,6 +405,10 @@ class DialerDataManager(AbstractDataManager):
             if event == 'EXIT_AMD':
                 return self._with_outbound_field(
                     {'campaign_id': campaign_id, 'field': 'amd'}, event)
+            if event == 'EXIT_AMD_HANGUP':
+                # Hangup mid-AMD: no inflar contestadores; contar como no atendida.
+                return self._with_outbound_field(
+                    {'campaign_id': campaign_id, 'field': 'not_attended'}, event)
             if event in self.PERDIDAS_DIALER_EVENTS:
                 return self._with_outbound_field(
                     {'campaign_id': campaign_id, 'field': 'connections_lost'}, event)

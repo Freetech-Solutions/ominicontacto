@@ -17,13 +17,13 @@
 #
 
 import logging as _logging
-from ominicontacto_app.services.redis.connection import create_redis_connection
 
 from django.utils.timezone import now, localtime
 from django.db.models import Count
 
 from ominicontacto_app.utiles import datetime_hora_minima_dia
 from reportes_app.models import LlamadaResumen
+from ominicontacto_app.services.redis.connection import create_redis_connection
 
 logger = _logging.getLogger(__name__)
 

@@ -148,6 +148,7 @@ from reportes_app.services.exportacion_whatsapp_mensajes_por_mes_centro_contacto
 from reportes_app.services.exportacion_whatsapp_mensajes_por_mes_egresos_centro_contacto import (
     obtener_url_descarga_whatsapp_mensajes_por_mes_egresos,
 )
+from reportes_app.services.tarea_exportacion import id_archivo, task_id_valido
 from reportes_app.services.exportacion_agents_activity_v2_listado import (
     obtener_url_descarga_agents_activity_v2_listado,
 )
@@ -472,6 +473,22 @@ class ExportaCampanaReporteGraficoPDFView(View):
         return redirect(url)
 
 
+def _descargar_csv_reporte_campana(request, pk_campana, nombre_reporte):
+    """
+    Redirige al CSV si existe; si no, vuelve al gráfico con mensaje (sin 500).
+    """
+    campana = Campana.objects.get(pk=pk_campana)
+    url = ExportacionCampanaCSV().obtener_url_reporte_csv_descargar(campana, nombre_reporte)
+    if not url:
+        messages.error(
+            request,
+            _('El reporte CSV aún no está disponible. Espere a que finalice la exportación '
+              'e intente nuevamente.'),
+        )
+        return redirect('campana_reporte_grafico', pk_campana=campana.pk)
+    return redirect(url)
+
+
 class ExportaReporteLlamadosContactadosView(View):
     """
     Esta vista invoca a generar un csv de reporte de la campana.
@@ -480,16 +497,9 @@ class ExportaReporteLlamadosContactadosView(View):
     model = Campana
     context_object_name = 'campana'
 
-    def get_object(self, queryset=None):
-        return Campana.objects.get(pk=self.kwargs['pk_campana'])
-
     def get(self, request, *args, **kwargs):
-        self.object = self.get_object()
-        service_csv = ExportacionCampanaCSV()
-        url = service_csv.obtener_url_reporte_csv_descargar(
-            self.object, "contactados")
-
-        return redirect(url)
+        return _descargar_csv_reporte_campana(
+            request, self.kwargs['pk_campana'], "contactados")
 
 
 class ExportaReporteNoAtendidosView(View):
@@ -500,16 +510,9 @@ class ExportaReporteNoAtendidosView(View):
     model = Campana
     context_object_name = 'campana'
 
-    def get_object(self, queryset=None):
-        return Campana.objects.get(pk=self.kwargs['pk_campana'])
-
     def get(self, request, *args, **kwargs):
-        self.object = self.get_object()
-        service_csv = ExportacionCampanaCSV()
-        url = service_csv.obtener_url_reporte_csv_descargar(
-            self.object, "no_atendidos")
-
-        return redirect(url)
+        return _descargar_csv_reporte_campana(
+            request, self.kwargs['pk_campana'], "no_atendidos")
 
 
 class ExportaReporteCalificadosView(View):
@@ -520,16 +523,9 @@ class ExportaReporteCalificadosView(View):
     model = Campana
     context_object_name = 'campana'
 
-    def get_object(self, queryset=None):
-        return Campana.objects.get(pk=self.kwargs['pk_campana'])
-
     def get(self, request, *args, **kwargs):
-        self.object = self.get_object()
-        service_csv = ExportacionCampanaCSV()
-        url = service_csv.obtener_url_reporte_csv_descargar(
-            self.object, "calificados")
-
-        return redirect(url)
+        return _descargar_csv_reporte_campana(
+            request, self.kwargs['pk_campana'], "calificados")
 
 
 class ExportaReporteCalificacionesPorAgenteView(View):
@@ -540,16 +536,9 @@ class ExportaReporteCalificacionesPorAgenteView(View):
     model = Campana
     context_object_name = 'campana'
 
-    def get_object(self, queryset=None):
-        return Campana.objects.get(pk=self.kwargs['pk_campana'])
-
     def get(self, request, *args, **kwargs):
-        self.object = self.get_object()
-        service_csv = ExportacionCampanaCSV()
-        url = service_csv.obtener_url_reporte_csv_descargar(
-            self.object, "calificaciones_por_agente")
-
-        return redirect(url)
+        return _descargar_csv_reporte_campana(
+            request, self.kwargs['pk_campana'], "calificaciones_por_agente")
 
 
 class ExportaReporteInteraccionesPorAgenteView(View):
@@ -560,16 +549,9 @@ class ExportaReporteInteraccionesPorAgenteView(View):
     model = Campana
     context_object_name = 'campana'
 
-    def get_object(self, queryset=None):
-        return Campana.objects.get(pk=self.kwargs['pk_campana'])
-
     def get(self, request, *args, **kwargs):
-        self.object = self.get_object()
-        service_csv = ExportacionCampanaCSV()
-        url = service_csv.obtener_url_reporte_csv_descargar(
-            self.object, "interacciones_por_agente")
-
-        return redirect(url)
+        return _descargar_csv_reporte_campana(
+            request, self.kwargs['pk_campana'], "interacciones_por_agente")
 
 
 class ExportaReportePerformanceAgentesView(View):
@@ -580,16 +562,9 @@ class ExportaReportePerformanceAgentesView(View):
     model = Campana
     context_object_name = 'campana'
 
-    def get_object(self, queryset=None):
-        return Campana.objects.get(pk=self.kwargs['pk_campana'])
-
     def get(self, request, *args, **kwargs):
-        self.object = self.get_object()
-        service_csv = ExportacionCampanaCSV()
-        url = service_csv.obtener_url_reporte_csv_descargar(
-            self.object, "performance_agentes")
-
-        return redirect(url)
+        return _descargar_csv_reporte_campana(
+            request, self.kwargs['pk_campana'], "performance_agentes")
 
 
 class ExportaReporteResultadosDeBaseView(View):
@@ -779,10 +754,10 @@ class DescargarCSVCanalidadesCentroContactoView(View):
 
     def get(self, request, *args, **kwargs):
         task_id = kwargs.get('task_id', '').strip()
-        if not task_id:
+        if not task_id_valido(task_id):
             from django.http import HttpResponseBadRequest
             return HttpResponseBadRequest(_('Falta task_id'))
-        url = obtener_url_descarga_canalidades(task_id)
+        url = obtener_url_descarga_canalidades(id_archivo(request.user.id, task_id))
         if url is None:
             from django.http import HttpResponseNotFound
             return HttpResponseNotFound(
@@ -799,10 +774,10 @@ class DescargarCSVCanalidadesEgresosCentroContactoView(View):
 
     def get(self, request, *args, **kwargs):
         task_id = kwargs.get('task_id', '').strip()
-        if not task_id:
+        if not task_id_valido(task_id):
             from django.http import HttpResponseBadRequest
             return HttpResponseBadRequest(_('Falta task_id'))
-        url = obtener_url_descarga_canalidades_egresos(task_id)
+        url = obtener_url_descarga_canalidades_egresos(id_archivo(request.user.id, task_id))
         if url is None:
             from django.http import HttpResponseNotFound
             return HttpResponseNotFound(
@@ -819,10 +794,10 @@ class DescargarCSVCanalidadesPorHoraCentroContactoView(View):
 
     def get(self, request, *args, **kwargs):
         task_id = kwargs.get('task_id', '').strip()
-        if not task_id:
+        if not task_id_valido(task_id):
             from django.http import HttpResponseBadRequest
             return HttpResponseBadRequest(_('Falta task_id'))
-        url = obtener_url_descarga_canalidades_por_hora(task_id)
+        url = obtener_url_descarga_canalidades_por_hora(id_archivo(request.user.id, task_id))
         if url is None:
             from django.http import HttpResponseNotFound
             return HttpResponseNotFound(
@@ -839,10 +814,11 @@ class DescargarCSVCanalidadesPorHoraEgresosCentroContactoView(View):
 
     def get(self, request, *args, **kwargs):
         task_id = kwargs.get('task_id', '').strip()
-        if not task_id:
+        if not task_id_valido(task_id):
             from django.http import HttpResponseBadRequest
             return HttpResponseBadRequest(_('Falta task_id'))
-        url = obtener_url_descarga_canalidades_por_hora_egresos(task_id)
+        url = obtener_url_descarga_canalidades_por_hora_egresos(
+            id_archivo(request.user.id, task_id))
         if url is None:
             from django.http import HttpResponseNotFound
             return HttpResponseNotFound(
@@ -859,10 +835,10 @@ class DescargarCSVCanalidadesPorDiaCentroContactoView(View):
 
     def get(self, request, *args, **kwargs):
         task_id = kwargs.get('task_id', '').strip()
-        if not task_id:
+        if not task_id_valido(task_id):
             from django.http import HttpResponseBadRequest
             return HttpResponseBadRequest(_('Falta task_id'))
-        url = obtener_url_descarga_canalidades_por_dia(task_id)
+        url = obtener_url_descarga_canalidades_por_dia(id_archivo(request.user.id, task_id))
         if url is None:
             from django.http import HttpResponseNotFound
             return HttpResponseNotFound(
@@ -879,10 +855,10 @@ class DescargarCSVCanalidadesPorDiaEgresosCentroContactoView(View):
 
     def get(self, request, *args, **kwargs):
         task_id = kwargs.get('task_id', '').strip()
-        if not task_id:
+        if not task_id_valido(task_id):
             from django.http import HttpResponseBadRequest
             return HttpResponseBadRequest(_('Falta task_id'))
-        url = obtener_url_descarga_canalidades_por_dia_egresos(task_id)
+        url = obtener_url_descarga_canalidades_por_dia_egresos(id_archivo(request.user.id, task_id))
         if url is None:
             from django.http import HttpResponseNotFound
             return HttpResponseNotFound(
@@ -899,10 +875,10 @@ class DescargarCSVCanalidadesPorMesCentroContactoView(View):
 
     def get(self, request, *args, **kwargs):
         task_id = kwargs.get('task_id', '').strip()
-        if not task_id:
+        if not task_id_valido(task_id):
             from django.http import HttpResponseBadRequest
             return HttpResponseBadRequest(_('Falta task_id'))
-        url = obtener_url_descarga_canalidades_por_mes(task_id)
+        url = obtener_url_descarga_canalidades_por_mes(id_archivo(request.user.id, task_id))
         if url is None:
             from django.http import HttpResponseNotFound
             return HttpResponseNotFound(
@@ -919,10 +895,10 @@ class DescargarCSVCanalidadesPorMesEgresosCentroContactoView(View):
 
     def get(self, request, *args, **kwargs):
         task_id = kwargs.get('task_id', '').strip()
-        if not task_id:
+        if not task_id_valido(task_id):
             from django.http import HttpResponseBadRequest
             return HttpResponseBadRequest(_('Falta task_id'))
-        url = obtener_url_descarga_canalidades_por_mes_egresos(task_id)
+        url = obtener_url_descarga_canalidades_por_mes_egresos(id_archivo(request.user.id, task_id))
         if url is None:
             from django.http import HttpResponseNotFound
             return HttpResponseNotFound(
@@ -939,10 +915,10 @@ class DescargarCSVLlamadasAtendidasCentroContactoView(View):
 
     def get(self, request, *args, **kwargs):
         task_id = kwargs.get('task_id', '').strip()
-        if not task_id:
+        if not task_id_valido(task_id):
             from django.http import HttpResponseBadRequest
             return HttpResponseBadRequest(_('Falta task_id'))
-        url = obtener_url_descarga_llamadas_atendidas(task_id)
+        url = obtener_url_descarga_llamadas_atendidas(id_archivo(request.user.id, task_id))
         if url is None:
             from django.http import HttpResponseNotFound
             return HttpResponseNotFound(
@@ -959,10 +935,10 @@ class DescargarCSVLlamadasAtendidasEgresosCentroContactoView(View):
 
     def get(self, request, *args, **kwargs):
         task_id = kwargs.get('task_id', '').strip()
-        if not task_id:
+        if not task_id_valido(task_id):
             from django.http import HttpResponseBadRequest
             return HttpResponseBadRequest(_('Falta task_id'))
-        url = obtener_url_descarga_llamadas_atendidas_egresos(task_id)
+        url = obtener_url_descarga_llamadas_atendidas_egresos(id_archivo(request.user.id, task_id))
         if url is None:
             from django.http import HttpResponseNotFound
             return HttpResponseNotFound(
@@ -979,10 +955,10 @@ class DescargarCSVLlamadasNoAtendidasCentroContactoView(View):
 
     def get(self, request, *args, **kwargs):
         task_id = kwargs.get('task_id', '').strip()
-        if not task_id:
+        if not task_id_valido(task_id):
             from django.http import HttpResponseBadRequest
             return HttpResponseBadRequest(_('Falta task_id'))
-        url = obtener_url_descarga_llamadas_no_atendidas(task_id)
+        url = obtener_url_descarga_llamadas_no_atendidas(id_archivo(request.user.id, task_id))
         if url is None:
             from django.http import HttpResponseNotFound
             return HttpResponseNotFound(
@@ -999,10 +975,11 @@ class DescargarCSVLlamadasNoAtendidasEgresosCentroContactoView(View):
 
     def get(self, request, *args, **kwargs):
         task_id = kwargs.get('task_id', '').strip()
-        if not task_id:
+        if not task_id_valido(task_id):
             from django.http import HttpResponseBadRequest
             return HttpResponseBadRequest(_('Falta task_id'))
-        url = obtener_url_descarga_llamadas_no_atendidas_egresos(task_id)
+        url = obtener_url_descarga_llamadas_no_atendidas_egresos(
+            id_archivo(request.user.id, task_id))
         if url is None:
             from django.http import HttpResponseNotFound
             return HttpResponseNotFound(
@@ -1019,10 +996,10 @@ class DescargarCSVLlamadasVozCentroContactoView(View):
 
     def get(self, request, *args, **kwargs):
         task_id = kwargs.get('task_id', '').strip()
-        if not task_id:
+        if not task_id_valido(task_id):
             from django.http import HttpResponseBadRequest
             return HttpResponseBadRequest(_('Falta task_id'))
-        url = obtener_url_descarga_llamadas_voz(task_id)
+        url = obtener_url_descarga_llamadas_voz(id_archivo(request.user.id, task_id))
         if url is None:
             from django.http import HttpResponseNotFound
             return HttpResponseNotFound(
@@ -1039,10 +1016,10 @@ class DescargarCSVLlamadasVozEgresosCentroContactoView(View):
 
     def get(self, request, *args, **kwargs):
         task_id = kwargs.get('task_id', '').strip()
-        if not task_id:
+        if not task_id_valido(task_id):
             from django.http import HttpResponseBadRequest
             return HttpResponseBadRequest(_('Falta task_id'))
-        url = obtener_url_descarga_llamadas_voz_egresos(task_id)
+        url = obtener_url_descarga_llamadas_voz_egresos(id_archivo(request.user.id, task_id))
         if url is None:
             from django.http import HttpResponseNotFound
             return HttpResponseNotFound(
@@ -1059,10 +1036,10 @@ class DescargarCSVLlamadasPorHoraCentroContactoView(View):
 
     def get(self, request, *args, **kwargs):
         task_id = kwargs.get('task_id', '').strip()
-        if not task_id:
+        if not task_id_valido(task_id):
             from django.http import HttpResponseBadRequest
             return HttpResponseBadRequest(_('Falta task_id'))
-        url = obtener_url_descarga_llamadas_por_hora(task_id)
+        url = obtener_url_descarga_llamadas_por_hora(id_archivo(request.user.id, task_id))
         if url is None:
             from django.http import HttpResponseNotFound
             return HttpResponseNotFound(
@@ -1079,10 +1056,10 @@ class DescargarCSVLlamadasPorHoraEgresosCentroContactoView(View):
 
     def get(self, request, *args, **kwargs):
         task_id = kwargs.get('task_id', '').strip()
-        if not task_id:
+        if not task_id_valido(task_id):
             from django.http import HttpResponseBadRequest
             return HttpResponseBadRequest(_('Falta task_id'))
-        url = obtener_url_descarga_llamadas_por_hora_egresos(task_id)
+        url = obtener_url_descarga_llamadas_por_hora_egresos(id_archivo(request.user.id, task_id))
         if url is None:
             from django.http import HttpResponseNotFound
             return HttpResponseNotFound(
@@ -1099,10 +1076,10 @@ class DescargarCSVLlamadasPorDiaCentroContactoView(View):
 
     def get(self, request, *args, **kwargs):
         task_id = kwargs.get('task_id', '').strip()
-        if not task_id:
+        if not task_id_valido(task_id):
             from django.http import HttpResponseBadRequest
             return HttpResponseBadRequest(_('Falta task_id'))
-        url = obtener_url_descarga_llamadas_por_dia(task_id)
+        url = obtener_url_descarga_llamadas_por_dia(id_archivo(request.user.id, task_id))
         if url is None:
             from django.http import HttpResponseNotFound
             return HttpResponseNotFound(
@@ -1119,10 +1096,10 @@ class DescargarCSVLlamadasPorDiaEgresosCentroContactoView(View):
 
     def get(self, request, *args, **kwargs):
         task_id = kwargs.get('task_id', '').strip()
-        if not task_id:
+        if not task_id_valido(task_id):
             from django.http import HttpResponseBadRequest
             return HttpResponseBadRequest(_('Falta task_id'))
-        url = obtener_url_descarga_llamadas_por_dia_egresos(task_id)
+        url = obtener_url_descarga_llamadas_por_dia_egresos(id_archivo(request.user.id, task_id))
         if url is None:
             from django.http import HttpResponseNotFound
             return HttpResponseNotFound(
@@ -1139,10 +1116,10 @@ class DescargarCSVLlamadasPorMesCentroContactoView(View):
 
     def get(self, request, *args, **kwargs):
         task_id = kwargs.get('task_id', '').strip()
-        if not task_id:
+        if not task_id_valido(task_id):
             from django.http import HttpResponseBadRequest
             return HttpResponseBadRequest(_('Falta task_id'))
-        url = obtener_url_descarga_llamadas_por_mes(task_id)
+        url = obtener_url_descarga_llamadas_por_mes(id_archivo(request.user.id, task_id))
         if url is None:
             from django.http import HttpResponseNotFound
             return HttpResponseNotFound(
@@ -1159,10 +1136,10 @@ class DescargarCSVLlamadasPorMesEgresosCentroContactoView(View):
 
     def get(self, request, *args, **kwargs):
         task_id = kwargs.get('task_id', '').strip()
-        if not task_id:
+        if not task_id_valido(task_id):
             from django.http import HttpResponseBadRequest
             return HttpResponseBadRequest(_('Falta task_id'))
-        url = obtener_url_descarga_llamadas_por_mes_egresos(task_id)
+        url = obtener_url_descarga_llamadas_por_mes_egresos(id_archivo(request.user.id, task_id))
         if url is None:
             from django.http import HttpResponseNotFound
             return HttpResponseNotFound(
@@ -1179,10 +1156,10 @@ class DescargarCSVConversacionesRespondidasCentroContactoView(View):
 
     def get(self, request, *args, **kwargs):
         task_id = kwargs.get('task_id', '').strip()
-        if not task_id:
+        if not task_id_valido(task_id):
             from django.http import HttpResponseBadRequest
             return HttpResponseBadRequest(_('Falta task_id'))
-        url = obtener_url_descarga_conversaciones_respondidas(task_id)
+        url = obtener_url_descarga_conversaciones_respondidas(id_archivo(request.user.id, task_id))
         if url is None:
             from django.http import HttpResponseNotFound
             return HttpResponseNotFound(
@@ -1199,10 +1176,11 @@ class DescargarCSVConversacionesRespondidasEgresosCentroContactoView(View):
 
     def get(self, request, *args, **kwargs):
         task_id = kwargs.get('task_id', '').strip()
-        if not task_id:
+        if not task_id_valido(task_id):
             from django.http import HttpResponseBadRequest
             return HttpResponseBadRequest(_('Falta task_id'))
-        url = obtener_url_descarga_conversaciones_respondidas_egresos(task_id)
+        url = obtener_url_descarga_conversaciones_respondidas_egresos(
+            id_archivo(request.user.id, task_id))
         if url is None:
             from django.http import HttpResponseNotFound
             return HttpResponseNotFound(
@@ -1219,10 +1197,11 @@ class DescargarCSVConversacionesNoRespondidasCentroContactoView(View):
 
     def get(self, request, *args, **kwargs):
         task_id = kwargs.get('task_id', '').strip()
-        if not task_id:
+        if not task_id_valido(task_id):
             from django.http import HttpResponseBadRequest
             return HttpResponseBadRequest(_('Falta task_id'))
-        url = obtener_url_descarga_conversaciones_no_respondidas(task_id)
+        url = obtener_url_descarga_conversaciones_no_respondidas(
+            id_archivo(request.user.id, task_id))
         if url is None:
             from django.http import HttpResponseNotFound
             return HttpResponseNotFound(
@@ -1239,10 +1218,11 @@ class DescargarCSVConversacionesNoRespondidasEgresosCentroContactoView(View):
 
     def get(self, request, *args, **kwargs):
         task_id = kwargs.get('task_id', '').strip()
-        if not task_id:
+        if not task_id_valido(task_id):
             from django.http import HttpResponseBadRequest
             return HttpResponseBadRequest(_('Falta task_id'))
-        url = obtener_url_descarga_conversaciones_no_respondidas_egresos(task_id)
+        url = obtener_url_descarga_conversaciones_no_respondidas_egresos(
+            id_archivo(request.user.id, task_id))
         if url is None:
             from django.http import HttpResponseNotFound
             return HttpResponseNotFound(
@@ -1259,10 +1239,10 @@ class DescargarCSVWhatsappMensajesPorHoraCentroContactoView(View):
 
     def get(self, request, *args, **kwargs):
         task_id = kwargs.get('task_id', '').strip()
-        if not task_id:
+        if not task_id_valido(task_id):
             from django.http import HttpResponseBadRequest
             return HttpResponseBadRequest(_('Falta task_id'))
-        url = obtener_url_descarga_whatsapp_mensajes_por_hora(task_id)
+        url = obtener_url_descarga_whatsapp_mensajes_por_hora(id_archivo(request.user.id, task_id))
         if url is None:
             from django.http import HttpResponseNotFound
             return HttpResponseNotFound(
@@ -1279,10 +1259,11 @@ class DescargarCSVWhatsappMensajesPorHoraEgresosCentroContactoView(View):
 
     def get(self, request, *args, **kwargs):
         task_id = kwargs.get('task_id', '').strip()
-        if not task_id:
+        if not task_id_valido(task_id):
             from django.http import HttpResponseBadRequest
             return HttpResponseBadRequest(_('Falta task_id'))
-        url = obtener_url_descarga_whatsapp_mensajes_por_hora_egresos(task_id)
+        url = obtener_url_descarga_whatsapp_mensajes_por_hora_egresos(
+            id_archivo(request.user.id, task_id))
         if url is None:
             from django.http import HttpResponseNotFound
             return HttpResponseNotFound(
@@ -1299,10 +1280,11 @@ class DescargarCSVWhatsappMensajesPorCampanaCentroContactoView(View):
 
     def get(self, request, *args, **kwargs):
         task_id = kwargs.get('task_id', '').strip()
-        if not task_id:
+        if not task_id_valido(task_id):
             from django.http import HttpResponseBadRequest
             return HttpResponseBadRequest(_('Falta task_id'))
-        url = obtener_url_descarga_whatsapp_mensajes_por_campana(task_id)
+        url = obtener_url_descarga_whatsapp_mensajes_por_campana(
+            id_archivo(request.user.id, task_id))
         if url is None:
             from django.http import HttpResponseNotFound
             return HttpResponseNotFound(
@@ -1319,10 +1301,11 @@ class DescargarCSVWhatsappMensajesPorCampanaEgresosCentroContactoView(View):
 
     def get(self, request, *args, **kwargs):
         task_id = kwargs.get('task_id', '').strip()
-        if not task_id:
+        if not task_id_valido(task_id):
             from django.http import HttpResponseBadRequest
             return HttpResponseBadRequest(_('Falta task_id'))
-        url = obtener_url_descarga_whatsapp_mensajes_por_campana_egresos(task_id)
+        url = obtener_url_descarga_whatsapp_mensajes_por_campana_egresos(
+            id_archivo(request.user.id, task_id))
         if url is None:
             from django.http import HttpResponseNotFound
             return HttpResponseNotFound(
@@ -1339,10 +1322,10 @@ class DescargarCSVWhatsappMensajesPorDiaCentroContactoView(View):
 
     def get(self, request, *args, **kwargs):
         task_id = kwargs.get('task_id', '').strip()
-        if not task_id:
+        if not task_id_valido(task_id):
             from django.http import HttpResponseBadRequest
             return HttpResponseBadRequest(_('Falta task_id'))
-        url = obtener_url_descarga_whatsapp_mensajes_por_dia(task_id)
+        url = obtener_url_descarga_whatsapp_mensajes_por_dia(id_archivo(request.user.id, task_id))
         if url is None:
             from django.http import HttpResponseNotFound
             return HttpResponseNotFound(
@@ -1359,10 +1342,11 @@ class DescargarCSVWhatsappMensajesPorDiaEgresosCentroContactoView(View):
 
     def get(self, request, *args, **kwargs):
         task_id = kwargs.get('task_id', '').strip()
-        if not task_id:
+        if not task_id_valido(task_id):
             from django.http import HttpResponseBadRequest
             return HttpResponseBadRequest(_('Falta task_id'))
-        url = obtener_url_descarga_whatsapp_mensajes_por_dia_egresos(task_id)
+        url = obtener_url_descarga_whatsapp_mensajes_por_dia_egresos(
+            id_archivo(request.user.id, task_id))
         if url is None:
             from django.http import HttpResponseNotFound
             return HttpResponseNotFound(
@@ -1379,10 +1363,10 @@ class DescargarCSVWhatsappMensajesPorMesCentroContactoView(View):
 
     def get(self, request, *args, **kwargs):
         task_id = kwargs.get('task_id', '').strip()
-        if not task_id:
+        if not task_id_valido(task_id):
             from django.http import HttpResponseBadRequest
             return HttpResponseBadRequest(_('Falta task_id'))
-        url = obtener_url_descarga_whatsapp_mensajes_por_mes(task_id)
+        url = obtener_url_descarga_whatsapp_mensajes_por_mes(id_archivo(request.user.id, task_id))
         if url is None:
             from django.http import HttpResponseNotFound
             return HttpResponseNotFound(
@@ -1399,10 +1383,11 @@ class DescargarCSVWhatsappMensajesPorMesEgresosCentroContactoView(View):
 
     def get(self, request, *args, **kwargs):
         task_id = kwargs.get('task_id', '').strip()
-        if not task_id:
+        if not task_id_valido(task_id):
             from django.http import HttpResponseBadRequest
             return HttpResponseBadRequest(_('Falta task_id'))
-        url = obtener_url_descarga_whatsapp_mensajes_por_mes_egresos(task_id)
+        url = obtener_url_descarga_whatsapp_mensajes_por_mes_egresos(
+            id_archivo(request.user.id, task_id))
         if url is None:
             from django.http import HttpResponseNotFound
             return HttpResponseNotFound(
@@ -1418,10 +1403,10 @@ class DescargarCSVAgentsActivityV2ListadoView(View):
 
     def get(self, request, *args, **kwargs):
         task_id = kwargs.get('task_id', '').strip()
-        if not task_id:
+        if not task_id_valido(task_id):
             from django.http import HttpResponseBadRequest
             return HttpResponseBadRequest(_('Falta task_id'))
-        url = obtener_url_descarga_agents_activity_v2_listado(task_id)
+        url = obtener_url_descarga_agents_activity_v2_listado(id_archivo(request.user.id, task_id))
         if url is None:
             from django.http import HttpResponseNotFound
             return HttpResponseNotFound(

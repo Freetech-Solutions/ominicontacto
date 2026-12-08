@@ -27,15 +27,13 @@ import logging as _logging
 import redis
 
 from redis.exceptions import RedisError
+from ominicontacto_app.services.redis.connection import create_redis_connection
 logger = _logging.getLogger(__name__)
 
 
 class CalificacionLLamada(object):
     def get_redis_connection(self):
-        self.redis_connection = redis.Redis(
-            host=settings.REDIS_HOSTNAME,
-            port=settings.CONSTANCE_REDIS_CONNECTION['port'],
-            decode_responses=True)
+        self.redis_connection = create_redis_connection()
         return self.redis_connection
 
     def _get_nombre_family(self, agente):

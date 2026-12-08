@@ -98,7 +98,7 @@ class ConfiguracionTelefoniaAppConfig(AppConfig):
                 'label': _('Páginas'),
                 'url': reverse('messenger_meta_configuration')
             })
-        if 'instagram_accounts_configuration' in permissions or True:  # TEMPORAL
+        if 'instagram_accounts_configuration' in permissions:
             messenger.append({
                 'label': _('Instagram'),
                 'class': 'main-menu-new',

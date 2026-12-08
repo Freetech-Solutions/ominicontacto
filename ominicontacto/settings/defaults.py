@@ -87,7 +87,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
-    'django.contrib.sessions.middleware.SessionMiddleware',
+    'ominicontacto_app.middleware.session.SessionMiddlewareSinRenovar',
     'django.middleware.locale.LocaleMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -182,8 +182,8 @@ SESSION_EXPIRE_AT_BROWSER_CLOSE = True
 SESSION_COOKIE_AGE = 600
 SESSION_SAVE_EVERY_REQUEST = True
 
-# TTL de URLs prefirmadas S3/MinIO (no debe superar la sesión por defecto)
-STORAGE_PRESIGNED_URL_TTL = SESSION_COOKIE_AGE
+# TTL de URLs prefirmadas S3/MinIO (corto e independiente de SESSION_COOKIE_AGE)
+STORAGE_PRESIGNED_URL_TTL = 120
 
 DTMF_DURATION = 50  # Duración de cada tono en ms
 DTMF_INTER_TONE_GAP = 100  # Intervalo entre tonos en ms
@@ -309,6 +309,10 @@ DJANGO_DEBUG_TOOLBAR = None
 DEFENDER_BEHIND_REVERSE_PROXY = None
 # Variable obligatoria, se tiene que saber que el defender está detras de un proxy
 
+OML_INTERNAL_SECRET = None
+# Secret compartido entre componentes internos de OML (fastagi, acd, websockets, omnidialer).
+# Se envía en el header X-OML-INTERNAL-SECRET. Si no está seteado, se rechazan todos los requests.
+
 #######################################
 # Ephemeral SIP credentials variables #
 #######################################
@@ -410,7 +414,7 @@ REST_FRAMEWORK = {
         'rest_framework.authentication.SessionAuthentication',
     ),
     'DEFAULT_PERMISSION_CLASSES': (
-        'rest_framework.permissions.IsAuthenticated',
+        'api_app.views.permissions.TienePermisoOML',
     )
 }
 

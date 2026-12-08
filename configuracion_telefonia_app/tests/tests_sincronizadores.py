@@ -36,7 +36,7 @@ from ominicontacto_app.tests.factories import CampanaFactory
 from configuracion_telefonia_app.models import AmdConf, EsquemaGrabaciones
 from ominicontacto_app.tests.utiles import OMLBaseTest
 from ominicontacto_app.utiles import convert_audio_asterisk_path_astdb
-from ominicontacto_app.asterisk_config import PlaylistsConfigCreator
+from ominicontacto_app.asterisk_config import AmdConfigCreator, PlaylistsConfigCreator
 
 
 class TestsSincronizadores(OMLBaseTest):
@@ -153,6 +153,37 @@ class TestsSincronizadores(OMLBaseTest):
 
 
 class TestConfigCreators(OMLBaseTest):
+
+    @patch('ominicontacto_app.asterisk_config.ConfigFile.write')
+    def test_amd_config_creator(self, write):
+        amd_conf = AmdConf.objects.first()
+        creator = AmdConfigCreator()
+
+        creator.create_config_asterisk()
+
+        write.assert_called_once_with([
+            "initial_silence = {0}\n".format(amd_conf.initial_silence),
+            "greeting = {0}\n".format(amd_conf.greeting),
+            "after_greeting_silence = {0}\n".format(amd_conf.after_greeting_silence),
+            "total_analysis_time = {0}\n".format(amd_conf.total_analysis_time),
+            "min_word_length = {0}\n".format(amd_conf.min_word_length),
+            "between_words_silence = {0}\n".format(amd_conf.between_words_silence),
+            "maximum_number_of_words = {0}\n".format(amd_conf.maximum_number_of_words),
+            "silence_threshold = {0}\n".format(amd_conf.silence_threshold),
+            "maximum_word_length = {0}\n".format(amd_conf.maximum_word_length),
+        ])
+
+    @patch('configuracion_telefonia_app.regeneracion_configuracion_telefonia.AmdConfFamily')
+    @patch('configuracion_telefonia_app.regeneracion_configuracion_telefonia.AmdConfigCreator')
+    def test_sincronizador_amd_regenera_conf_y_redis(self, creator_cls, family_cls):
+        creator = creator_cls.return_value
+        family = family_cls.return_value
+        sync_amd_conf = SincronizadorDeConfiguracionAmdConfAsterisk()
+
+        sync_amd_conf.regenerar_asterisk()
+
+        creator.create_config_asterisk.assert_called_once_with()
+        family.regenerar_families.assert_called_once_with()
 
     @patch('ominicontacto_app.asterisk_config.ConfigFile.write')
     def test_playlist_config_creator(self, write):

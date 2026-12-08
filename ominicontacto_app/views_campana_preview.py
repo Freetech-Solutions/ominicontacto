@@ -58,6 +58,7 @@ from ominicontacto_app.views_campana import CampanaSupervisorUpdateView
 from ominicontacto_app.views_campana_manual_creacion import (CampanaManualCreateView,
                                                              CampanaManualUpdateView)
 from ominicontacto_app.views_campana_manual import CampanaManualListView, CampanaManualDeleteView
+from ominicontacto_app.services.redis.connection import create_redis_connection
 
 
 logger = logging_.getLogger(__name__)
@@ -230,6 +231,7 @@ class CampanaPreviewTemplateCreateCampanaView(
             pk = self.kwargs.get('pk_campana_template', None)
             campana_template = get_object_or_404(Campana, pk=pk)
             qc = campana_template.queue_campana
+            initial['musiconhold'] = qc.musiconhold_id
             initial['auto_grabacion'] = qc.auto_grabacion
             initial['tiempo_desconexion'] = campana_template.tiempo_desconexion
             initial['summarize_percentage'] = qc.summarize_percentage
@@ -527,9 +529,7 @@ class ObtenerContactoView(View):
         data_entrega = AgenteEnContacto.entregar_contacto(self.agente, campana_id)
         # adiciona informacion sobre si este contacto tiene una calificacion pendiente
         # para el agente en cuestión
-        redis_connection = redis.Redis(
-            host=settings.REDIS_HOSTNAME, port=settings.CONSTANCE_REDIS_CONNECTION['port'],
-            decode_responses=True)
+        redis_connection = create_redis_connection()
         calificacion_pendiente_agente = redis_connection.hgetall(
             'OML:CALIFICACION:LLAMADA:{0}'.format(self.agente.pk))
         if calificacion_pendiente_agente != {} and \

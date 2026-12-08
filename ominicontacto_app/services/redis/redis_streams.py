@@ -22,8 +22,8 @@ import os
 
 import redis
 from django.conf import settings
-
 from ominicontacto_app.services.redis.connection import create_redis_connection
+
 
 # Supervision / dialer event streams (Redis DB 2)
 STREAM_CALLEVENTS = 'OML:STREAM:CALLEVENTS'
@@ -50,11 +50,7 @@ class RedisStreams(object):
         super(RedisStreams, self).__init__()
         self.connection = connection
         if connection is None:
-            self.connection = redis.Redis(
-                host=settings.REDIS_HOSTNAME,
-                port=settings.CONSTANCE_REDIS_CONNECTION['port'],
-                decode_responses=True,
-            )
+            self.connection = create_redis_connection()
 
     def write_stream(self, stream_name, content, max_stream_length=100):
         self.connection.execute_command(

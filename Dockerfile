@@ -79,7 +79,9 @@ RUN npm run build
 
 ########################################################################
 # 2.1) Stage build WebUI
-FROM node:22-alpine as webuibuilder
+# Node 24 LTS fijo: desde Node 25 la imagen ya no trae corepack.
+# La versión de pnpm la fija "packageManager" en webui/package.json (con hash).
+FROM node:24-alpine AS webuibuilder
 
 # Build no interactivo: pnpm no debe pedir confirmación para purgar node_modules
 ENV CI=true
