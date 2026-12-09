@@ -451,11 +451,11 @@ class ApiAppConfig(AppConfig):
             {'nombre': 'api_health_check',
              'roles': ['Administrador']},
             {'nombre': 'api_verloop_webhook',
-             'roles': ['Administrador']},
+             'roles': ['Administrador', 'Agente']},
             {'nombre': 'api_voicebot_webhook',
-             'roles': ['Administrador']},
+             'roles': ['Administrador', 'Agente']},
             {'nombre': 'api_voicebot_agenda_webhook',
-             'roles': ['Administrador']},
+             'roles': ['Administrador', 'Agente']},
         ]
 
     informacion_de_permisos = {
