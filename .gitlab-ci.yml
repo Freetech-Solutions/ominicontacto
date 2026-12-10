@@ -192,7 +192,7 @@ container-image:
     DOCKERFILE_PATH: Dockerfile
     BUILD_CONTEXT: .
     REQUIRE_OMNILEADS_VERSION_FILE: "true"
-    DOCKER_RELEASE_BRANCH_REGEX: "^(master)$"
+    DOCKER_RELEASE_BRANCH_REGEX: "^(master-3\\.0)$"
   artifacts:
     paths:
       - omlapp.tar
