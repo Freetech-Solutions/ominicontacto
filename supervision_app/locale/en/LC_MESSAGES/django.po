@@ -361,3 +361,344 @@ msgstr "Total listed"
 #: supervision_app/templates/supervision_agentes.html:128
 msgid "Voicebots"
 msgstr "Voicebots"
+
+#: supervision_app/templates/supervision_panel_dialer.html:129
+msgid "% Ocupación"
+msgstr "% Occupancy"
+
+#: supervision_app/templates/supervision_panel_dialer.html:141
+msgid "% conectadas al agente"
+msgstr "% connected to agent"
+
+#: supervision_app/templates/supervision_panel_dialer.html:265
+msgid "% contactación (EWMA)"
+msgstr "% contact rate (EWMA)"
+
+#: supervision_app/templates/supervision_panel_dialer.html:321
+msgid "Abandonos"
+msgstr "Abandonments"
+
+#: supervision_app/templates/supervision_panel_dialer.html:317
+msgid "Aciertos (HIT)"
+msgstr "Hits (HIT)"
+
+#: supervision_app/templates/supervision_panel_dialer.html:297
+msgid "Ag libres"
+msgstr "Free agents"
+
+#: supervision_app/templates/supervision_contact_center.html:278
+#: supervision_app/templates/supervision_panel_dialer.html:357
+msgid "Agentes de la Campaña"
+msgstr "Campaign Agents"
+
+#: supervision_app/templates/supervision_panel_dialer.html:114
+msgid "Agentes, Tiempos y Discador (Real-Time)"
+msgstr "Agents, Times and Dialer (Real-Time)"
+
+#: supervision_app/templates/supervision_contact_center.html:123
+msgid "Agentes, Tiempos y Llamadas (Real-Time)"
+msgstr "Agents, Times and Calls (Real-Time)"
+
+#: supervision_app/templates/supervision_contact_center.html:173
+msgid "Atendidas (Bot)"
+msgstr "Answered (Bot)"
+
+#: supervision_app/templates/supervision_contact_center.html:172
+msgid "Atendidas (Human)"
+msgstr "Answered (Human)"
+
+#: supervision_app/templates/supervision_contact_center.html:174
+msgid "Atendidas (Mixta)"
+msgstr "Answered (Mixed)"
+
+#: supervision_app/templates/supervision_contact_center.html:213
+msgid "Atendidas en destino"
+msgstr "Answered at destination"
+
+#: supervision_app/templates/supervision_contact_center.html:345
+#: supervision_app/templates/supervision_panel_dialer.html:423
+msgid "Bots de la Campaña"
+msgstr "Campaign Bots"
+
+#: supervision_app/templates/supervision_panel_dialer.html:345
+msgid "CALLS vs fases"
+msgstr "CALLS vs phases"
+
+#: supervision_app/templates/supervision_contact_center.html:204
+msgid "Canales activos"
+msgstr "Active channels"
+
+#: supervision_app/templates/supervision_panel_dialer.html:305
+msgid "Canales ringing"
+msgstr "Ringing channels"
+
+#: supervision_app/templates/supervision_contact_center.html:178
+msgid "Canceladas"
+msgstr "Canceled"
+
+#: supervision_app/templates/supervision_contact_center.html:411
+#: supervision_app/templates/supervision_panel_dialer.html:489
+msgid "Cargando datos..."
+msgstr "Loading data..."
+
+#: supervision_app/templates/supervision_panel_dialer.html:239
+msgid "Comprimir"
+msgstr "Collapse"
+
+#: supervision_app/templates/supervision_panel_dialer.html:238
+msgid "Comprimir pacing predictivo"
+msgstr "Collapse predictive pacing"
+
+#: supervision_app/templates/supervision_contact_center.html:322
+#: supervision_app/templates/supervision_panel_dialer.html:401
+msgid "Conferencia 3 vías"
+msgstr "3-way conference"
+
+#: supervision_app/templates/supervision_contact_center.html:180
+msgid "Congestión"
+msgstr "Congestion"
+
+#: supervision_app/templates/supervision_panel_dialer.html:269
+msgid "Contactación de sesión"
+msgstr "Session contact rate"
+
+#: supervision_app/templates/supervision_contact_center.html:233
+#: supervision_app/templates/supervision_panel_dialer.html:207
+msgid "Contactados exitosamente"
+msgstr "Successfully contacted"
+
+#: supervision_app/templates/supervision_contact_center.html:225
+msgid "Contactos con reintentos pendientes"
+msgstr "Contacts with pending retries"
+
+#: supervision_app/templates/supervision_panel_dialer.html:187
+msgid "Contestador (AMD)"
+msgstr "Answering Machine (AMD)"
+
+#: supervision_app/templates/supervision_contact_center.html:238
+#: supervision_app/templates/supervision_panel_dialer.html:219
+msgid "Desglose de disposiciones"
+msgstr "Disposition breakdown"
+
+#: supervision_app/templates/supervision_panel_dialer.html:239
+msgid "Desplegar"
+msgstr "Expand"
+
+#: supervision_app/templates/supervision_panel_dialer.html:238
+msgid "Desplegar pacing predictivo"
+msgstr "Expand predictive pacing"
+
+#: supervision_app/templates/supervision_panel_dialer.html:281
+msgid "Drop acumulado"
+msgstr "Cumulative drop"
+
+#: supervision_app/templates/supervision_panel_dialer.html:273
+msgid "Drop del tick"
+msgstr "Tick drop"
+
+#: supervision_app/templates/supervision_panel_dialer.html:277
+msgid "Drop suavizado (EWMA)"
+msgstr "Smoothed drop (EWMA)"
+
+#: supervision_app/templates/supervision_contact_center.html:138
+msgid "EN LLAMADA"
+msgstr "ON CALL"
+
+#: supervision_app/templates/supervision_panel_dialer.html:247
+msgid "Edad"
+msgstr "Age"
+
+#: supervision_app/templates/supervision_contact_center.html:262
+msgid "En Cola Ahora"
+msgstr "In Queue Now"
+
+#: supervision_app/templates/supervision_contact_center.html:117
+#: supervision_app/templates/supervision_panel_dialer.html:108
+msgid "En Vivo"
+msgstr "Live"
+
+#: supervision_app/templates/supervision_contact_center.html:258
+msgid "Entrantes Total"
+msgstr "Total Inbound"
+
+#: supervision_app/templates/supervision_contact_center.html:325
+#: supervision_app/templates/supervision_panel_dialer.html:404
+msgid "Enviar mensaje"
+msgstr "Send message"
+
+#: supervision_app/templates/supervision_panel_dialer.html:309
+msgid "Esperando agente"
+msgstr "Waiting for agent"
+
+#: supervision_app/templates/supervision_contact_center.html:200
+#: supervision_app/templates/supervision_panel_dialer.html:155
+msgid "Estado Discador"
+msgstr "Dialer Status"
+
+#: supervision_app/templates/supervision_panel_dialer.html:343
+msgid "Fallos"
+msgstr "Failures"
+
+#: supervision_app/templates/supervision_panel_dialer.html:344
+msgid "Fallos técnicos"
+msgstr "Technical failures"
+
+#: supervision_app/templates/supervision_contact_center.html:229
+#: supervision_app/templates/supervision_panel_dialer.html:211
+msgid "Finalizados sin contacto"
+msgstr "Finished without contact"
+
+#: supervision_app/templates/supervision_contact_center.html:270
+msgid "Gestiones Positivas"
+msgstr "Engaged Dispositions"
+
+#: supervision_app/templates/supervision_contact_center.html:154
+#: supervision_app/templates/supervision_panel_dialer.html:147
+msgid "Gestión positiva"
+msgstr "Engaged disposition"
+
+#: supervision_app/templates/supervision_contact_center.html:133
+msgid "LIBRE"
+msgstr "READY"
+
+#: supervision_app/templates/supervision_contact_center.html:167
+msgid "LL Discadas Total"
+msgstr "Total Dialed Calls"
+
+#: supervision_app/templates/supervision_contact_center.html:209
+msgid "Llamadas Discadas"
+msgstr "Dialed Calls"
+
+#: supervision_app/templates/supervision_contact_center.html:291
+#: supervision_app/templates/supervision_panel_dialer.html:370
+msgid "Llamadas Discador"
+msgstr "Dialer Calls"
+
+#: supervision_app/templates/supervision_contact_center.html:253
+msgid "Llamadas Inbound"
+msgstr "Inbound Calls"
+
+#: supervision_app/templates/supervision_contact_center.html:292
+#: supervision_app/templates/supervision_panel_dialer.html:371
+msgid "Llamadas Manuales"
+msgstr "Manual Calls"
+
+#: supervision_app/templates/supervision_contact_center.html:162
+msgid "Llamadas Outbound"
+msgstr "Outbound Calls"
+
+#: supervision_app/templates/supervision_contact_center.html:353
+#: supervision_app/templates/supervision_panel_dialer.html:431
+msgid "Llamadas activas"
+msgstr "Active calls"
+
+#: supervision_app/templates/supervision_contact_center.html:324
+#: supervision_app/templates/supervision_panel_dialer.html:403
+msgid "Logout"
+msgstr "Logout"
+
+#: supervision_app/templates/supervision_contact_center.html:128
+#: supervision_app/templates/supervision_panel_dialer.html:119
+msgid "Logueados Total"
+msgstr "Total Logged In"
+
+#: supervision_app/templates/supervision_contact_center.html:320
+#: supervision_app/templates/supervision_contact_center.html:364
+#: supervision_app/templates/supervision_panel_dialer.html:399
+#: supervision_app/templates/supervision_panel_dialer.html:442
+msgid "Monitoreo"
+msgstr "Monitor"
+
+#: supervision_app/templates/supervision_contact_center.html:334
+#: supervision_app/templates/supervision_panel_dialer.html:413
+msgid "No hay agentes en estados activos (READY, ONCALL, RINGING o PAUSED) para esta campaña"
+msgstr "No agents in active states (READY, ONCALL, RINGING or PAUSED) for this campaign"
+
+#: supervision_app/templates/supervision_contact_center.html:373
+#: supervision_app/templates/supervision_panel_dialer.html:451
+msgid "No hay agentes voicebot en esta campaña"
+msgstr "No voicebot agents in this campaign"
+
+#: supervision_app/templates/supervision_contact_center.html:182
+msgid "Num sin ruta"
+msgstr "Unroutable number"
+
+#: supervision_app/templates/supervision_contact_center.html:183
+msgid "Otro Error"
+msgstr "Other Error"
+
+#: supervision_app/templates/supervision_contact_center.html:143
+#: supervision_app/templates/supervision_panel_dialer.html:124
+msgid "PAUSA"
+msgstr "PAUSE"
+
+#: supervision_app/templates/supervision_panel_dialer.html:88
+msgid "Panel Dialer"
+msgstr "Dialer Panel"
+
+#: supervision_app/templates/supervision_panel_dialer.html:301
+msgid "Probabilidad Ag libres"
+msgstr "Expected free agents"
+
+#: supervision_app/templates/supervision_contact_center.html:323
+#: supervision_app/templates/supervision_panel_dialer.html:402
+msgid "Quitar pausa"
+msgstr "Unpause"
+
+#: supervision_app/templates/supervision_panel_dialer.html:329
+msgid "Ratio efectivo"
+msgstr "Effective ratio"
+
+#: supervision_app/templates/supervision_panel_dialer.html:325
+msgid "Ratio máx. discado"
+msgstr "Max dial ratio"
+
+#: supervision_app/templates/supervision_panel_dialer.html:195
+msgid "Restantes estimadas"
+msgstr "Estimated remaining"
+
+#: supervision_app/templates/supervision_panel_dialer.html:341
+msgid "Seg. sobre techo"
+msgstr "Secs over ceiling"
+
+#: supervision_app/templates/supervision_panel_dialer.html:159
+msgid "Seleccione una campaña dialer para ver el estado del discador."
+msgstr "Select a dialer campaign to view dialer status."
+
+#: supervision_app/templates/supervision_contact_center.html:333
+#: supervision_app/templates/supervision_panel_dialer.html:412
+msgid "Seleccione una campaña para ver los agentes asignados"
+msgstr "Select a campaign to view assigned agents"
+
+#: supervision_app/templates/supervision_contact_center.html:372
+#: supervision_app/templates/supervision_panel_dialer.html:450
+msgid "Seleccione una campaña para ver los bots asignados"
+msgstr "Select a campaign to view assigned bots"
+
+#: supervision_app/templates/supervision_contact_center.html:321
+#: supervision_app/templates/supervision_panel_dialer.html:400
+msgid "Susurrar"
+msgstr "Whisper"
+
+#: supervision_app/templates/supervision_contact_center.html:148
+#: supervision_app/templates/supervision_panel_dialer.html:134
+msgid "T. Promedio (AHT)"
+msgstr "Average Time (AHT)"
+
+#: supervision_app/templates/supervision_panel_dialer.html:285
+msgid "Techo de abandono"
+msgstr "Abandonment ceiling"
+
+#: supervision_app/templates/supervision_panel_dialer.html:342
+msgid "Tiempo AMD"
+msgstr "AMD time"
+
+#: supervision_app/templates/supervision_contact_center.html:294
+#: supervision_app/templates/supervision_panel_dialer.html:373
+msgid "Última Actualización"
+msgstr "Last Update"
+
+#: supervision_app/templates/supervision_contact_center.html:118
+#: supervision_app/templates/supervision_panel_dialer.html:109
+msgid "Última act"
+msgstr "Last update"

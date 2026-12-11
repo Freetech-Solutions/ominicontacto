@@ -91,8 +91,8 @@
         
         <div class="flex justify-between items-end mb-6 border-b border-gray-200 pb-4">
             <div>
-                <h1 class="text-xl font-semibold text-gray-900 tracking-tight">Reporte de Performance</h1>
-                <p class="text-sm text-gray-500 mt-1" id="reporte-performance-subtitulo">Datos del rango seleccionado</p>
+                <h1 class="text-xl font-semibold text-gray-900 tracking-tight">{% trans 'Reporte de Performance' %}</h1>
+                <p class="text-sm text-gray-500 mt-1" id="reporte-performance-subtitulo">{% trans 'Datos del rango seleccionado' %}</p>
             </div>
             <div class="text-xs text-gray-400 font-mono">
                 API: agents_kpis_v2
@@ -142,25 +142,25 @@
                             <thead class="thead-light">
                                 <tr>
                                     <th scope="col"></th>
-                                    <th scope="col" id="th-group-disponibilidad" colspan="4" class="text-center">Disponibilidad (Segundos / %)</th>
-                                    <th scope="col" colspan="5" class="text-center">Interacciones</th>
-                                    <th scope="col" colspan="4" class="text-center">Eficiencia</th>
+                                    <th scope="col" id="th-group-disponibilidad" colspan="4" class="text-center">{% trans 'Disponibilidad (Segundos / %)' %}</th>
+                                    <th scope="col" colspan="5" class="text-center">{% trans 'Interacciones' %}</th>
+                                    <th scope="col" colspan="4" class="text-center">{% trans 'Eficiencia' %}</th>
                                 </tr>
                                 <tr>
-                                    <th scope="col">Agente</th>
-                                    <th scope="col" class="text-right">Sesión</th>
-                                    <th scope="col" class="text-right text-green-700">Ready</th>
-                                    <th scope="col" id="th-col-pause" class="text-right text-orange-600">Pause</th>
+                                    <th scope="col">{% trans 'Agente' %}</th>
+                                    <th scope="col" class="text-right">{% trans 'Sesión' %}</th>
+                                    <th scope="col" class="text-right text-green-700">{% trans 'Ready' %}</th>
+                                    <th scope="col" id="th-col-pause" class="text-right text-orange-600">{% trans 'Pause' %}</th>
                                     <th scope="col" class="text-right text-blue-600">ACW</th>
-                                    <th scope="col" class="text-right">Total</th>
+                                    <th scope="col" class="text-right">{% trans 'Total' %}</th>
                                     <th scope="col" class="text-right">{% trans 'Gestiones' %}</th>
-                                    <th scope="col" class="text-center">Llamadas: In / Out</th>
-                                    <th scope="col" class="text-center">Chat: In / Out</th>
-                                    <th scope="col" class="text-right">Talk Time</th>
+                                    <th scope="col" class="text-center">{% trans 'Llamadas: In / Out' %}</th>
+                                    <th scope="col" class="text-center">{% trans 'Chat: In / Out' %}</th>
+                                    <th scope="col" class="text-right">{% trans 'Talk Time' %}</th>
                                     <th scope="col" class="text-right">ATT</th>
                                     <th scope="col" class="text-right">ACT</th>
-                                    <th scope="col" class="text-right">Transfer (In/Out)</th>
-                                    <th scope="col" class="text-right">Hold</th>
+                                    <th scope="col" class="text-right">{% trans 'Transfer (In/Out)' %}</th>
+                                    <th scope="col" class="text-right">{% trans 'Hold' %}</th>
                                 </tr>
                             </thead>
                             <tbody id="reporte-performance-tbody">

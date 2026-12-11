@@ -37,7 +37,7 @@ function registerContactCenterDashboard() {
                 campana_estado: '',
                 status: [],
                 p_hit: null,
-                p_hit_label: 'P_HIT (contactación)',
+                p_hit_label: gettext('P_HIT (contactación)'),
                 p_hit_ratio: null,
             },
             pacing: null,
@@ -127,7 +127,7 @@ function registerContactCenterDashboard() {
                 campana_estado: '',
                 status: [],
                 p_hit: null,
-                p_hit_label: 'P_HIT (contactación)',
+                p_hit_label: gettext('P_HIT (contactación)'),
                 p_hit_ratio: null,
             };
         },
@@ -1159,16 +1159,16 @@ function registerContactCenterDashboard() {
         async executeSupervisorAction(agentId, action) {
             const baseUrl = window.PANEL_DIALER_API_ACTION_AGENT;
             if (!baseUrl) {
-                alert('Configuración de API no disponible.');
+                alert(gettext('Configuración de API no disponible.'));
                 return;
             }
             const url = baseUrl + agentId + '/';
             this.actionLoading = true;
             try {
                 await this.postJson(url, { accion: action });
-                alert('Acción ejecutada correctamente.');
+                alert(gettext('Acción ejecutada correctamente.'));
             } catch (err) {
-                alert('Error al ejecutar la acción: ' + (err.message || err));
+                alert(gettext('Error al ejecutar la acción: ') + (err.message || err));
             } finally {
                 this.actionLoading = false;
             }
@@ -1176,15 +1176,15 @@ function registerContactCenterDashboard() {
 
         async executeSpy(agente) {
             const agentId = agente && (agente.id !== undefined) ? agente.id : agente;
-            const agentName = (agente && agente.nombre) ? agente.nombre : ('Agente ' + agentId);
+            const agentName = (agente && agente.nombre) ? agente.nombre : (gettext('Agente') + ' ' + agentId);
             if (window.contactCenterPhoneController && window.contactCenterPhoneController.is_on_call()) {
-                alert('Debe finalizar la acción actual antes de realizar otra.');
+                alert(gettext('Debe finalizar la acción actual antes de realizar otra.'));
                 return;
             }
             const url = window.PANEL_DIALER_API_SPY;
             const supervisorId = window.PANEL_DIALER_SUPERVISOR_ID;
             if (!url || !supervisorId) {
-                alert('Configuración de supervisor o API no disponible.');
+                alert(gettext('Configuración de supervisor o API no disponible.'));
                 return;
             }
             window.spied_agent_name = agentName;
@@ -1195,9 +1195,9 @@ function registerContactCenterDashboard() {
                     agent_id: String(agentId),
                     whisper: 'none',
                 });
-                alert('Monitoreo iniciado correctamente.');
+                alert(gettext('Monitoreo iniciado correctamente.'));
             } catch (err) {
-                alert('Error al iniciar monitoreo: ' + (err.message || err));
+                alert(gettext('Error al iniciar monitoreo: ') + (err.message || err));
             } finally {
                 this.actionLoading = false;
             }
@@ -1205,15 +1205,15 @@ function registerContactCenterDashboard() {
 
         async executeWhisper(agente) {
             const agentId = agente && (agente.id !== undefined) ? agente.id : agente;
-            const agentName = (agente && agente.nombre) ? agente.nombre : ('Agente ' + agentId);
+            const agentName = (agente && agente.nombre) ? agente.nombre : (gettext('Agente') + ' ' + agentId);
             if (window.contactCenterPhoneController && window.contactCenterPhoneController.is_on_call()) {
-                alert('Debe finalizar la acción actual antes de realizar otra.');
+                alert(gettext('Debe finalizar la acción actual antes de realizar otra.'));
                 return;
             }
             const url = window.PANEL_DIALER_API_SPY;
             const supervisorId = window.PANEL_DIALER_SUPERVISOR_ID;
             if (!url || !supervisorId) {
-                alert('Configuración de supervisor o API no disponible.');
+                alert(gettext('Configuración de supervisor o API no disponible.'));
                 return;
             }
             window.spied_agent_name = agentName;
@@ -1224,9 +1224,9 @@ function registerContactCenterDashboard() {
                     agent_id: String(agentId),
                     whisper: 'both',
                 });
-                alert('Susurro iniciado correctamente.');
+                alert(gettext('Susurro iniciado correctamente.'));
             } catch (err) {
-                alert('Error al iniciar susurro: ' + (err.message || err));
+                alert(gettext('Error al iniciar susurro: ') + (err.message || err));
             } finally {
                 this.actionLoading = false;
             }
@@ -1234,15 +1234,15 @@ function registerContactCenterDashboard() {
 
         async executeThreeWay(agente) {
             const agentId = agente && (agente.id !== undefined) ? agente.id : agente;
-            const agentName = (agente && agente.nombre) ? agente.nombre : ('Agente ' + agentId);
+            const agentName = (agente && agente.nombre) ? agente.nombre : (gettext('Agente') + ' ' + agentId);
             if (window.contactCenterPhoneController && window.contactCenterPhoneController.is_on_call()) {
-                alert('Debe finalizar la acción actual antes de realizar otra.');
+                alert(gettext('Debe finalizar la acción actual antes de realizar otra.'));
                 return;
             }
             const url = window.PANEL_DIALER_API_THREE_WAY;
             const supervisorId = window.PANEL_DIALER_SUPERVISOR_ID;
             if (!url || !supervisorId) {
-                alert('Configuración de supervisor o API no disponible.');
+                alert(gettext('Configuración de supervisor o API no disponible.'));
                 return;
             }
             window.spied_agent_name = agentName;
@@ -1252,9 +1252,9 @@ function registerContactCenterDashboard() {
                     supervisor_id: supervisorId,
                     agent_id: String(agentId),
                 });
-                alert('Conferencia 3 vías solicitada correctamente.');
+                alert(gettext('Conferencia 3 vías solicitada correctamente.'));
             } catch (err) {
-                alert('Error al solicitar conferencia: ' + (err.message || err));
+                alert(gettext('Error al solicitar conferencia: ') + (err.message || err));
             } finally {
                 this.actionLoading = false;
             }
@@ -1280,7 +1280,7 @@ function registerContactCenterDashboard() {
         async sendMessage() {
             const url = window.PANEL_DIALER_API_SEND_MESSAGE;
             if (!url) {
-                alert('Configuración de API no disponible.');
+                alert(gettext('Configuración de API no disponible.'));
                 return;
             }
             const csrfToken = this.getCsrfToken();
@@ -1315,9 +1315,9 @@ function registerContactCenterDashboard() {
                 }
                 this.messageModalOpen = false;
                 this.messageModalText = '';
-                alert('Mensaje enviado correctamente.');
+                alert(gettext('Mensaje enviado correctamente.'));
             } catch (err) {
-                alert('Error al enviar mensaje: ' + (err.message || err));
+                alert(gettext('Error al enviar mensaje: ') + (err.message || err));
             }
         },
 
@@ -1344,7 +1344,7 @@ function registerContactCenterDashboard() {
                     ...agente,
                     id: agente.id,
                     CAMPANAS: campanas,
-                    nombre: agente.nombre || prev.nombre || agente.NAME || (`Agente ${agente.id}`),
+                    nombre: agente.nombre || prev.nombre || agente.NAME || (gettext('Agente') + ' ' + agente.id),
                 };
             });
             // Si viene del REST filtrado por campaña, conservamos agentes de otras campañas
@@ -1460,7 +1460,7 @@ function registerContactCenterDashboard() {
                         CONTACT_NUMBER: agent.CONTACT_NUMBER || '',
                         TIMESTAMP: agent.TIMESTAMP || prev.TIMESTAMP || '',
                         NAME: agent.NAME || prev.NAME || '',
-                        nombre: prev.nombre || agent.NAME || (`Agente ${agentId}`),
+                        nombre: prev.nombre || agent.NAME || (gettext('Agente') + ' ' + agentId),
                         SIP: agent.SIP || prev.SIP || '',
                         PAUSE_ID: agent.PAUSE_ID || prev.PAUSE_ID || '',
                         CAMPANAS: agent.CAMPANAS || prev.CAMPANAS || [],

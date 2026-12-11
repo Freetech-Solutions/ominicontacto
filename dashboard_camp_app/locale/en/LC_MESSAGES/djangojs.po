@@ -1,0 +1,48 @@
+# Copyright (C) 2018 Freetech Solutions
+# This file is part of OMniLeads
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: OMniLeads\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-11 13:55-0300\n"
+"PO-Revision-Date: 2026-12-11 13:55-0300\n"
+"Last-Translator: OMniLeads\n"
+"Language-Team: English\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: dashboard_camp_app/static/dashboard_camp_app/JS/contact_center.js:369
+#: dashboard_camp_app/static/dashboard_camp_app/JS/contact_center.js:397
+#: dashboard_camp_app/static/dashboard_camp_app/JS/contact_center.js:398
+msgid "Abandonadas"
+msgstr "Abandoned"
+
+#: dashboard_camp_app/static/dashboard_camp_app/JS/contact_center.js:368
+msgid "Atendidas"
+msgstr "Answered"
+
+#: dashboard_camp_app/static/dashboard_camp_app/JS/contact_center.js:725
+#: dashboard_camp_app/static/dashboard_camp_app/JS/contact_center.js:752
+msgid "Campaña"
+msgstr "Campaign"
+
+#: dashboard_camp_app/static/dashboard_camp_app/JS/dashboard.js:60
+msgid "Error al cargar listado"
+msgstr "Error loading list"
+
+#: dashboard_camp_app/static/dashboard_camp_app/JS/dashboard.js:50
+msgid "Error al cargar métricas"
+msgstr "Error loading metrics"
+
+#: dashboard_camp_app/static/dashboard_camp_app/JS/contact_center.js:370
+#: dashboard_camp_app/static/dashboard_camp_app/JS/contact_center.js:400
+msgid "Timeout"
+msgstr "Timeout"
+
+#: dashboard_camp_app/static/dashboard_camp_app/JS/contact_center.js:399
+msgid "Timeout Sistema"
+msgstr "System Timeout"

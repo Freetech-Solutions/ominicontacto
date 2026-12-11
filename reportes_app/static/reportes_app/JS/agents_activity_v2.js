@@ -522,14 +522,20 @@
         });
 
         var emptyColspan = 14 + pauseColumns.length;
-        tbody.innerHTML = html || '<tr><td colspan="' + emptyColspan + '" class="py-8 text-center text-gray-500">No hay datos para el rango seleccionado.</td></tr>';
+        var emptyMsg = typeof gettext !== 'undefined'
+            ? gettext('No hay datos para el rango seleccionado.')
+            : 'No hay datos para el rango seleccionado.';
+        tbody.innerHTML = html || '<tr><td colspan="' + emptyColspan + '" class="py-8 text-center text-gray-500">' + emptyMsg + '</td></tr>';
         if (contador) {
+            var transMostrando = typeof gettext !== 'undefined' ? gettext('Mostrando') : 'Mostrando';
+            var transDe = typeof gettext !== 'undefined' ? gettext('de') : 'de';
+            var transAgentes = typeof gettext !== 'undefined' ? gettext('agentes') : 'agentes';
             if (totalCount === 0) {
-                contador.textContent = 'Mostrando 0 de 0 agentes';
+                contador.textContent = transMostrando + ' 0 ' + transDe + ' 0 ' + transAgentes;
             } else {
                 var from = (page - 1) * pageSize + 1;
                 var to = Math.min(page * pageSize, totalCount);
-                contador.textContent = 'Mostrando ' + from + '–' + to + ' de ' + totalCount + ' agentes';
+                contador.textContent = transMostrando + ' ' + from + '–' + to + ' ' + transDe + ' ' + totalCount + ' ' + transAgentes;
             }
         }
     }
@@ -600,7 +606,9 @@
     function updateSubtitulo(desdeStr, hastaStr) {
         var el = document.getElementById('reporte-performance-subtitulo');
         if (el) {
-            el.textContent = 'Datos desde ' + (desdeStr || '—') + ' hasta ' + (hastaStr || '—');
+            var transDesde = typeof gettext !== 'undefined' ? gettext('Datos desde') : 'Datos desde';
+            var transHasta = typeof gettext !== 'undefined' ? gettext('hasta') : 'hasta';
+            el.textContent = transDesde + ' ' + (desdeStr || '—') + ' ' + transHasta + ' ' + (hastaStr || '—');
         }
     }
 

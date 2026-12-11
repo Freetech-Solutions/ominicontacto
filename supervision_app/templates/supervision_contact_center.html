@@ -94,11 +94,11 @@ $(function() {
     </div>
 
     <div class="header">
-        <h1><i class="fas fa-headset"></i> Panel general</h1>
+        <h1><i class="fas fa-headset"></i> {% trans 'Panel general' %}</h1>
         <div class="header-controls">
             <div class="campaign-selector">
                 <label for="campaign-select" class="campaign-label">
-                    <i class="fas fa-filter"></i> Campaña:
+                    <i class="fas fa-filter"></i> {% trans 'Campaña' %}:
                 </label>
                 <select 
                     id="campaign-select" 
@@ -114,44 +114,44 @@ $(function() {
                 </select>
             </div>
             <div class="status-info">
-                <span class="live-indicator">● En Vivo</span> | 
-                Última act: <span x-text="lastUpdate || '--:--:--'"></span>
+                <span class="live-indicator">● {% trans 'En Vivo' %}</span> | 
+                {% trans 'Última act' %}: <span x-text="lastUpdate || '--:--:--'"></span>
             </div>
         </div>
     </div>
 
-    <h2>Agentes, Tiempos y Llamadas (Real-Time)</h2>
+    <h2>{% trans 'Agentes, Tiempos y Llamadas (Real-Time)' %}</h2>
     <div class="dashboard-grid grid-realtime">
         <div class="card metric-card">
             <i class="fas fa-users metric-icon status-logueados"></i>
             <div class="metric-value" x-text="data.agentes?.logueados || 0">0</div>
-            <div class="metric-label">Logueados Total</div>
+            <div class="metric-label">{% trans 'Logueados Total' %}</div>
         </div>
         <div class="card metric-card">
             <i class="fas fa-check-circle metric-icon status-ready"></i>
             <div class="metric-value" x-text="data.agentes?.ready || 0">0</div>
-            <div class="metric-label">LIBRE</div>
+            <div class="metric-label">{% trans 'LIBRE' %}</div>
         </div>
         <div class="card metric-card">
             <i class="fas fa-phone-volume metric-icon status-oncall"></i>
             <div class="metric-value" x-text="data.agentes?.oncall || 0">0</div>
-            <div class="metric-label">EN LLAMADA</div>
+            <div class="metric-label">{% trans 'EN LLAMADA' %}</div>
         </div>
         <div class="card metric-card">
             <i class="fas fa-pause-circle metric-icon status-pause"></i>
             <div class="metric-value" x-text="data.agentes?.paused || 0">0</div>
-            <div class="metric-label">PAUSA</div>
+            <div class="metric-label">{% trans 'PAUSA' %}</div>
         </div>
         <div class="card metric-card time-card">
             <div class="metric-value" x-text="formatTime(data.llamadas?.call_times?.aht || 0)">0s</div>
             <div class="metric-label">
-                <i class="fas fa-clock"></i> T. Promedio (AHT)
+                <i class="fas fa-clock"></i> {% trans 'T. Promedio (AHT)' %}
             </div>
         </div>
         <div class="card metric-card time-card wait-card">
             <div class="metric-value status-ringing" x-text="formatNumber(data.llamadas?.call_times?.gestion_positiva || 0)">0</div>
             <div class="metric-label">
-                <i class="fas fa-check-circle"></i> Gestión positiva
+                <i class="fas fa-check-circle"></i> {% trans 'Gestión positiva' %}
             </div>
         </div>
     </div>
@@ -159,28 +159,28 @@ $(function() {
     <div class="dashboard-grid grid-main">
         <div class="card">
             <h2>
-                <i class="fas fa-arrow-circle-up" style="color: #ff9800;"></i> Llamadas Outbound
+                <i class="fas fa-arrow-circle-up" style="color: #ff9800;"></i> {% trans 'Llamadas Outbound' %}
             </h2>
             <div class="stats-summary" style="display: none;">
                 <div class="stat-item">
                     <div class="stat-value" x-text="formatNumber(data.llamadas?.outbound?.discadas || 0)">0</div>
-                    <div class="stat-label">LL Discadas Total</div>
+                    <div class="stat-label">{% trans 'LL Discadas Total' %}</div>
                 </div>
             </div>
             <div class="outbound-stats-table">
                 <template x-for="(item, index) in [
-                    { label: 'Atendidas (Human)', key: 'atendidas_human', color: '#4caf50' },
-                    { label: 'Atendidas (Bot)', key: 'atendidas_bot', color: '#8bc34a' },
-                    { label: 'Atendidas (Mixta)', key: 'atendidas_mix', color: '#66bb6a' },
-                    { label: 'Contestadores', key: 'contestadores', color: '#2196f3' },
-                    { label: 'Ocupado', key: 'ocupado', color: '#ff9800' },
-                    { label: 'Timeout', key: 'timeout', color: '#ff5722' },
-                    { label: 'Canceladas', key: 'canceladas', color: '#f44336' },
-                    { label: 'Shortcall', key: 'shortcall', color: '#607d8b' },
-                    { label: 'Congestión', key: 'congestion', color: '#9c27b0' },
-                    { label: 'Canal no disponible', key: 'chanunavail', color: '#795548' },
-                    { label: 'Num sin ruta', key: 'num_sin_ruta', color: '#6d4c41' },
-                    { label: 'Otro Error', key: 'errores', color: '#9e9e9e' }
+                    { label: '{% trans 'Atendidas (Human)' %}', key: 'atendidas_human', color: '#4caf50' },
+                    { label: '{% trans 'Atendidas (Bot)' %}', key: 'atendidas_bot', color: '#8bc34a' },
+                    { label: '{% trans 'Atendidas (Mixta)' %}', key: 'atendidas_mix', color: '#66bb6a' },
+                    { label: '{% trans 'Contestadores' %}', key: 'contestadores', color: '#2196f3' },
+                    { label: '{% trans 'Ocupado' %}', key: 'ocupado', color: '#ff9800' },
+                    { label: '{% trans 'Timeout' %}', key: 'timeout', color: '#ff5722' },
+                    { label: '{% trans 'Canceladas' %}', key: 'canceladas', color: '#f44336' },
+                    { label: '{% trans 'Shortcall' %}', key: 'shortcall', color: '#607d8b' },
+                    { label: '{% trans 'Congestión' %}', key: 'congestion', color: '#9c27b0' },
+                    { label: '{% trans 'Canal no disponible' %}', key: 'chanunavail', color: '#795548' },
+                    { label: '{% trans 'Num sin ruta' %}', key: 'num_sin_ruta', color: '#6d4c41' },
+                    { label: '{% trans 'Otro Error' %}', key: 'errores', color: '#9e9e9e' }
                 ]" :key="index">
                     <div class="stat-row">
                         <div class="stat-label" x-text="item.label"></div>
@@ -197,45 +197,45 @@ $(function() {
 
         <div class="card gestiones-card">
             <div class="estado-discador-section panel-dialer-estado">
-                <h2><i class="fas fa-phone-alt"></i> Estado Discador</h2>
+                <h2><i class="fas fa-phone-alt"></i> {% trans 'Estado Discador' %}</h2>
                 <div class="stats-summary">
                     <div class="stat-item">
                         <div class="stat-value stat-positive" x-text="formatNumber(data.llamadas?.outbound?.llamadas_discando || 0)">0</div>
-                        <div class="stat-label">Canales activos</div>
+                        <div class="stat-label">{% trans 'Canales activos' %}</div>
                     </div>
                 </div>
                 <div class="estado-discador-metrics">
                     <div class="estado-discador-item">
-                        <div class="estado-discador-label">Llamadas Discadas</div>
+                        <div class="estado-discador-label">{% trans 'Llamadas Discadas' %}</div>
                         <div class="estado-discador-value" x-text="formatNumber(data.estado_discador?.attempted_calls || 0)">0</div>
                     </div>
                     <div class="estado-discador-item">
-                        <div class="estado-discador-label">Atendidas en destino</div>
+                        <div class="estado-discador-label">{% trans 'Atendidas en destino' %}</div>
                         <div class="estado-discador-value" x-text="formatNumber(data.estado_discador?.answered_pstn || 0)">0</div>
                     </div>
                     <div class="estado-discador-item">
-                        <div class="estado-discador-label">Conectadas al agente</div>
+                        <div class="estado-discador-label">{% trans 'Conectadas al agente' %}</div>
                         <div class="estado-discador-value" x-text="formatNumber(data.estado_discador?.answered_agent || 0)">0</div>
                     </div>
                     <div class="estado-discador-item">
-                        <div class="estado-discador-label">Contactos pendientes</div>
+                        <div class="estado-discador-label">{% trans 'Contactos pendientes' %}</div>
                         <div class="estado-discador-value" x-text="formatNumber(data.estado_discador?.pending_initial || 0)">0</div>
                     </div>
                     <div class="estado-discador-item">
-                        <div class="estado-discador-label">Contactos con reintentos pendientes</div>
+                        <div class="estado-discador-label">{% trans 'Contactos con reintentos pendientes' %}</div>
                         <div class="estado-discador-value" x-text="formatNumber(data.estado_discador?.pending_retries || 0)">0</div>
                     </div>
                     <div class="estado-discador-item">
-                        <div class="estado-discador-label">Finalizados sin contacto</div>
+                        <div class="estado-discador-label">{% trans 'Finalizados sin contacto' %}</div>
                         <div class="estado-discador-value" x-text="formatNumber(data.estado_discador?.finalized_no_contact || 0)">0</div>
                     </div>
                     <div class="estado-discador-item">
-                        <div class="estado-discador-label">Contactados exitosamente</div>
+                        <div class="estado-discador-label">{% trans 'Contactados exitosamente' %}</div>
                         <div class="estado-discador-value" x-text="formatNumber(data.estado_discador?.contacted_successfully || 0)">0</div>
                     </div>
                 </div>
                 <div class="pd-group" x-show="(data.estado_discador?.status || []).length > 0">
-                    <h3 class="pd-group-title"><i class="fas fa-list"></i> Desglose de disposiciones</h3>
+                    <h3 class="pd-group-title"><i class="fas fa-list"></i> {% trans 'Desglose de disposiciones' %}</h3>
                     <div class="pd-status-grid">
                         <template x-for="item in (data.estado_discador?.status || [])" :key="item.gbState">
                             <div class="pd-status-chip">
@@ -250,16 +250,16 @@ $(function() {
 
         <div class="card">
             <h2>
-                <i class="fas fa-arrow-circle-down" style="color: #2196f3;"></i> Llamadas Inbound
+                <i class="fas fa-arrow-circle-down" style="color: #2196f3;"></i> {% trans 'Llamadas Inbound' %}
             </h2>
             <div class="stats-summary">
                 <div class="stat-item">
                     <div class="stat-value" x-text="formatNumber(data.llamadas?.inbound?.entrantes || 0)">0</div>
-                    <div class="stat-label">Entrantes Total</div>
+                    <div class="stat-label">{% trans 'Entrantes Total' %}</div>
                 </div>
                 <div class="stat-item">
                     <div class="stat-value stat-warning" x-text="data.llamadas?.inbound?.en_cola || 0">0</div>
-                    <div class="stat-label">En Cola Ahora</div>
+                    <div class="stat-label">{% trans 'En Cola Ahora' %}</div>
                 </div>
             </div>
             <div class="chart-container">
@@ -267,7 +267,7 @@ $(function() {
             </div>
             <div class="positive-gestions">
                 <span class="positive-value" x-text="formatNumber(data.llamadas?.inbound?.positivas || 0)">0</span> 
-                Gestiones Positivas
+                {% trans 'Gestiones Positivas' %}
             </div>
         </div>
     </div>
@@ -275,7 +275,7 @@ $(function() {
     <!-- Tabla de Agentes -->
     <div class="card agents-table-card" style="margin-top: 20px;">
         <h2>
-            <i class="fas fa-users"></i> Agentes de la Campaña
+            <i class="fas fa-users"></i> {% trans 'Agentes de la Campaña' %}
             <span class="agents-count" x-text="`(${filteredAgentes.length || 0})`"></span>
         </h2>
         <div class="agents-table-container">
@@ -283,16 +283,16 @@ $(function() {
                 <thead>
                     <tr>
                         <th>ID</th>
-                        <th>Nombre</th>
-                        <th>Estado</th>
-                        <th>Campaña</th>
-                        <th>Contacto</th>
-                        <th>Llamadas Entrantes</th>
-                        <th>Llamadas Discador</th>
-                        <th>Llamadas Manuales</th>
+                        <th>{% trans 'Nombre' %}</th>
+                        <th>{% trans 'Estado' %}</th>
+                        <th>{% trans 'Campaña' %}</th>
+                        <th>{% trans 'Contacto' %}</th>
+                        <th>{% trans 'Llamadas Entrantes' %}</th>
+                        <th>{% trans 'Llamadas Discador' %}</th>
+                        <th>{% trans 'Llamadas Manuales' %}</th>
                         <th>ATT</th>
-                        <th>Última Actualización</th>
-                        <th>Acciones</th>
+                        <th>{% trans 'Última Actualización' %}</th>
+                        <th>{% trans 'Acciones' %}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -300,7 +300,7 @@ $(function() {
                         <tr :class="getAgentStatusClass(agente.STATUS)">
                             <td x-text="agente.id"></td>
                             <td>
-                                <strong x-text="agente.nombre || `Agente ${agente.id}`"></strong>
+                                <strong x-text="agente.nombre || `{% trans 'Agente' %} ${agente.id}`"></strong>
                             </td>
                             <td>
                                 <span class="status-badge" :class="getStatusBadgeClass(agente.STATUS)">
@@ -317,12 +317,12 @@ $(function() {
                             <td x-text="formatTimestamp(agente.TIMESTAMP)"></td>
                             <td class="agents-actions-cell">
                                 <div class="agents-actions-btns" x-show="window.CONTACT_CENTER_SUPERVISOR_ID">
-                                    <button type="button" class="btn-agent-action" title="Monitoreo" @click="executeSpy(agente)" :disabled="actionLoading"><i class="fas fa-volume-up"></i></button>
-                                    <button type="button" class="btn-agent-action" title="Susurrar" @click="executeWhisper(agente)" :disabled="actionLoading"><i class="fas fa-comment"></i></button>
-                                    <button type="button" class="btn-agent-action" title="Conferencia 3 vías" @click="executeThreeWay(agente)" :disabled="actionLoading"><i class="fas fa-users"></i></button>
-                                    <button type="button" class="btn-agent-action" :title="(agente.STATUS || '').indexOf('PAUSE') === 0 ? 'Unpause' : 'Pause'" @click="executePause(agente)" :disabled="actionLoading"><i class="fas fa-pause-circle"></i></button>
-                                    <button type="button" class="btn-agent-action" title="Logout" @click="executeLogout(agente.id)" :disabled="actionLoading"><i class="fas fa-sign-out-alt"></i></button>
-                                    <button type="button" class="btn-agent-action" title="Enviar mensaje" @click="openMessageModal(agente.id)" :disabled="actionLoading"><i class="fas fa-paper-plane"></i></button>
+                                    <button type="button" class="btn-agent-action" title="{% trans 'Monitoreo' %}" @click="executeSpy(agente)" :disabled="actionLoading"><i class="fas fa-volume-up"></i></button>
+                                    <button type="button" class="btn-agent-action" title="{% trans 'Susurrar' %}" @click="executeWhisper(agente)" :disabled="actionLoading"><i class="fas fa-comment"></i></button>
+                                    <button type="button" class="btn-agent-action" title="{% trans 'Conferencia 3 vías' %}" @click="executeThreeWay(agente)" :disabled="actionLoading"><i class="fas fa-users"></i></button>
+                                    <button type="button" class="btn-agent-action" :title="(agente.STATUS || '').indexOf('PAUSE') === 0 ? '{% trans 'Quitar pausa' %}' : '{% trans 'Pausar' %}'" @click="executePause(agente)" :disabled="actionLoading"><i class="fas fa-pause-circle"></i></button>
+                                    <button type="button" class="btn-agent-action" title="{% trans 'Logout' %}" @click="executeLogout(agente.id)" :disabled="actionLoading"><i class="fas fa-sign-out-alt"></i></button>
+                                    <button type="button" class="btn-agent-action" title="{% trans 'Enviar mensaje' %}" @click="openMessageModal(agente.id)" :disabled="actionLoading"><i class="fas fa-paper-plane"></i></button>
                                 </div>
                             </td>
                         </tr>
@@ -330,8 +330,8 @@ $(function() {
                     <tr x-show="filteredAgentes.length === 0">
                         <td colspan="11" class="no-agents-message">
                             <i class="fas fa-info-circle"></i>
-                            <span x-show="!campaignId">Seleccione una campaña para ver los agentes asignados</span>
-                            <span x-show="campaignId">No hay agentes en estados activos (READY, ONCALL, RINGING o PAUSED) para esta campaña</span>
+                            <span x-show="!campaignId">{% trans 'Seleccione una campaña para ver los agentes asignados' %}</span>
+                            <span x-show="campaignId">{% trans 'No hay agentes en estados activos (READY, ONCALL, RINGING o PAUSED) para esta campaña' %}</span>
                         </td>
                     </tr>
                 </tbody>
@@ -342,16 +342,16 @@ $(function() {
     <!-- Tabla Bots de la Campaña -->
     <div class="card agents-table-card" style="margin-top: 20px;">
         <h2>
-            <i class="fas fa-robot"></i> Bots de la Campaña
+            <i class="fas fa-robot"></i> {% trans 'Bots de la Campaña' %}
             <span class="agents-count" x-text="`(${listaBots.length || 0})`"></span>
         </h2>
         <div class="agents-table-container">
             <table class="agents-table">
                 <thead>
                     <tr>
-                        <th>Nombre</th>
-                        <th>Llamadas activas</th>
-                        <th>Acciones</th>
+                        <th>{% trans 'Nombre' %}</th>
+                        <th>{% trans 'Llamadas activas' %}</th>
+                        <th>{% trans 'Acciones' %}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -361,7 +361,7 @@ $(function() {
                             <td x-text="formatNumber(bot.llamadas_activas || 0)">0</td>
                             <td class="agents-actions-cell">
                                 <div class="agents-actions-btns" x-show="window.CONTACT_CENTER_SUPERVISOR_ID">
-                                    <button type="button" class="btn-agent-action" title="Monitoreo" @click="executeSpy(bot)" :disabled="actionLoading"><i class="fas fa-volume-up"></i></button>
+                                    <button type="button" class="btn-agent-action" title="{% trans 'Monitoreo' %}" @click="executeSpy(bot)" :disabled="actionLoading"><i class="fas fa-volume-up"></i></button>
                                 </div>
                             </td>
                         </tr>
@@ -369,8 +369,8 @@ $(function() {
                     <tr x-show="listaBots.length === 0">
                         <td colspan="3" class="no-agents-message">
                             <i class="fas fa-info-circle"></i>
-                            <span x-show="!campaignId">Seleccione una campaña para ver los bots asignados</span>
-                            <span x-show="campaignId">No hay agentes voicebot en esta campaña</span>
+                            <span x-show="!campaignId">{% trans 'Seleccione una campaña para ver los bots asignados' %}</span>
+                            <span x-show="campaignId">{% trans 'No hay agentes voicebot en esta campaña' %}</span>
                         </td>
                     </tr>
                 </tbody>
@@ -408,7 +408,7 @@ $(function() {
     <div x-show="loading" class="loading-overlay">
         <div class="loading-spinner">
             <i class="fas fa-spinner fa-spin"></i>
-            <p>Cargando datos...</p>
+            <p>{% trans 'Cargando datos...' %}</p>
         </div>
     </div>
 </div>

@@ -75,3 +75,224 @@ msgstr "Total campaigns"
 #: dashboard_camp_app/templates/dashboard_camp_app/dashboard.html:135
 msgid "Total listadas"
 msgstr "Total listed"
+
+#: dashboard_camp_app/templates/dashboard_camp_app/contact_center.html:84
+msgid "Activas en Voicebot"
+msgstr "Active in Voicebot"
+
+#: dashboard_camp_app/templates/dashboard_camp_app/contact_center.html:214
+msgid "Agentes de la Campaña"
+msgstr "Campaign Agents"
+
+#: dashboard_camp_app/templates/dashboard_camp_app/contact_center.html:54
+msgid "Agentes, Tiempos y Llamadas (Real-Time)"
+msgstr "Agents, Times and Calls (Real-Time)"
+
+#: dashboard_camp_app/templates/dashboard_camp_app/contact_center.html:123
+msgid "Atendidas (Bot)"
+msgstr "Answered (Bot)"
+
+#: dashboard_camp_app/templates/dashboard_camp_app/contact_center.html:122
+msgid "Atendidas (Human)"
+msgstr "Answered (Human)"
+
+#: dashboard_camp_app/templates/dashboard_camp_app/contact_center.html:124
+msgid "Atendidas (Mixta)"
+msgstr "Answered (Mixed)"
+
+#: dashboard_camp_app/templates/dashboard_camp_app/contact_center.html:160
+msgid "Atendidas en destino"
+msgstr "Answered at destination"
+
+#: dashboard_camp_app/templates/dashboard_camp_app/contact_center.html:79
+msgid "CONFERENCIA"
+msgstr "CONFERENCE"
+
+#: dashboard_camp_app/templates/dashboard_camp_app/contact_center.html:151
+msgid "Canales activos"
+msgstr "Active channels"
+
+#: dashboard_camp_app/templates/dashboard_camp_app/contact_center.html:128
+msgid "Canceladas"
+msgstr "Canceled"
+
+#: dashboard_camp_app/templates/dashboard_camp_app/contact_center.html:311
+#: dashboard_camp_app/templates/dashboard_camp_app/contact_center.html:369
+#: dashboard_camp_app/templates/dashboard_camp_app/contact_center.html:380
+msgid "Cargando datos..."
+msgstr "Loading data..."
+
+#: dashboard_camp_app/templates/dashboard_camp_app/contact_center.html:129
+msgid "Congestión"
+msgstr "Congestion"
+
+#: dashboard_camp_app/templates/dashboard_camp_app/contact_center.html:180
+msgid "Contactados exitosamente"
+msgstr "Successfully contacted"
+
+#: dashboard_camp_app/templates/dashboard_camp_app/contact_center.html:172
+msgid "Contactos con reintentos pendientes"
+msgstr "Contacts with pending retries"
+
+#: dashboard_camp_app/templates/dashboard_camp_app/contact_center.html:69
+msgid "EN LLAMADA"
+msgstr "ON CALL"
+
+#: dashboard_camp_app/templates/dashboard_camp_app/contact_center.html:198
+msgid "En Cola Ahora"
+msgstr "In Queue Now"
+
+#: dashboard_camp_app/templates/dashboard_camp_app/contact_center.html:48
+msgid "En Vivo"
+msgstr "Live"
+
+#: dashboard_camp_app/templates/dashboard_camp_app/contact_center.html:194
+msgid "Entrantes Total"
+msgstr "Total Inbound"
+
+#: dashboard_camp_app/templates/dashboard_camp_app/contact_center.html:147
+msgid "Estado Discador"
+msgstr "Dialer Status"
+
+#: dashboard_camp_app/templates/dashboard_camp_app/contact_center.html:176
+msgid "Finalizados sin contacto"
+msgstr "Finished without contact"
+
+#: dashboard_camp_app/templates/dashboard_camp_app/contact_center.html:206
+msgid "Gestiones Positivas"
+msgstr "Engaged Dispositions"
+
+#: dashboard_camp_app/templates/dashboard_camp_app/contact_center.html:286
+#: dashboard_camp_app/templates/dashboard_camp_app/contact_center.html:341
+msgid "Gestiones positivas"
+msgstr "Engaged dispositions"
+
+#: dashboard_camp_app/templates/dashboard_camp_app/contact_center.html:104
+msgid "Gestión positiva"
+msgstr "Engaged disposition"
+
+#: dashboard_camp_app/templates/dashboard_camp_app/contact_center.html:64
+msgid "LIBRE"
+msgstr "READY"
+
+#: dashboard_camp_app/templates/dashboard_camp_app/contact_center.html:283
+msgid "LL Abandonadas"
+msgstr "Abandoned Calls"
+
+#: dashboard_camp_app/templates/dashboard_camp_app/contact_center.html:281
+msgid "LL Atendidas"
+msgstr "Answered Calls"
+
+#: dashboard_camp_app/templates/dashboard_camp_app/contact_center.html:337
+msgid "LL Congestion"
+msgstr "Congested Calls"
+
+#: dashboard_camp_app/templates/dashboard_camp_app/contact_center.html:334
+msgid "LL Contactadas"
+msgstr "Contacted Calls"
+
+#: dashboard_camp_app/templates/dashboard_camp_app/contact_center.html:333
+msgid "LL Discadas"
+msgstr "Dialed Calls"
+
+#: dashboard_camp_app/templates/dashboard_camp_app/contact_center.html:117
+msgid "LL Discadas Total"
+msgstr "Total Dialed Calls"
+
+#: dashboard_camp_app/templates/dashboard_camp_app/contact_center.html:338
+msgid "LL Error"
+msgstr "Error Calls"
+
+#: dashboard_camp_app/templates/dashboard_camp_app/contact_center.html:336
+msgid "LL Ocupado"
+msgstr "Busy Calls"
+
+#: dashboard_camp_app/templates/dashboard_camp_app/contact_center.html:280
+msgid "LL Ofrecidas"
+msgstr "Offered Calls"
+
+#: dashboard_camp_app/templates/dashboard_camp_app/contact_center.html:282
+msgid "LL Timeout"
+msgstr "Timeout Calls"
+
+#: dashboard_camp_app/templates/dashboard_camp_app/contact_center.html:156
+msgid "Llamadas Discadas"
+msgstr "Dialed Calls"
+
+#: dashboard_camp_app/templates/dashboard_camp_app/contact_center.html:227
+msgid "Llamadas Discador"
+msgstr "Dialer Calls"
+
+#: dashboard_camp_app/templates/dashboard_camp_app/contact_center.html:189
+msgid "Llamadas Inbound"
+msgstr "Inbound Calls"
+
+#: dashboard_camp_app/templates/dashboard_camp_app/contact_center.html:270
+msgid "Llamadas Inbound detalle"
+msgstr "Inbound Calls Detail"
+
+#: dashboard_camp_app/templates/dashboard_camp_app/contact_center.html:228
+msgid "Llamadas Manuales"
+msgstr "Manual Calls"
+
+#: dashboard_camp_app/templates/dashboard_camp_app/contact_center.html:112
+msgid "Llamadas Outbound"
+msgstr "Outbound Calls"
+
+#: dashboard_camp_app/templates/dashboard_camp_app/contact_center.html:322
+msgid "Llamadas Salientes detalle"
+msgstr "Outbound Calls Detail"
+
+#: dashboard_camp_app/templates/dashboard_camp_app/contact_center.html:59
+msgid "Logueados Total"
+msgstr "Total Logged In"
+
+#: dashboard_camp_app/templates/dashboard_camp_app/contact_center.html:259
+msgid "No hay agentes en estados activos (READY, ONCALL, RINGING o PAUSED) para esta campaña"
+msgstr "No agents in active states (READY, ONCALL, RINGING or PAUSED) for this campaign"
+
+#: dashboard_camp_app/templates/dashboard_camp_app/contact_center.html:130
+msgid "Otro Error"
+msgstr "Other Error"
+
+#: dashboard_camp_app/templates/dashboard_camp_app/contact_center.html:74
+msgid "PAUSA"
+msgstr "PAUSE"
+
+#: dashboard_camp_app/templates/dashboard_camp_app/contact_center.html:310
+msgid "Seleccione una campaña para ver las métricas detalladas de llamadas inbound"
+msgstr "Select a campaign to view detailed inbound call metrics"
+
+#: dashboard_camp_app/templates/dashboard_camp_app/contact_center.html:368
+msgid "Seleccione una campaña para ver las métricas detalladas de llamadas salientes"
+msgstr "Select a campaign to view detailed outbound call metrics"
+
+#: dashboard_camp_app/templates/dashboard_camp_app/contact_center.html:258
+msgid "Seleccione una campaña para ver los agentes asignados"
+msgstr "Select a campaign to view assigned agents"
+
+#: dashboard_camp_app/templates/dashboard_camp_app/contact_center.html:92
+msgid "T. Promedio (AHT)"
+msgstr "Average Time (AHT)"
+
+#: dashboard_camp_app/templates/dashboard_camp_app/contact_center.html:284
+#: dashboard_camp_app/templates/dashboard_camp_app/contact_center.html:339
+msgid "T. prom. abandono"
+msgstr "Avg. abandon time"
+
+#: dashboard_camp_app/templates/dashboard_camp_app/contact_center.html:285
+#: dashboard_camp_app/templates/dashboard_camp_app/contact_center.html:340
+msgid "T. prom. espera"
+msgstr "Avg. wait time"
+
+#: dashboard_camp_app/templates/dashboard_camp_app/contact_center.html:98
+msgid "Tiempo prom espera"
+msgstr "Avg. wait time"
+
+#: dashboard_camp_app/templates/dashboard_camp_app/contact_center.html:230
+msgid "Última Actualización"
+msgstr "Last Update"
+
+#: dashboard_camp_app/templates/dashboard_camp_app/contact_center.html:49
+msgid "Última act"
+msgstr "Last update"

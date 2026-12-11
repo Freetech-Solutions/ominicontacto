@@ -6,27 +6,27 @@
     <Toolbar class="email-toolbar mb-2" :style="{ border: `4px solid ${email_color}` }">
       <template #start>
         <i class="pi pi-envelope mr-2" :style="{ color: email_color, 'font-size': '3rem' }"></i>
-        <h2 class="font-bold m-0">Email</h2>
+        <h2 class="font-bold m-0">{{ $t('views.email.agent.title') }}</h2>
       </template>
       <template #end>
         <Button
           icon="pi pi-refresh"
           class="p-button-secondary mr-2"
           @click="loadInbox"
-          v-tooltip.bottom="'Actualizar'"
+          v-tooltip.bottom="$t('views.email.agent.refresh')"
         />
         <Button
           v-if="active"
           :icon="isFullscreen ? 'pi pi-window-minimize' : 'pi pi-window-maximize'"
           class="p-button-secondary mr-2"
           @click="toggleFullscreen"
-          v-tooltip.bottom="isFullscreen ? 'Restaurar' : 'Pantalla completa'"
+          v-tooltip.bottom="isFullscreen ? $t('views.email.agent.restore') : $t('views.email.agent.fullscreen')"
         />
         <Button
           icon="pi pi-times"
           class="p-button-danger"
           @click="active ? closeThread() : closePanel()"
-          v-tooltip.bottom="active ? 'Volver al inbox' : 'Cerrar'"
+          v-tooltip.bottom="active ? $t('views.email.agent.back_to_inbox') : $t('views.email.agent.close')"
         />
       </template>
     </Toolbar>
@@ -36,7 +36,7 @@
       <TabView v-model:activeIndex="activeTab">
         <TabPanel>
           <template #header>
-            <span>Asignado</span>
+            <span>{{ $t('views.email.agent.tab_assigned') }}</span>
             <Badge :value="inbox.assigned.length.toString()" class="ml-2" severity="secondary" />
           </template>
           <div class="list">
@@ -47,13 +47,13 @@
               context="assigned"
               @open="open"
             />
-            <div v-if="inbox.assigned.length === 0" class="empty">Sin conversaciones asignadas</div>
+            <div v-if="inbox.assigned.length === 0" class="empty">{{ $t('views.email.agent.empty_assigned') }}</div>
           </div>
         </TabPanel>
 
         <TabPanel>
           <template #header>
-            <span>Nuevo / Reabierto</span>
+            <span>{{ $t('views.email.agent.tab_new_reopened') }}</span>
             <Badge :value="inbox.general.new.length.toString()" class="ml-2" severity="secondary" />
           </template>
           <div class="list">
@@ -65,13 +65,13 @@
               @open="open"
               @take="attend"
             />
-            <div v-if="inbox.general.new.length === 0" class="empty">Sin correos nuevos</div>
+            <div v-if="inbox.general.new.length === 0" class="empty">{{ $t('views.email.agent.empty_new') }}</div>
           </div>
         </TabPanel>
 
         <TabPanel>
           <template #header>
-            <span>Esperando al cliente</span>
+            <span>{{ $t('views.email.agent.tab_waiting_client') }}</span>
             <Badge :value="inbox.general.waiting_client.length.toString()" class="ml-2" severity="secondary" />
           </template>
           <div class="list">
@@ -83,7 +83,7 @@
               @open="open"
               @take="attend"
             />
-            <div v-if="inbox.general.waiting_client.length === 0" class="empty">Sin correos esperando respuesta del cliente</div>
+            <div v-if="inbox.general.waiting_client.length === 0" class="empty">{{ $t('views.email.agent.empty_waiting_client') }}</div>
           </div>
         </TabPanel>
       </TabView>
@@ -92,14 +92,14 @@
     <!-- THREAD (large reading view, opened on click/take) -->
     <div v-else class="email-thread">
       <div class="thread-head">
-        <div class="thread-title">{{ active.subject || '(sin asunto)' }}</div>
+        <div class="thread-title">{{ active.subject || $t('views.email.agent.no_subject') }}</div>
         <div class="thread-sub">
           <span><i class="pi pi-user"></i> {{ active.client_name || active.client_mail }}</span>
           <span class="campaign"><i class="pi pi-sitemap"></i> {{ active.campaign_name || '-----' }}</span>
           <span class="head-actions">
-            <Button label="Datos de contacto" icon="pi pi-user-edit" class="p-button-text p-button-sm" @click="openContactForm" />
-            <Button label="Calificar" icon="pi pi-tag" class="p-button-text p-button-sm" @click="openDisposition" v-tooltip.bottom="'Calificar y cerrar la conversación'" />
-            <Button label="Desasignar" icon="pi pi-undo" class="p-button-text p-button-sm" :disabled="releasing" @click="releaseConversation" v-tooltip.bottom="'Devolver a la cola como nuevo'" />
+            <Button :label="$t('views.email.agent.contact_data')" icon="pi pi-user-edit" class="p-button-text p-button-sm" @click="openContactForm" />
+            <Button :label="$t('views.email.agent.disposition')" icon="pi pi-tag" class="p-button-text p-button-sm" @click="openDisposition" v-tooltip.bottom="$t('views.email.agent.disposition_tooltip')" />
+            <Button :label="$t('views.email.agent.unassign')" icon="pi pi-undo" class="p-button-text p-button-sm" :disabled="releasing" @click="releaseConversation" v-tooltip.bottom="$t('views.email.agent.unassign_tooltip')" />
           </span>
         </div>
       </div>
@@ -114,7 +114,7 @@
           <div class="bubble" :class="m.direction === 'outbound' ? 'bubble-out' : 'bubble-in'">
             <div class="bubble-head">
               <span class="bubble-from">
-                {{ m.direction === 'outbound' ? (m.from_name || 'Agente') : (m.from_name || m.from_mail) }}
+                {{ m.direction === 'outbound' ? (m.from_name || $t('views.email.agent.agent_label')) : (m.from_name || m.from_mail) }}
               </span>
               <span class="bubble-date">{{ fmtDate(m.date) }}</span>
             </div>
@@ -144,19 +144,19 @@
       <div class="composer">
         <div class="composer-fields">
           <div class="cfield">
-            <label>Para</label>
+            <label>{{ $t('views.email.agent.to') }}</label>
             <InputText :modelValue="active.client_mail" disabled class="w-full" />
           </div>
           <div class="cfield" v-if="showCc">
-            <label>CC</label>
-            <InputText v-model="cc" class="w-full" placeholder="separar con comas" />
+            <label>{{ $t('views.email.agent.cc') }}</label>
+            <InputText v-model="cc" class="w-full" :placeholder="$t('views.email.agent.comma_separated_placeholder')" />
           </div>
           <div class="cfield" v-if="showCc">
-            <label>CCO</label>
-            <InputText v-model="bcc" class="w-full" placeholder="separar con comas" />
+            <label>{{ $t('views.email.agent.bcc') }}</label>
+            <InputText v-model="bcc" class="w-full" :placeholder="$t('views.email.agent.comma_separated_placeholder')" />
           </div>
           <div class="cfield">
-            <label>Asunto</label>
+            <label>{{ $t('views.email.agent.subject') }}</label>
             <InputText :modelValue="replySubject" disabled class="w-full" />
           </div>
         </div>
@@ -191,10 +191,10 @@
         <input ref="files" type="file" multiple class="hidden-file" @change="onFilesChange" />
 
         <div class="composer-bar">
-          <Button label="Adjuntar archivos" icon="pi pi-paperclip" class="p-button-text p-button-sm" @click="$refs.files.click()" />
-          <Button v-if="!showCc" label="CC / CCO" icon="pi pi-users" class="p-button-text p-button-sm" @click="showCc = true" />
+          <Button :label="$t('views.email.agent.attach_files')" icon="pi pi-paperclip" class="p-button-text p-button-sm" @click="$refs.files.click()" />
+          <Button v-if="!showCc" :label="$t('views.email.agent.cc_bcc_button')" icon="pi pi-users" class="p-button-text p-button-sm" @click="showCc = true" />
           <div class="emoji-wrap">
-            <Button label="😊 Emojis" class="p-button-text p-button-sm" @click="showEmoji = !showEmoji" />
+            <Button :label="$t('views.email.agent.emojis')" class="p-button-text p-button-sm" @click="showEmoji = !showEmoji" />
             <div v-if="showEmoji" class="emoji-palette">
               <button
                 v-for="em in emojis"
@@ -208,42 +208,42 @@
           <span v-if="attachmentNames.length" class="attach-names">{{ attachmentNames.length }}: {{ attachmentNames.join(', ') }}</span>
           <span class="spacer"></span>
           <div class="send-group">
-            <Button label="Responder y Desasignar" icon="pi pi-reply" class="p-button-outlined p-button-sm" :disabled="sending || !hasBody" @click="reply('unassign')" />
-            <Button label="Responder y Seguir gestionando" icon="pi pi-send" class="p-button-sm" :disabled="sending || !hasBody" @click="reply('keep')" />
-            <Button label="Responder y Calificar" icon="pi pi-check" class="p-button-success p-button-sm" :disabled="sending || !hasBody" @click="reply('dispose')" />
+            <Button :label="$t('views.email.agent.reply_unassign')" icon="pi pi-reply" class="p-button-outlined p-button-sm" :disabled="sending || !hasBody" @click="reply('unassign')" />
+            <Button :label="$t('views.email.agent.reply_keep')" icon="pi pi-send" class="p-button-sm" :disabled="sending || !hasBody" @click="reply('keep')" />
+            <Button :label="$t('views.email.agent.reply_dispose')" icon="pi pi-check" class="p-button-success p-button-sm" :disabled="sending || !hasBody" @click="reply('dispose')" />
           </div>
         </div>
       </div>
     </div>
 
     <!-- Guardar contacto en BD -->
-    <Dialog v-model:visible="showContact" modal header="Guardar contacto" :style="{ width: '460px' }">
+    <Dialog v-model:visible="showContact" modal :header="$t('views.email.agent.save_contact_title')" :style="{ width: '460px' }">
       <div v-for="f in visibleContactFields" :key="f.name" class="field">
         <label>{{ f.name }}<span v-if="f.mandatory"> *</span></label>
         <InputText v-model="contactData[f.name]" :disabled="f.block" class="w-full" />
       </div>
       <template #footer>
-        <Button label="Cancelar" class="p-button-text" @click="showContact = false" />
-        <Button label="Guardar" :disabled="savingContact" @click="saveContact" />
+        <Button :label="$t('views.email.agent.cancel')" class="p-button-text" @click="showContact = false" />
+        <Button :label="$t('views.email.agent.save')" :disabled="savingContact" @click="saveContact" />
       </template>
     </Dialog>
 
     <!-- Calificar (cierra la interacción) -->
-    <Dialog v-model:visible="showDisposition" modal header="Calificar" :style="{ width: '460px' }">
+    <Dialog v-model:visible="showDisposition" modal :header="$t('views.email.agent.disposition_title')" :style="{ width: '460px' }">
       <div class="field">
-        <label>Calificación</label>
+        <label>{{ $t('views.email.agent.disposition_label') }}</label>
         <Dropdown
           v-model="dispositionForm.idDispositionOption"
           :options="dispositionOptions"
           optionLabel="name"
           optionValue="id"
-          placeholder="Elegí una opción"
+          :placeholder="$t('views.email.agent.choose_option')"
           class="w-full"
           @change="onDispositionOptionChange"
         />
       </div>
       <div class="field">
-        <label>Subcalificación</label>
+        <label>{{ $t('views.email.agent.subdisposition_label') }}</label>
         <InputText v-model="dispositionForm.subdispositionOption" class="w-full" />
       </div>
       <template v-if="selectedOption && selectedOption.form_fields && selectedOption.form_fields.length">
@@ -253,13 +253,13 @@
         </div>
       </template>
       <div class="field">
-        <label>Comentarios</label>
+        <label>{{ $t('views.email.agent.comments') }}</label>
         <Textarea v-model="dispositionForm.comments" rows="3" class="w-full" />
       </div>
       <template #footer>
-        <Button label="Cancelar" class="p-button-text" @click="showDisposition = false" />
+        <Button :label="$t('views.email.agent.cancel')" class="p-button-text" @click="showDisposition = false" />
         <Button
-          label="Calificar y cerrar"
+          :label="$t('views.email.agent.disposition_and_close')"
           :disabled="dispositioning || !dispositionForm.idDispositionOption"
           @click="submitDisposition"
         />
@@ -450,8 +450,8 @@ export default {
             if (ok) {
                 this.$toast.add({
                     severity: 'success',
-                    summary: 'Desasignado',
-                    detail: 'El correo volvió a la cola como nuevo.',
+                    summary: this.$t('views.email.agent.unassigned_summary'),
+                    detail: this.$t('views.email.agent.unassigned_detail'),
                     life: 3000
                 });
                 this.closeThread();
@@ -527,9 +527,12 @@ export default {
             if (!res || !res.ok) {
                 const body = (res && res.body) || {};
                 const detail = body.detail || body.Error ||
-                    'No se pudo enviar el correo.';
+                    this.$t('views.email.agent.send_error_detail');
                 this.$toast.add({
-                    severity: 'error', summary: 'Error de envío', detail, life: 6000
+                    severity: 'error',
+                    summary: this.$t('views.email.agent.send_error_summary'),
+                    detail,
+                    life: 6000
                 });
                 return;
             }
@@ -542,8 +545,8 @@ export default {
                 // "Desasignar" y "Seguir gestionando": enviar y cerrar la ventana
                 this.$toast.add({
                     severity: 'success',
-                    summary: 'Enviado',
-                    detail: 'El correo fue enviado.',
+                    summary: this.$t('views.email.agent.sent_summary'),
+                    detail: this.$t('views.email.agent.sent_detail'),
                     life: 2500
                 });
                 this.closeThread();
@@ -564,8 +567,10 @@ export default {
                 const who = detail.client_name || detail.client_mail || detail.from || '';
                 this.$toast.add({
                     severity: 'info',
-                    summary: 'Nuevo correo',
-                    detail: who ? `Nuevo correo de ${who}` : 'Llegó un nuevo correo',
+                    summary: this.$t('views.email.agent.new_email_summary'),
+                    detail: who
+                        ? this.$t('views.email.agent.new_email_from', { who })
+                        : this.$t('views.email.agent.new_email_arrived'),
                     life: 4000
                 });
             }
@@ -619,8 +624,10 @@ export default {
             if (missing.length) {
                 this.$toast.add({
                     severity: 'warn',
-                    summary: 'Formulario de gestión',
-                    detail: `Completá los campos obligatorios: ${missing.map((f) => f.name).join(', ')}`,
+                    summary: this.$t('views.email.agent.management_form_summary'),
+                    detail: this.$t('views.email.agent.missing_required_fields', {
+                        fields: missing.map((f) => f.name).join(', ')
+                    }),
                     life: 5000
                 });
                 return;
@@ -645,9 +652,12 @@ export default {
                     (typeof body === 'object'
                         ? Object.values(body).flat().join(' ')
                         : '') ||
-                    'No se pudo calificar la conversación.';
+                    this.$t('views.email.agent.disposition_error_detail');
                 this.$toast.add({
-                    severity: 'error', summary: 'No se pudo calificar', detail, life: 6000
+                    severity: 'error',
+                    summary: this.$t('views.email.agent.disposition_error_summary'),
+                    detail,
+                    life: 6000
                 });
             }
         }

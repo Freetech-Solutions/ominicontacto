@@ -12,18 +12,18 @@
       <span class="date">{{ date }}</span>
     </div>
 
-    <div class="subject">{{ conversation.subject || '(sin asunto)' }}</div>
+    <div class="subject">{{ conversation.subject || $t('views.email.agent.no_subject') }}</div>
 
     <div class="row-meta">
       <span class="status" :class="`st-${conversation.status}`">{{ statusLabel }}</span>
       <span class="dot">·</span>
       <span class="campaign"><i class="pi pi-sitemap"></i> {{ conversation.campaign_name || '-----' }}</span>
       <span class="dot">·</span>
-      <span class="count">{{ conversation.messages }} msg</span>
+      <span class="count">{{ conversation.messages }} {{ $t('views.email.agent.msg_short') }}</span>
       <span class="spacer"></span>
       <Button
         v-if="context === 'general'"
-        label="Tomar"
+        :label="$t('views.email.agent.take')"
         icon="pi pi-inbox"
         class="p-button-text p-button-sm take-btn"
         @click.stop="$emit('take', conversation.id)"
@@ -33,13 +33,13 @@
 </template>
 
 <script>
-const STATUS_LABELS = {
-    new: 'Nuevo',
-    reopened: 'Reabierto',
-    assigned: 'Asignado',
-    in_progress: 'En gestión',
-    answered: 'Respondido',
-    closed: 'Cerrado'
+const STATUS_KEYS = {
+    new: 'views.email.agent.status.new',
+    reopened: 'views.email.agent.status.reopened',
+    assigned: 'views.email.agent.status.assigned',
+    in_progress: 'views.email.agent.status.in_progress',
+    answered: 'views.email.agent.status.answered',
+    closed: 'views.email.agent.status.closed'
 };
 
 export default {
@@ -84,7 +84,8 @@ export default {
             }
         },
         statusLabel () {
-            return STATUS_LABELS[this.conversation.status] || this.conversation.status;
+            const key = STATUS_KEYS[this.conversation.status];
+            return key ? this.$t(key) : this.conversation.status;
         },
         // OUT when we already answered (waiting on the client), IN otherwise.
         directionIcon () {
@@ -93,7 +94,9 @@ export default {
                 : 'pi pi-arrow-down-left';
         },
         directionLabel () {
-            return this.conversation.status === 'answered' ? 'Saliente' : 'Entrante';
+            return this.conversation.status === 'answered'
+                ? this.$t('views.email.agent.outbound')
+                : this.$t('views.email.agent.inbound');
         }
     }
 };

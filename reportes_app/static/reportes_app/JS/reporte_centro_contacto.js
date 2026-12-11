@@ -304,7 +304,7 @@
             if (metaEl) {
                 metaEl.textContent = '';
                 var strong = document.createElement('strong');
-                strong.textContent = gettextMsg('ID llamada', 'ID llamada') + ': ';
+                strong.textContent = (typeof gettext !== 'undefined' ? gettext('ID llamada') : 'ID llamada') + ': ';
                 metaEl.appendChild(strong);
                 metaEl.appendChild(document.createTextNode(callId));
                 if (recUrl) {
@@ -313,7 +313,7 @@
                     a.href = recUrl;
                     a.target = '_blank';
                     a.rel = 'noopener noreferrer';
-                    a.textContent = gettextMsg('Grabación', 'Grabación');
+                    a.textContent = typeof gettext !== 'undefined' ? gettext('Grabación') : 'Grabación';
                     metaEl.appendChild(a);
                 }
             }
@@ -339,7 +339,7 @@
                         }
                         if (!response.ok) {
                             var errText = (data && data.error) ? data.error : response.statusText;
-                            throw new Error(errText || gettextMsg('Error al cargar transferencias.', 'Error al cargar transferencias.'));
+                            throw new Error(errText || (typeof gettext !== 'undefined' ? gettext('Error al cargar transferencias.') : 'Error al cargar transferencias.'));
                         }
                         return data || {};
                     });
@@ -391,7 +391,7 @@
                     $tableWrap.removeClass('d-none');
                 })
                 .catch(function(err) {
-                    showError(err.message || gettextMsg('Error al cargar transferencias.', 'Error al cargar transferencias.'));
+                    showError(err.message || (typeof gettext !== 'undefined' ? gettext('Error al cargar transferencias.') : 'Error al cargar transferencias.'));
                 });
         });
 

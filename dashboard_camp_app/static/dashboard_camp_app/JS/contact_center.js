@@ -365,9 +365,9 @@ function registerContactCenterDashboard() {
                         type: 'doughnut',
                         data: {
                             labels: [
-                                'Atendidas',
-                                'Abandonadas',
-                                'Timeout',
+                                gettext('Atendidas'),
+                                gettext('Abandonadas'),
+                                gettext('Timeout'),
                             ],
                             datasets: [{
                                 data: [],
@@ -394,10 +394,10 @@ function registerContactCenterDashboard() {
                                                 const value = dataset.data[i] || 0;
                                                 // Formatear el label según el tipo
                                                 let displayLabel = label;
-                                                if (label === 'Abandonadas') {
-                                                    displayLabel = 'Abandonadas';
-                                                } else if (label === 'Timeout Sistema') {
-                                                    displayLabel = 'Timeout';
+                                                if (label === gettext('Abandonadas')) {
+                                                    displayLabel = gettext('Abandonadas');
+                                                } else if (label === gettext('Timeout Sistema')) {
+                                                    displayLabel = gettext('Timeout');
                                                 }
                                                 // Usar el color correcto de la lista definida arriba
                                                 const color = inboundColors[i] || dataset.backgroundColor?.[i] || '#9e9e9e';
@@ -722,7 +722,7 @@ function registerContactCenterDashboard() {
 
                 // Crear nuevo objeto con los datos recibidos
                 const newOutboundDetalle = {
-                    nombre_camp: jsonData.nombre_camp || (this.campaignId ? `Campaña ${this.campaignId}` : ''),
+                    nombre_camp: jsonData.nombre_camp || (this.campaignId ? (gettext('Campaña') + ' ' + this.campaignId) : ''),
                     ag_ready: jsonData.ag_ready || 0,
                     ag_oncall: jsonData.ag_oncall || 0,
                     ag_pause: jsonData.ag_pause || 0,
@@ -749,7 +749,7 @@ function registerContactCenterDashboard() {
                 // En caso de error, establecer valores por defecto solo si no existen datos previos
                 if (!this.data.outbound_detalle) {
                     this.data.outbound_detalle = {
-                        nombre_camp: this.campaignId ? `Campaña ${this.campaignId}` : '',
+                        nombre_camp: this.campaignId ? (gettext('Campaña') + ' ' + this.campaignId) : '',
                         ag_ready: 0,
                         ag_oncall: 0,
                         ag_pause: 0,

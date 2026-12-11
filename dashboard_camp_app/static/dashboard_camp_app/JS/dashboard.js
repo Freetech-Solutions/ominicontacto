@@ -47,7 +47,7 @@ document.addEventListener('alpine:init', () => {
             const url = query ? `${window.DASHBOARD_CAMP_METRICS_URL}?${query}` : window.DASHBOARD_CAMP_METRICS_URL;
             const response = await fetch(url, { credentials: 'same-origin' });
             if (!response.ok) {
-                throw new Error('Error al cargar métricas');
+                throw new Error(gettext('Error al cargar métricas'));
             }
             return response.json();
         },
@@ -57,7 +57,7 @@ document.addEventListener('alpine:init', () => {
             const url = query ? `${window.DASHBOARD_CAMP_LIST_URL}?${query}` : window.DASHBOARD_CAMP_LIST_URL;
             const response = await fetch(url, { credentials: 'same-origin' });
             if (!response.ok) {
-                throw new Error('Error al cargar listado');
+                throw new Error(gettext('Error al cargar listado'));
             }
             return response.json();
         },

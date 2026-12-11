@@ -143,8 +143,8 @@
         
         <div class="mb-8 border-b border-gray-200 pb-4 flex justify-between items-center">
             <div>
-                <h1 class="text-2xl font-bold text-gray-800">Resumen Operativo</h1>
-                <p class="text-sm text-gray-500">{% if desde and hasta %}{% trans 'Métricas desde' %} {{ desde|date:"d/m/Y" }} {% trans 'hasta' %} {{ hasta|date:"d/m/Y" }}{% else %}Métricas consolidadas por rango de fechas{% endif %}</p>
+                <h1 class="text-2xl font-bold text-gray-800">{% trans 'Resumen Operativo' %}</h1>
+                <p class="text-sm text-gray-500">{% if desde and hasta %}{% trans 'Métricas desde' %} {{ desde|date:"d/m/Y" }} {% trans 'hasta' %} {{ hasta|date:"d/m/Y" }}{% else %}{% trans 'Métricas consolidadas por rango de fechas' %}{% endif %}</p>
             </div>
             {% if desde and hasta %}
             <div class="bg-white px-3 py-1 rounded border text-sm text-gray-600 shadow-sm">
@@ -205,7 +205,7 @@
                                 <p class="text-2xl font-bold text-gray-900 f-mono mb-4" id="omnichannelShareTotalVolume">—</p>
                                 <p class="text-xs text-gray-500 font-medium uppercase mb-2">{% trans 'Participación por canal' %}</p>
                                 <ul class="list-unstyled mb-0" id="omnichannelShareShares">
-                                    <li><span class="badge badge-secondary mr-2" style="background-color: #3B82F6;">Voz</span> <span id="share-voz">—</span></li>
+                                    <li><span class="badge badge-secondary mr-2" style="background-color: #3B82F6;">{% trans 'Voz' %}</span> <span id="share-voz">—</span></li>
                                     <li><span class="badge badge-secondary mr-2" style="background-color: #22C55E;">WhatsApp</span> <span id="share-whatsapp">—</span></li>
                                     <li><span class="badge badge-secondary mr-2" style="background-color: #8B5CF6;">Facebook</span> <span id="share-facebook">—</span></li>
                                     <li><span class="badge badge-secondary mr-2" style="background-color: #F97316;">Email</span> <span id="share-email">—</span></li>
@@ -217,23 +217,23 @@
                     <!-- Panel Resumen: Voz (contenido actual) -->
                     <div class="tab-pane fade show active" id="tab-resumen-voz" role="tabpanel">
                 {% if kpis %}
-                        <h2 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">Eficiencia y Calidad (%)</h2>
+                        <h2 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">{% trans 'Eficiencia y Calidad (%)' %}</h2>
         <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4 mb-8">
             {# Fila 1: Tasa de conversión | Tasa de Contactación | RPC | Tasa de Abandono | Tasa de Expiración #}
             <div class="bg-white p-4 rounded-lg shadow-sm border-t-4 border-green-500">
-                <p class="text-xs text-gray-500 font-medium uppercase">Tasa de conversión</p>
+                <p class="text-xs text-gray-500 font-medium uppercase">{% trans 'Tasa de conversión' %}</p>
                 <div class="mt-2 flex items-baseline">
                     <span class="text-2xl font-bold text-gray-900 f-mono">{% if kpis.conversion_rate_pct is not None %}{{ kpis.conversion_rate_pct|floatformat:1 }}%{% else %}—{% endif %}</span>
                 </div>
-                <p class="text-[10px] text-gray-400 mt-1">Ventas / Atend. Humano</p>
+                <p class="text-[10px] text-gray-400 mt-1">{% trans 'Ventas / Atend. Humano' %}</p>
             </div>
 
             <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-100">
-                <p class="text-xs text-gray-500 font-medium uppercase">Tasa de contactación</p>
+                <p class="text-xs text-gray-500 font-medium uppercase">{% trans 'Tasa de contactación' %}</p>
                 <div class="mt-2">
                     <span class="text-2xl font-bold text-gray-900 f-mono">{% if kpis.contact_rate_pct is not None %}{{ kpis.contact_rate_pct|floatformat:1 }}%{% else %}—{% endif %}</span>
                 </div>
-                <p class="text-[10px] text-gray-400 mt-1">Outbound Contestadas</p>
+                <p class="text-[10px] text-gray-400 mt-1">{% trans 'Outbound Contestadas' %}</p>
             </div>
 
             <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-100">
@@ -241,11 +241,11 @@
                 <div class="mt-2">
                     <span class="text-2xl font-bold text-gray-900 f-mono">{% if kpis.rpc_pct is not None %}{{ kpis.rpc_pct|floatformat:1 }}%{% else %}—{% endif %}</span>
                 </div>
-                <p class="text-[10px] text-gray-400 mt-1">Contestadas > 10s</p>
+                <p class="text-[10px] text-gray-400 mt-1">{% trans 'Contestadas > 10s' %}</p>
             </div>
 
             <div class="bg-white p-4 rounded-lg shadow-sm border-t-4 border-red-400">
-                <p class="text-xs text-gray-500 font-medium uppercase">Tasa de abandono</p>
+                <p class="text-xs text-gray-500 font-medium uppercase">{% trans 'Tasa de abandono' %}</p>
                 <div class="mt-2">
                     <span class="text-2xl font-bold text-gray-900 f-mono">{% if kpis.abandon_rate_pct is not None %}{{ kpis.abandon_rate_pct|floatformat:1 }}%{% else %}—{% endif %}</span>
                 </div>
@@ -253,28 +253,28 @@
             </div>
 
             <div class="bg-white p-4 rounded-lg shadow-sm border-t-4 border-amber-500">
-                <p class="text-xs text-gray-500 font-medium uppercase">Tasa de expiración</p>
+                <p class="text-xs text-gray-500 font-medium uppercase">{% trans 'Tasa de expiración' %}</p>
                 <div class="mt-2">
                     <span class="text-2xl font-bold text-gray-900 f-mono">{% if kpis.expire_rate_pct is not None %}{{ kpis.expire_rate_pct|floatformat:1 }}%{% else %}—{% endif %}</span>
                 </div>
-                <p class="text-[10px] text-gray-400 mt-1">Expiradas / Total entrantes</p>
+                <p class="text-[10px] text-gray-400 mt-1">{% trans 'Expiradas / Total entrantes' %}</p>
             </div>
 
             {# Fila 2: Tasa de transferencia | AHT | ASA | Bot Containment | Bot Hours #}
             <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-100">
-                <p class="text-xs text-gray-500 font-medium uppercase">Tasa de transferencia</p>
+                <p class="text-xs text-gray-500 font-medium uppercase">{% trans 'Tasa de transferencia' %}</p>
                 <div class="mt-2">
                     <span class="text-2xl font-bold text-gray-900 f-mono">{% if kpis.transfer_rate_pct is not None %}{{ kpis.transfer_rate_pct|floatformat:1 }}%{% else %}—{% endif %}</span>
                 </div>
-                <p class="text-[10px] text-gray-400 mt-1">Transferidas</p>
+                <p class="text-[10px] text-gray-400 mt-1">{% trans 'Transferidas' %}</p>
             </div>
 
             <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-100">
-                <p class="text-xs text-gray-500 font-medium uppercase">AHT (TMO)</p>
+                <p class="text-xs text-gray-500 font-medium uppercase">{% trans 'AHT (TMO)' %}</p>
                 <div class="mt-2">
                     <span class="text-2xl font-bold text-gray-900 f-mono">{% if kpis.aht is not None %}{{ kpis.aht|floatformat:0 }}s{% else %}—{% endif %}</span>
                 </div>
-                <p class="text-[10px] text-gray-400 mt-1">Promedio duración agente</p>
+                <p class="text-[10px] text-gray-400 mt-1">{% trans 'Promedio duración agente' %}</p>
             </div>
 
             <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-100">
@@ -282,7 +282,7 @@
                 <div class="mt-2">
                     <span class="text-2xl font-bold text-gray-900 f-mono">{% if kpis.asa is not None %}{{ kpis.asa|floatformat:0 }}s{% else %}—{% endif %}</span>
                 </div>
-                <p class="text-[10px] text-gray-400 mt-1">Tiempo espera promedio</p>
+                <p class="text-[10px] text-gray-400 mt-1">{% trans 'Tiempo espera promedio' %}</p>
             </div>
 
             <div class="bg-white p-4 rounded-lg shadow-sm border-t-4 border-blue-500">
@@ -290,7 +290,7 @@
                 <div class="mt-2">
                     <span class="text-2xl font-bold text-gray-900 f-mono">{% if kpis.bot_containment_pct is not None %}{{ kpis.bot_containment_pct|floatformat:1 }}%{% else %}—{% endif %}</span>
                 </div>
-                <p class="text-[10px] text-gray-400 mt-1">Solo Bot / Total</p>
+                <p class="text-[10px] text-gray-400 mt-1">{% trans 'Solo Bot / Total' %}</p>
             </div>
 
             <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-100">
@@ -298,27 +298,27 @@
                 <div class="mt-2">
                     <span class="text-2xl font-bold text-gray-900 f-mono">{% if kpis.bot_hours is not None %}{{ kpis.bot_hours|floatformat:1 }}h{% else %}—{% endif %}</span>
                 </div>
-                <p class="text-[10px] text-gray-400 mt-1">Horas productivas bot</p>
+                <p class="text-[10px] text-gray-400 mt-1">{% trans 'Horas productivas bot' %}</p>
             </div>
         </div>
 
-        <h2 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">Detalle de Volumetría</h2>
+        <h2 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">{% trans 'Detalle de Volumetría' %}</h2>
         <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
             <div class="grid grid-cols-1 md:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-gray-100">
                 {% with t=kpis.totals %}
                 <div class="p-5">
-                    <h3 class="text-xs font-bold text-indigo-600 uppercase mb-4">Volumen General</h3>
+                    <h3 class="text-xs font-bold text-indigo-600 uppercase mb-4">{% trans 'Volumen General' %}</h3>
                     <ul class="space-y-3">
                         <li class="flex justify-between items-center">
-                            <span class="text-sm text-gray-600">Total Interacciones</span>
+                            <span class="text-sm text-gray-600">{% trans 'Total Interacciones' %}</span>
                             <span class="font-bold text-gray-900 f-mono">{{ t.total|default:0 }}</span>
                         </li>
                         <li class="flex justify-between items-center">
-                            <span class="text-sm text-gray-600">Atendidas x Humano</span>
+                            <span class="text-sm text-gray-600">{% trans 'Atendidas x Humano' %}</span>
                             <span class="font-bold text-gray-900 f-mono">{{ t.attended_by_human|default:0 }}</span>
                         </li>
                         <li class="flex justify-between items-center">
-                            <span class="text-sm text-gray-600">Solo Bot</span>
+                            <span class="text-sm text-gray-600">{% trans 'Solo Bot' %}</span>
                             <span class="font-bold text-gray-900 f-mono">{{ t.bot_only|default:0 }}</span>
                         </li>
                         <li class="flex justify-between items-center" title="Answered Agent > 10s">
@@ -329,50 +329,50 @@
                 </div>
 
                 <div class="p-5">
-                    <h3 class="text-xs font-bold text-green-600 uppercase mb-4">Inbound (Entrante)</h3>
+                    <h3 class="text-xs font-bold text-green-600 uppercase mb-4">{% trans 'Inbound (Entrante)' %}</h3>
                     <ul class="space-y-3">
                         <li class="flex justify-between items-center">
-                            <span class="text-sm text-gray-600">Total Inbound</span>
+                            <span class="text-sm text-gray-600">{% trans 'Total Inbound' %}</span>
                             <span class="font-bold text-gray-900 f-mono">{{ t.total_inbound|default:0 }}</span>
                         </li>
                         <li class="flex justify-between items-center">
-                            <span class="text-sm text-gray-600">Answered</span>
+                            <span class="text-sm text-gray-600">{% trans 'Answered' %}</span>
                             <span class="font-bold text-gray-900 f-mono">{{ t.inbound_answered|default:0 }}</span>
                         </li>
                         <li class="flex justify-between items-center">
-                            <span class="text-sm text-gray-600">Abandoned (>5s)</span>
+                            <span class="text-sm text-gray-600">{% trans 'Abandoned (>5s)' %}</span>
                             <span class="font-bold text-red-600 f-mono">{{ t.inbound_abandoned_gt5|default:0 }}</span>
                         </li>
                         <li class="flex justify-between items-center">
-                            <span class="text-sm text-gray-600">Entrantes expiradas</span>
+                            <span class="text-sm text-gray-600">{% trans 'Entrantes expiradas' %}</span>
                             <span class="font-bold text-gray-900 f-mono">{{ t.inbound_timeout|default:0 }}</span>
                         </li>
                     </ul>
                 </div>
 
                 <div class="p-5">
-                    <h3 class="text-xs font-bold text-blue-600 uppercase mb-4">Outbound (Saliente)</h3>
+                    <h3 class="text-xs font-bold text-blue-600 uppercase mb-4">{% trans 'Outbound (Saliente)' %}</h3>
                     <ul class="space-y-3">
                         <li class="flex justify-between items-center">
-                            <span class="text-sm text-gray-600">Total Outbound</span>
+                            <span class="text-sm text-gray-600">{% trans 'Total Outbound' %}</span>
                             <span class="font-bold text-gray-900 f-mono">{{ t.total_outbound|default:0 }}</span>
                         </li>
                         <li class="flex justify-between items-center">
-                            <span class="text-sm text-gray-600">Answered</span>
+                            <span class="text-sm text-gray-600">{% trans 'Answered' %}</span>
                             <span class="font-bold text-gray-900 f-mono">{{ t.outbound_answered|default:0 }}</span>
                         </li>
                     </ul>
                 </div>
 
                 <div class="p-5 bg-gray-50">
-                    <h3 class="text-xs font-bold text-gray-500 uppercase mb-4">Resultados de Negocio</h3>
+                    <h3 class="text-xs font-bold text-gray-500 uppercase mb-4">{% trans 'Resultados de Negocio' %}</h3>
                     <ul class="space-y-3">
                         <li class="flex justify-between items-center">
-                            <span class="text-sm text-gray-600">Gestiones Exitosas</span>
+                            <span class="text-sm text-gray-600">{% trans 'Gestiones Exitosas' %}</span>
                             <span class="font-bold text-green-700 text-lg f-mono">{{ t.sales|default:0 }}</span>
                         </li>
                         <li class="flex justify-between items-center">
-                            <span class="text-sm text-gray-600">Transferidas</span>
+                            <span class="text-sm text-gray-600">{% trans 'Transferidas' %}</span>
                             <span class="font-bold text-gray-900 f-mono">{{ t.transferred|default:0 }}</span>
                         </li>
                     </ul>
@@ -1992,7 +1992,7 @@
                                     </div>
                                 </div>
                                 {% if listado_conv_respondidas_wa.paginator.num_pages > 1 %}
-                                <nav aria-label="Paginación conversaciones respondidas" class="mb-4">
+                                <nav aria-label="{% trans 'Paginación conversaciones respondidas' %}" class="mb-4">
                                     <form method="post" action="" id="form-listado-conv-respondidas-wa" class="d-inline">
                                         {% csrf_token %}
                                         <input type="hidden" name="fecha" value="{{ form.fecha.value|default:'' }}">
@@ -2089,7 +2089,7 @@
                                     </div>
                                 </div>
                                 {% if listado_conv_no_respondidas_wa.paginator.num_pages > 1 %}
-                                <nav aria-label="Paginación conversaciones no respondidas" class="mb-4">
+                                <nav aria-label="{% trans 'Paginación conversaciones no respondidas' %}" class="mb-4">
                                     <form method="post" action="" id="form-listado-conv-no-respondidas-wa" class="d-inline">
                                         {% csrf_token %}
                                         <input type="hidden" name="fecha" value="{{ form.fecha.value|default:'' }}">
@@ -3508,7 +3508,7 @@
                                     </div>
                                 </div>
                                 {% if listado_conv_respondidas_wa_egresos.paginator.num_pages > 1 %}
-                                <nav aria-label="Paginación conversaciones respondidas egresos" class="mb-4">
+                                <nav aria-label="{% trans 'Paginación conversaciones respondidas egresos' %}" class="mb-4">
                                     <form method="post" action="" id="form-listado-conv-respondidas-wa-egresos" class="d-inline">
                                         {% csrf_token %}
                                         <input type="hidden" name="fecha" value="{{ form.fecha.value|default:'' }}">

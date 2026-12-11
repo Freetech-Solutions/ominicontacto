@@ -3592,3 +3592,119 @@ msgstr "sip_agentic_leg_call_id"
 #: reportes_app/templates/reporte_press_one_campana.html:60
 msgid "Últimas respuestas"
 msgstr "Latest responses"
+
+#: reportes_app/templates/agents_activity_v2.html:158
+msgid "Chat: In / Out"
+msgstr "Chat: In / Out"
+
+#: reportes_app/templates/reporte_centro_contacto.html:244
+msgid "Contestadas > 10s"
+msgstr "Answered > 10s"
+
+#: reportes_app/templates/agents_activity_v2.html:95
+msgid "Datos del rango seleccionado"
+msgstr "Data for the selected range"
+
+#: reportes_app/templates/reporte_centro_contacto.html:305
+msgid "Detalle de Volumetría"
+msgstr "Volume Details"
+
+#: reportes_app/templates/agents_activity_v2.html:145
+msgid "Disponibilidad (Segundos / %)"
+msgstr "Availability (Seconds / %)"
+
+#: reportes_app/templates/agents_activity_v2.html:147
+msgid "Eficiencia"
+msgstr "Efficiency"
+
+#: reportes_app/templates/reporte_centro_contacto.html:220
+msgid "Eficiencia y Calidad (%)"
+msgstr "Efficiency and Quality (%)"
+
+#: reportes_app/templates/reporte_centro_contacto.html:347
+msgid "Entrantes expiradas"
+msgstr "Expired inbound"
+
+#: reportes_app/templates/reporte_centro_contacto.html:260
+msgid "Expiradas / Total entrantes"
+msgstr "Expired / Total inbound"
+
+#: reportes_app/templates/reporte_centro_contacto.html:301
+msgid "Horas productivas bot"
+msgstr "Bot productive hours"
+
+#: reportes_app/templates/reporte_centro_contacto.html:332
+msgid "Inbound (Entrante)"
+msgstr "Inbound"
+
+#: reportes_app/templates/agents_activity_v2.html:157
+msgid "Llamadas: In / Out"
+msgstr "Calls: In / Out"
+
+#: reportes_app/templates/reporte_centro_contacto.html:147
+msgid "Métricas consolidadas por rango de fechas"
+msgstr "Consolidated metrics by date range"
+
+#: reportes_app/templates/reporte_centro_contacto.html:354
+msgid "Outbound (Saliente)"
+msgstr "Outbound"
+
+#: reportes_app/templates/reporte_centro_contacto.html:236
+msgid "Outbound Contestadas"
+msgstr "Answered Outbound"
+
+#: reportes_app/templates/reporte_centro_contacto.html:1995
+msgid "Paginación conversaciones respondidas"
+msgstr "Answered conversations pagination"
+
+#: reportes_app/templates/reporte_centro_contacto.html:3511
+msgid "Paginación conversaciones respondidas egresos"
+msgstr "Outbound answered conversations pagination"
+
+#: reportes_app/templates/agents_activity_v2.html:94
+msgid "Reporte de Performance"
+msgstr "Performance Report"
+
+#: reportes_app/templates/reporte_centro_contacto.html:368
+msgid "Resultados de Negocio"
+msgstr "Business Results"
+
+#: reportes_app/templates/reporte_centro_contacto.html:146
+msgid "Resumen Operativo"
+msgstr "Operational Summary"
+
+#: reportes_app/templates/reporte_centro_contacto.html:293
+msgid "Solo Bot / Total"
+msgstr "Bot Only / Total"
+
+#: reportes_app/templates/reporte_centro_contacto.html:248
+msgid "Tasa de abandono"
+msgstr "Abandonment rate"
+
+#: reportes_app/templates/reporte_centro_contacto.html:232
+msgid "Tasa de contactación"
+msgstr "Contact rate"
+
+#: reportes_app/templates/reporte_centro_contacto.html:224
+msgid "Tasa de conversión"
+msgstr "Conversion rate"
+
+#: reportes_app/templates/reporte_centro_contacto.html:256
+msgid "Tasa de expiración"
+msgstr "Expiration rate"
+
+#: reportes_app/templates/reporte_centro_contacto.html:265
+msgid "Tasa de transferencia"
+msgstr "Transfer rate"
+
+#: reportes_app/templates/reporte_centro_contacto.html:285
+msgid "Tiempo espera promedio"
+msgstr "Average wait time"
+
+#: reportes_app/templates/reporte_centro_contacto.html:228
+msgid "Ventas / Atend. Humano"
+msgstr "Sales / Human Handled"
+
+#: reportes_app/templates/reporte_centro_contacto.html:310
+msgid "Volumen General"
+msgstr "General Volume"

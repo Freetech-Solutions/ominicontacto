@@ -344,3 +344,102 @@ msgstr "Whisper started successfully. You can now listen and speak to the agent.
 #: supervision_app/static/supervision_app/JS/supervision_voicebots.js:289
 msgid "Éxito!"
 msgstr "Success!"
+
+#: supervision_app/static/supervision_app/JS/contact_center.js:445
+#: supervision_app/static/supervision_app/JS/contact_center.js:446
+msgid "Abandonadas"
+msgstr "Abandoned"
+
+#: supervision_app/static/supervision_app/JS/contact_center.js:417
+msgid "Abandonadas (Cancel)"
+msgstr "Abandoned (Cancel)"
+
+#: supervision_app/static/supervision_app/JS/contact_center.js:1267
+#: supervision_app/static/supervision_app/JS/panel_dialer.js:1169
+msgid "Acción ejecutada correctamente."
+msgstr "Action executed successfully."
+
+#: supervision_app/static/supervision_app/JS/contact_center.js:1277
+#: supervision_app/static/supervision_app/JS/contact_center.js:1306
+#: supervision_app/static/supervision_app/JS/contact_center.js:1335
+#: supervision_app/static/supervision_app/JS/contact_center.js:1445
+#: supervision_app/static/supervision_app/JS/contact_center.js:1561
+#: supervision_app/static/supervision_app/JS/panel_dialer.js:1179
+#: supervision_app/static/supervision_app/JS/panel_dialer.js:1208
+#: supervision_app/static/supervision_app/JS/panel_dialer.js:1237
+#: supervision_app/static/supervision_app/JS/panel_dialer.js:1347
+#: supervision_app/static/supervision_app/JS/panel_dialer.js:1463
+msgid "Agente"
+msgstr "Agent"
+
+#: supervision_app/static/supervision_app/JS/contact_center.js:416
+msgid "Atendidas"
+msgstr "Answered"
+
+#: supervision_app/static/supervision_app/JS/contact_center.js:1260
+#: supervision_app/static/supervision_app/JS/contact_center.js:1381
+#: supervision_app/static/supervision_app/JS/panel_dialer.js:1162
+#: supervision_app/static/supervision_app/JS/panel_dialer.js:1283
+msgid "Configuración de API no disponible."
+msgstr "API configuration unavailable."
+
+#: supervision_app/static/supervision_app/JS/contact_center.js:1285
+#: supervision_app/static/supervision_app/JS/contact_center.js:1314
+#: supervision_app/static/supervision_app/JS/contact_center.js:1343
+#: supervision_app/static/supervision_app/JS/panel_dialer.js:1187
+#: supervision_app/static/supervision_app/JS/panel_dialer.js:1216
+#: supervision_app/static/supervision_app/JS/panel_dialer.js:1245
+msgid "Configuración de supervisor o API no disponible."
+msgstr "Supervisor or API configuration unavailable."
+
+#: supervision_app/static/supervision_app/JS/dashboard.js:60
+msgid "Error al cargar listado"
+msgstr "Error loading list"
+
+#: supervision_app/static/supervision_app/JS/dashboard.js:50
+msgid "Error al cargar métricas"
+msgstr "Error loading metrics"
+
+#: supervision_app/static/supervision_app/JS/contact_center.js:1269
+#: supervision_app/static/supervision_app/JS/panel_dialer.js:1171
+msgid "Error al ejecutar la acción: "
+msgstr "Error executing action: "
+
+#: supervision_app/static/supervision_app/JS/contact_center.js:1418
+#: supervision_app/static/supervision_app/JS/panel_dialer.js:1320
+msgid "Error al enviar mensaje: "
+msgstr "Error sending message: "
+
+#: supervision_app/static/supervision_app/JS/contact_center.js:1298
+#: supervision_app/static/supervision_app/JS/panel_dialer.js:1200
+msgid "Error al iniciar monitoreo: "
+msgstr "Error starting monitoring: "
+
+#: supervision_app/static/supervision_app/JS/contact_center.js:1327
+#: supervision_app/static/supervision_app/JS/panel_dialer.js:1229
+msgid "Error al iniciar susurro: "
+msgstr "Error starting whisper: "
+
+#: supervision_app/static/supervision_app/JS/contact_center.js:1355
+#: supervision_app/static/supervision_app/JS/panel_dialer.js:1257
+msgid "Error al solicitar conferencia: "
+msgstr "Error requesting conference: "
+
+#: supervision_app/static/supervision_app/JS/contact_center.js:1416
+#: supervision_app/static/supervision_app/JS/panel_dialer.js:1318
+msgid "Mensaje enviado correctamente."
+msgstr "Message sent successfully."
+
+#: supervision_app/static/supervision_app/JS/panel_dialer.js:130
+#: supervision_app/static/supervision_app/JS/panel_dialer.js:40
+msgid "P_HIT (contactación)"
+msgstr "P_HIT (contact rate)"
+
+#: supervision_app/static/supervision_app/JS/contact_center.js:448
+msgid "Timeout"
+msgstr "Timeout"
+
+#: supervision_app/static/supervision_app/JS/contact_center.js:418
+#: supervision_app/static/supervision_app/JS/contact_center.js:447
+msgid "Timeout Sistema"
+msgstr "System Timeout"

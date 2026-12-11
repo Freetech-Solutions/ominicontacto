@@ -231,3 +231,40 @@ msgstr "You do not have permission to load this report."
 #: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:1046
 msgid "URL del informe no configurada. Recargue la página."
 msgstr "Report URL not configured. Reload the page."
+
+#: reportes_app/static/reportes_app/JS/agents_activity_v2.js:609
+msgid "Datos desde"
+msgstr "Data from"
+
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:342
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:394
+msgid "Error al cargar transferencias."
+msgstr "Error loading transfers."
+
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:316
+msgid "Grabación"
+msgstr "Recording"
+
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:307
+msgid "ID llamada"
+msgstr "Call ID"
+
+#: reportes_app/static/reportes_app/JS/agents_activity_v2.js:530
+msgid "Mostrando"
+msgstr "Showing"
+
+#: reportes_app/static/reportes_app/JS/agents_activity_v2.js:526
+msgid "No hay datos para el rango seleccionado."
+msgstr "No data for the selected range."
+
+#: reportes_app/static/reportes_app/JS/agents_activity_v2.js:532
+msgid "agentes"
+msgstr "agents"
+
+#: reportes_app/static/reportes_app/JS/agents_activity_v2.js:531
+msgid "de"
+msgstr "of"
+
+#: reportes_app/static/reportes_app/JS/agents_activity_v2.js:610
+msgid "hasta"
+msgstr "to"
