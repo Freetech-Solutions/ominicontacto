@@ -5,9 +5,9 @@
   >
     <div class="dashboard-loading-card">
       <span class="dashboard-loading-spinner"></span>
-      <strong class="dashboard-loading-title">Cargando dashboard</strong>
+      <strong class="dashboard-loading-title">{{ $t('views.dashboard_supervision_loading.title') }}</strong>
       <span class="dashboard-loading-text">
-        Preparando indicadores, campañas y actividad reciente.
+        {{ $t('views.dashboard_supervision_loading.subtitle') }}
       </span>
     </div>
   </div>

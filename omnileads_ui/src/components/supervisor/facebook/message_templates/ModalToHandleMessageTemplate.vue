@@ -9,8 +9,8 @@
       <h2>
         {{
           formToCreate
-            ? $t("views.page.message_template.new_title")
-            : $t("views.page.message_template.edit_title")
+            ? $t("views.facebook.message_template.new_title")
+            : $t("views.facebook.message_template.edit_title")
         }}
       </h2>
     </template>

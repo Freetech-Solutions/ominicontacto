@@ -524,7 +524,7 @@ export default {
                 console.error(error);
                 await notificationEvent(
                     NOTIFICATION.TITLES.ERROR,
-                    'Error Al calificar conversacion',
+                    this.$t('globals.chat_errors.disposition_error'),
                     NOTIFICATION.ICONS.ERROR
                 );
             }

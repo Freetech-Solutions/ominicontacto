@@ -114,8 +114,8 @@ export default {
             filters: null,
             fromLabel: '',
             targetTypes: [
-                { label: 'Agente', value: 'agent' },
-                { label: 'Campaña', value: 'campaign' }
+                { label: this.$tc('globals.agent', 1), value: 'agent' },
+                { label: this.$tc('globals.campaign', 1), value: 'campaign' }
             ]
         };
     },
@@ -143,7 +143,7 @@ export default {
         },
         targetLabel () {
             return this.form.targetType === 'campaign'
-                ? 'Campaña'
+                ? this.$tc('globals.campaign', 1)
                 : this.$t('models.whatsapp.message_transfer.to');
         },
         targetIcon () {
@@ -227,7 +227,7 @@ export default {
                 console.error(error);
                 await notificationEvent(
                     NOTIFICATION.TITLES.ERROR,
-                    'Error al transferir chat',
+                    this.$t('globals.chat_errors.transfer_error'),
                     NOTIFICATION.TITLES.ERROR
                 );
             }

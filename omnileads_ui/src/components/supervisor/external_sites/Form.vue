@@ -81,7 +81,7 @@
           v-model="externalSiteForm.disparador"
           class="w-full"
           :options="triggers"
-          placeholder="Servidor"
+          :placeholder="$t('forms.external_site.triggers.opt3')"
           optionLabel="name"
           optionValue="value"
           @change="triggerEvent"
@@ -129,7 +129,7 @@
           "
         />
         <small v-if="invalid_format" class="p-error">
-          Si el metodo es POST debe elegirse un formato valido
+          {{ $t('forms.external_site.validations.post_format_required') }}
         </small>
       </div>
       <div class="field col-6">
@@ -315,16 +315,16 @@ export default {
                 this.status_objective = false;
                 this.externalSiteForm.objetivo = 1;
                 this.objectives = [
-                    { name: 'Embebido', value: 1 },
-                    { name: 'Nueva pestaña', value: 2 }
+                    { name: this.$t('forms.external_site.objectives.opt1'), value: 1 },
+                    { name: this.$t('forms.external_site.objectives.opt2'), value: 2 }
                 ];
             } else if (this.externalSiteForm.disparador === 4 && this.externalSiteForm.metodo === 2) {
                 this.status_objective = false;
                 this.externalSiteForm.objetivo = null;
                 this.objectives = [
                     { name: '-------', value: null },
-                    { name: 'Embebido', value: 1 },
-                    { name: 'Nueva pestaña', value: 2 }
+                    { name: this.$t('forms.external_site.objectives.opt1'), value: 1 },
+                    { name: this.$t('forms.external_site.objectives.opt2'), value: 2 }
                 ];
             } else {
                 this.status_objective = false;

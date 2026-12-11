@@ -4,7 +4,9 @@ import {
     NOTIFICATION
 } from '@/globals/agent/instagram';
 import STORE from '@/store';
+import i18n from '@/i18n';
 import { fireNotification } from '@/helpers/sweet_alerts_helper';
+const $t = i18n.global.t.bind(i18n.global);
 const MAX_RECONNECT_ATTEMPTS = 5;
 const TIME_TO_RETRY = 15; // Segs
 const TIME_WAITING_CONNECTION = 5; // Segs
@@ -181,7 +183,7 @@ export class InstagramConsumer {
     async handleNewChatEvent (data = null) {
         await notificationEvent(
             NOTIFICATION.TITLES.INSTAGRAM_NEW_CHAT,
-            'Nueva conversacion en espera de ser atendida',
+            $t('globals.chat_notifications.new_chat_waiting'),
             NOTIFICATION.ICONS.INFO
         );
         if (data) STORE.dispatch('agtInstagramReceiveNewChat', data);
@@ -190,7 +192,7 @@ export class InstagramConsumer {
     async handleChatAttendedEvent (data) {
         await notificationEvent(
             NOTIFICATION.TITLES.INSTAGRAM_CHAT_ATTENDED,
-            `El chat de la campana (${data.campaign_name}), se atendio`,
+            $t('globals.chat_notifications.chat_attended', { campaign: data.campaign_name }),
             NOTIFICATION.ICONS.INFO
         );
         if (data) STORE.dispatch('agtInstagramChatsListInit', data);
@@ -199,7 +201,10 @@ export class InstagramConsumer {
     async handleChatTransferedEvent (data) {
         await notificationEvent(
             NOTIFICATION.TITLES.INSTAGRAM_CHAT_TRANSFERED,
-            `El agente ${data.transfer_agent} te transfirió una conversación del ${data.from}`,
+            $t('globals.chat_notifications.chat_transferred', {
+                agent: data.transfer_agent,
+                from: data.from
+            }),
             NOTIFICATION.ICONS.INFO
         );
         if (data) STORE.dispatch('agtInstagramReceiveNewChat', data);
@@ -213,7 +218,7 @@ export class InstagramConsumer {
         });
         await notificationEvent(
             NOTIFICATION.TITLES.SUCCESS,
-            'La conversacion se reactivo de forma exitosa',
+            $t('globals.chat_notifications.chat_reactivated'),
             NOTIFICATION.ICONS.INFO
         );
     }

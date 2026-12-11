@@ -52,7 +52,7 @@
       </div>
       <div class="field col-6">
         <DataTable :value="this.optionListValues" responsiveLayout="scroll">
-          <Column header="Opcion">
+          <Column :header="$tc('globals.option', 1)">
             <template #body="slotProps">
               {{ slotProps.data.nombre }}
             </template>

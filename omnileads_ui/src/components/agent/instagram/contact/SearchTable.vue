@@ -4,7 +4,7 @@
       v-if="suggestedIgScopedId"
       class="mb-3 p-2 border-round surface-100 text-sm"
     >
-      Podés buscar por nombre, teléfono o IG ID. Se sugiere una coincidencia por
+      {{ $t('views.instagram.contact.search_hint') }}
       <b>IG ID</b>: <b>{{ suggestedIgScopedId }}</b>.
     </div>
     <div
@@ -13,7 +13,7 @@
     >
       <div class="flex justify-content-between align-items-center gap-3 flex-wrap">
         <div>
-          <div class="font-semibold mb-1">Coincidencia sugerida</div>
+          <div class="font-semibold mb-1">{{ $t('views.instagram.contact.suggested_match') }}</div>
           <div>{{ getContactData(suggestedContact.data) }}</div>
           <small class="block mt-1">
             Tel: {{ suggestedContact.phone || 'N/A' }} |

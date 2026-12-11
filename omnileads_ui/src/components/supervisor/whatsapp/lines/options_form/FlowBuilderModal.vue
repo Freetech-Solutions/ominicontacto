@@ -256,7 +256,7 @@
 
       <div v-if="editingNode" class="flow-editor-modal__content">
         <TabView>
-          <TabPanel header="Mensaje">
+          <TabPanel :header="$t('forms.whatsapp.line.flow.tab_message')">
             <div class="field">
               <label class="flex justify-content-between w-full mb-1">
                 <span>{{ $t('models.whatsapp.line.interactive_form.menu_header') }}</span>
@@ -305,8 +305,8 @@
             </div>
             <div v-if="isGlobalTimeoutOwner(editingNode)" class="field mt-3">
               <label class="flex justify-content-between w-full mb-1">
-                <span>{{ $t('models.whatsapp.line.interactive_form.timeout') }} global (seg.)</span>
-                <small class="text-color-secondary">0 = vencimiento estándar de WhatsApp</small>
+                <span>{{ $t('models.whatsapp.line.interactive_form.timeout') }} {{ $t('forms.whatsapp.line.flow.timeout_global_suffix') }}</span>
+                <small class="text-color-secondary">{{ $t('forms.whatsapp.line.flow.timeout_standard_hint') }}</small>
               </label>
               <InputText
                 v-model.number="globalTimeout"
@@ -318,7 +318,7 @@
             </div>
           </TabPanel>
 
-          <TabPanel header="Respuestas">
+          <TabPanel :header="$t('forms.whatsapp.line.flow.tab_responses')">
             <div class="field">
               <label class="flex justify-content-between w-full mb-1">
                 <span>{{ $t('models.whatsapp.line.interactive_form.wrong_answer') }}</span>
@@ -343,7 +343,7 @@
             </div>
           </TabPanel>
 
-          <TabPanel header="Opciones de Menú">
+          <TabPanel :header="$t('forms.whatsapp.line.flow.tab_menu_options')">
             <div class="flow-editor-options-header">
               <h4>{{ $t('models.whatsapp.line.interactive_form.options') }}</h4>
               <Button
@@ -431,10 +431,10 @@
                     :binary="true"
                     @change="handlePreCampaignMessageToggle(option)"
                   />
-                  <label class="mb-0">Mensaje previo a derivacion</label>
+                  <label class="mb-0">{{ $t('forms.whatsapp.line.flow.message_before_derivation') }}</label>
                 </div>
                 <div v-if="option.send_message_before_campaign" class="field mt-3 mb-0">
-                  <label>Plantilla*</label>
+                  <label>{{ $t('forms.whatsapp.line.flow.template_required_label') }}</label>
                   <Dropdown
                     v-model="option.message_before_campaign"
                     :options="textMessageTemplates"
@@ -759,7 +759,7 @@ export default {
         formatTimeout (timeout) {
             const value = Number(timeout || 0);
             if (value <= 0) {
-                return `${this.$t('models.whatsapp.line.interactive_form.timeout')}: estándar`;
+                return `${this.$t('models.whatsapp.line.interactive_form.timeout')}: ${this.$t('forms.whatsapp.line.flow.timeout_standard')}`;
             }
             return `${this.$t('models.whatsapp.line.interactive_form.timeout')}: ${value}s`;
         },
@@ -1266,12 +1266,12 @@ export default {
                     this.$swal(
                         this.$helpers.getToasConfig(
                             this.$t('globals.error_notification') || 'Error',
-                            this.$t('forms.whatsapp.line.validations.form_invalid') || 'Existen campos obligatorios incompletos. Verifique los bloques en rojo antes de guardar.',
+                            this.$t('forms.whatsapp.line.validations.form_invalid'),
                             this.$t('globals.icon_error') || 'error'
                         )
                     );
                 } else {
-                    alert('Existen campos obligatorios incompletos. Verifique los bloques en rojo antes de guardar.');
+                    alert(this.$t('forms.whatsapp.line.validations.form_invalid'));
                 }
                 return;
             }

@@ -247,7 +247,7 @@
           />
         </div>
         <small class="text-color-secondary mt-1 block">
-          0 = vencimiento estándar de WhatsApp
+          {{ $t('forms.whatsapp.line.flow.timeout_standard_hint') }}
         </small>
       </div>
     </div>

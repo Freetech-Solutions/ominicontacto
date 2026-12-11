@@ -1,6 +1,8 @@
 /* eslint-disable no-unused-vars */
 import Service from '@/services/agent/instagram/contact_service';
 import { HTTP_STATUS } from '@/globals';
+import i18n from '@/i18n';
+const $t = i18n.global.t.bind(i18n.global);
 const service = new Service();
 export default {
     async agtInstagramContactListInit ({ commit }, { campaignId = null, conversationId = null }) {
@@ -9,7 +11,7 @@ export default {
                 await commit('agtInstagramContactListInit', []);
                 return {
                     status: HTTP_STATUS.ERROR,
-                    message: 'Error al obtener contactos'
+                    message: $t('globals.chat_errors.get_contacts_error')
                 };
             }
             const response = await service.getContacts({
@@ -27,7 +29,7 @@ export default {
             await commit('agtInstagramContactListInit', []);
             return {
                 status: HTTP_STATUS.ERROR,
-                message: 'Error al obtener contactos'
+                message: $t('globals.chat_errors.get_contacts_error')
             };
         }
     },
@@ -39,7 +41,7 @@ export default {
             if (!campaignId || !conversationId) {
                 return {
                     status: HTTP_STATUS.ERROR,
-                    message: 'Error al crear contacto'
+                    message: $t('globals.chat_errors.create_contact_error')
                 };
             }
             return await service.createContactFromConversation({
@@ -52,7 +54,7 @@ export default {
             console.error(error);
             return {
                 status: HTTP_STATUS.ERROR,
-                message: 'Error al crear contacto'
+                message: $t('globals.chat_errors.create_contact_error')
             };
         }
     },
@@ -64,7 +66,7 @@ export default {
             if (!campaignId) {
                 return {
                     status: HTTP_STATUS.ERROR,
-                    message: 'Error al crear contacto'
+                    message: $t('globals.chat_errors.create_contact_error')
                 };
             }
             const response = await service.createContact({
@@ -79,7 +81,7 @@ export default {
             console.error(error);
             return {
                 status: HTTP_STATUS.ERROR,
-                message: 'Error al crear contacto'
+                message: $t('globals.chat_errors.create_contact_error')
             };
         }
     },
@@ -91,7 +93,7 @@ export default {
             if (!campaignId || !contactId) {
                 return {
                     status: HTTP_STATUS.ERROR,
-                    message: 'Error al actualizar contacto'
+                    message: $t('globals.chat_errors.update_contact_error')
                 };
             }
             return await service.updateContact({
@@ -104,7 +106,7 @@ export default {
             console.error(error);
             return {
                 status: HTTP_STATUS.ERROR,
-                message: 'Error al actualizar contacto'
+                message: $t('globals.chat_errors.update_contact_error')
             };
         }
     },
@@ -118,7 +120,7 @@ export default {
                 await commit('agtInstagramContactDBFieldsInit', []);
                 return {
                     status: HTTP_STATUS.ERROR,
-                    message: 'Error al obtener los campos de la DB'
+                    message: $t('globals.chat_errors.get_db_fields_error')
                 };
             }
             const response = await service.getContactDBFields({
@@ -133,7 +135,7 @@ export default {
             await commit('agtInstagramContactDBFieldsInit', []);
             return {
                 status: HTTP_STATUS.ERROR,
-                message: 'Error al obtener los campos de la DB'
+                message: $t('globals.chat_errors.get_db_fields_error')
             };
         }
     },
@@ -145,7 +147,7 @@ export default {
             if (!campaignId) {
                 return {
                     status: HTTP_STATUS.ERROR,
-                    message: 'Error al buscar contactos'
+                    message: $t('globals.chat_errors.search_contacts_error')
                 };
             }
             const response = await service.searchOnContactDB({
@@ -161,7 +163,7 @@ export default {
             await commit('agtInstagramContactSearchInit', []);
             return {
                 status: HTTP_STATUS.ERROR,
-                message: 'Error al buscar contactos'
+                message: $t('globals.chat_errors.search_contacts_error')
             };
         }
     },
@@ -173,7 +175,7 @@ export default {
             if (!campaignId || !conversationId) {
                 return {
                     status: HTTP_STATUS.ERROR,
-                    message: 'Error al sugerir coincidencia de contacto'
+                    message: $t('globals.chat_errors.suggest_contact_match_error')
                 };
             }
             return await service.suggestMatch({
@@ -185,7 +187,7 @@ export default {
             console.error(error);
             return {
                 status: HTTP_STATUS.ERROR,
-                message: 'Error al sugerir coincidencia de contacto'
+                message: $t('globals.chat_errors.suggest_contact_match_error')
             };
         }
     },
@@ -197,7 +199,7 @@ export default {
             if (!conversationId || !contactId) {
                 return {
                     status: HTTP_STATUS.ERROR,
-                    message: 'Error al asignar el contacto'
+                    message: $t('globals.chat_errors.assign_contact_error')
                 };
             }
             return await service.assignContactToConversation({
@@ -209,7 +211,7 @@ export default {
             console.error(error);
             return {
                 status: HTTP_STATUS.ERROR,
-                message: 'Error al asignar el contacto'
+                message: $t('globals.chat_errors.assign_contact_error')
             };
         }
     }

@@ -303,7 +303,7 @@ export default {
                 this.$swal(
                     this.$helpers.getToasConfig(
                         this.$t('globals.error_notification'),
-                        this.$t('froms.register_server.validations.forbidden'),
+                        this.$t('forms.register_server.validations.forbidden'),
                         this.$t('globals.icon_error')
                     )
                 );

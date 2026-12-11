@@ -388,6 +388,9 @@ export default {
             edit: 'Edit contact',
             detail: 'Contact information',
             info: 'The contact is not yet registered, you can identify it',
+            search_hint: 'You can search by name, phone or page_client_id. A match is suggested by',
+            suggested_match: 'Suggested match',
+            create_fallback_hint: 'If you do not find a match in the search above, the form below creates a new contact.',
             settings: {
                 show_info: 'Show information',
                 edit_info: 'Edit user'
@@ -396,6 +399,7 @@ export default {
         reports: {
             general: {
                 title: 'WhatsApp general report',
+                meta_title: 'Meta/Facebook Reports',
                 general_report: 'General report',
                 sent_messages: 'Sent messages',
                 received_messages: 'Received messages',
@@ -413,12 +417,54 @@ export default {
             campaign: {
                 conversation: {
                     title: 'Conversation report',
+                    meta_title: 'Meta/Facebook Conversations',
+                    meta_detail_title: 'Meta/Facebook Conversation Detail',
+                    page: 'Page',
                     table_title: 'Conversation list',
                     detail_title: 'Detail of the conversation',
                     system_closed: 'System Closed?'
                 }
             }
         }
+    },
+    instagram: {
+        accounts: {
+            title: 'Instagram Accounts',
+            new_title: 'New Instagram Account',
+            edit_title: 'Edit Instagram Account',
+            username_label: 'Instagram Username',
+            template_entity: 'Instagram template'
+        },
+        conversations: {
+            expired_conversation: 'Expired conversation'
+        },
+        contact: {
+            search_hint: 'You can search by name, phone or IG ID. A match is suggested by',
+            suggested_match: 'Suggested match',
+            create_fallback_hint: 'If you do not find a match in the search above, the form below creates a new contact.'
+        },
+        reports: {
+            general: {
+                title: 'Instagram Reports'
+            },
+            campaign: {
+                conversation: {
+                    title: 'Instagram Conversations',
+                    detail_title: 'Instagram Conversation Detail',
+                    account: 'Instagram Account'
+                }
+            }
+        }
+    },
+    external_sites_modal: {
+        detail_title: 'External site information'
+    },
+    dashboard_supervision_loading: {
+        title: 'Loading dashboard',
+        subtitle: 'Preparing indicators, campaigns and recent activity.'
+    },
+    ivrs_destination: {
+        timeout_default_title: 'Destination for time out'
     },
     email: {
         agent: {

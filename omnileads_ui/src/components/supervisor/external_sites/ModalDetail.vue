@@ -6,7 +6,7 @@
     :modal="false"
   >
     <template #header>
-      <h2>Informacion del sitio externo</h2>
+      <h2>{{ $t('views.external_sites_modal.detail_title') }}</h2>
     </template>
     <p>
       <b>{{ $t("models.external_site.name") }}: </b>
@@ -89,27 +89,27 @@ export default {
         },
         getObjective (option) {
             if (option === 1) {
-                return 'Embebido';
+                return this.$t('forms.external_site.objectives.opt1');
             } else {
-                return 'Nueva pestana';
+                return this.$t('forms.external_site.objectives.opt2');
             }
         },
         getStatus (option) {
             if (option) {
-                return 'Inactivo';
+                return this.$tc('globals.inactive', 1);
             } else {
-                return 'Activo';
+                return this.$tc('globals.active', 1);
             }
         },
         getTigger (option) {
             if (option === 1) {
-                return 'Agente';
+                return this.$t('forms.external_site.triggers.opt1');
             } else if (option === 2) {
-                return 'Automatico';
+                return this.$t('forms.external_site.triggers.opt2');
             } else if (option === 3) {
-                return 'Servidor';
+                return this.$t('forms.external_site.triggers.opt3');
             } else if (option === 4) {
-                return 'Calificacion';
+                return this.$t('forms.external_site.triggers.opt4');
             }
         },
         getFormat (option) {

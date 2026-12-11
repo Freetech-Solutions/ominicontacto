@@ -2,6 +2,8 @@ import {
     notificationEvent,
     NOTIFICATION
 } from '@/globals/agent/instagram';
+import i18n from '@/i18n';
+const $t = i18n.global.t.bind(i18n.global);
 
 const setClientInfo = (info = null) => {
     return {
@@ -79,7 +81,7 @@ export default {
             const message = {
                 id: newMessageId,
                 from: itsMine
-                    ? `Agente (${senderName})`
+                    ? $t('globals.chat_notifications.agent_sender', { name: senderName })
                     : clientName || senderPhone,
                 conversationId: data && data.chat_id ? data.chat_id : null,
                 itsMine,
@@ -91,7 +93,9 @@ export default {
             if (Number(localStorage.getItem('agtInstagramConversationAttending')) !== data.chat_id) {
                 notificationEvent(
                     NOTIFICATION.TITLES.INSTAGRAM_NEW_MESSAGE,
-                    `Mensaje Nuevo de ${clientName || senderName || senderPhone}`,
+                    $t('globals.chat_notifications.new_message_from', {
+                        sender: clientName || senderName || senderPhone
+                    }),
                     NOTIFICATION.ICONS.INFO
                 );
                 var a = state.agtInstagramChatsList.find(m => m.id === data.chat_id);

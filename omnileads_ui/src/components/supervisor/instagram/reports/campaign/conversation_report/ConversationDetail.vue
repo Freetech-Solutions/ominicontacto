@@ -1,6 +1,6 @@
 <template>
   <div>
-    <Fieldset legend="Detalle de conversación Instagram" :toggleable="true">
+    <Fieldset :legend="$t('views.instagram.reports.campaign.conversation.detail_title')" :toggleable="true">
       <div class="grid">
         <div class="sm:col-12 md:col-12 lg:col-6 xl:col-6">
           <span>
@@ -16,7 +16,7 @@
         </div>
         <div class="sm:col-12 md:col-12 lg:col-6 xl:col-6">
           <span>
-            <b>Cuenta Instagram:</b>
+            <b>{{ $t('views.instagram.reports.campaign.conversation.account') }}:</b>
             {{ agtInstagramConversationInfo.page.name }} ({{ agtInstagramConversationInfo.page.page_id }})
           </span>
         </div>

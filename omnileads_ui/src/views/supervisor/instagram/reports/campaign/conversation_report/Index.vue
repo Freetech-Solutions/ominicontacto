@@ -2,7 +2,7 @@
   <div class="card">
     <Toolbar class="mb-4">
       <template #start>
-        <h1>Conversaciones Instagram</h1>
+        <h1>{{ $t('views.instagram.reports.campaign.conversation.title') }}</h1>
       </template>
     </Toolbar>
     <div class="mx-4">

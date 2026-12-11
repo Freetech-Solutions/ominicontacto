@@ -2,7 +2,7 @@
   <div class="card">
     <Toolbar class="mb-4">
       <template #start>
-        <h1>Reportes Meta/Facebook</h1>
+        <h1>{{ $t('views.facebook.reports.general.meta_title') }}</h1>
       </template>
     </Toolbar>
     <div class="mx-4">

@@ -388,6 +388,9 @@ export default {
             edit: 'Edit contact',
             detail: 'Contact information',
             info: 'The contact is not yet registered, you can identify it',
+            search_hint: 'Podés buscar por nombre, teléfono o page_client_id. Se sugiere una coincidencia por',
+            suggested_match: 'Coincidencia sugerida',
+            create_fallback_hint: 'Si no encontrás una coincidencia en la búsqueda superior, el bloque de abajo crea un nuevo contacto.',
             settings: {
                 show_info: 'Show information',
                 edit_info: 'Edit user'
@@ -396,6 +399,7 @@ export default {
         reports: {
             general: {
                 title: 'WhatsApp general report',
+                meta_title: 'Reportes Meta/Facebook',
                 general_report: 'General report',
                 sent_messages: 'Sent messages',
                 received_messages: 'Received messages',
@@ -413,12 +417,54 @@ export default {
             campaign: {
                 conversation: {
                     title: 'Conversation report',
+                    meta_title: 'Conversaciones Meta/Facebook',
+                    meta_detail_title: 'Detalle de conversación Meta/Facebook',
+                    page: 'Página',
                     table_title: 'Conversation list',
                     detail_title: 'Detail of the conversation',
                     system_closed: 'System Closed?'
                 }
             }
         }
+    },
+    instagram: {
+        accounts: {
+            title: 'Cuentas Instagram',
+            new_title: 'Nueva cuenta Instagram',
+            edit_title: 'Editar cuenta Instagram',
+            username_label: 'Usuario Instagram',
+            template_entity: 'plantilla Instagram'
+        },
+        conversations: {
+            expired_conversation: 'Conversación expirada'
+        },
+        contact: {
+            search_hint: 'Podés buscar por nombre, teléfono o IG ID. Se sugiere una coincidencia por',
+            suggested_match: 'Coincidencia sugerida',
+            create_fallback_hint: 'Si no encontrás una coincidencia en la búsqueda superior, el bloque de abajo crea un nuevo contacto.'
+        },
+        reports: {
+            general: {
+                title: 'Reportes Instagram'
+            },
+            campaign: {
+                conversation: {
+                    title: 'Conversaciones Instagram',
+                    detail_title: 'Detalle de conversación Instagram',
+                    account: 'Cuenta Instagram'
+                }
+            }
+        }
+    },
+    external_sites_modal: {
+        detail_title: 'Información del sitio externo'
+    },
+    dashboard_supervision_loading: {
+        title: 'Cargando dashboard',
+        subtitle: 'Preparando indicadores, campañas y actividad reciente.'
+    },
+    ivrs_destination: {
+        timeout_default_title: 'Destino para time out'
     },
     email: {
         agent: {

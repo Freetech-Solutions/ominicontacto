@@ -6,7 +6,7 @@
     :modal="false"
   >
     <template #header>
-      <h3>{{ modalTitle }}</h3>
+      <h3>{{ modalTitle || $t('views.ivrs_destination.timeout_default_title') }}</h3>
     </template>
     <div class="card">
       <div class="grid formgrid mt-2">
@@ -123,7 +123,7 @@ export default {
     props: {
         modalTitle: {
             type: String,
-            default: 'Destino para time out'
+            default: ''
         },
         showModal: {
             type: Boolean,

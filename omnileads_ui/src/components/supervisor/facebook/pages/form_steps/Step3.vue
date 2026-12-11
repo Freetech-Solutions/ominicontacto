@@ -50,7 +50,7 @@
                 >{{
                   v$.form.schedule.required.$message.replace(
                     "Value",
-                    $t("models.whatsapp.line.schedule")
+                    $t("models.facebook.page.schedule")
                   )
                 }}</small
               >
@@ -283,7 +283,7 @@
                 >{{
                   v$.form.destination_type.required.$message.replace(
                     "Value",
-                    $t("models.whatsapp.line.destination_type")
+                    $t("models.facebook.page.tipo_de_destino")
                   )
                 }}</small
               >
@@ -588,28 +588,28 @@ export default {
             if (!this.supFacebookPage.name || this.supFacebookPage.name === '') {
                 this.formErrors.push(
                     this.$tc('forms.facebook.page.validations.field_is_required', {
-                        field: this.$t('models.whatsapp.line.name')
+                        field: this.$t('models.facebook.page.name')
                     })
                 );
             }
             if (this.supFacebookPage.numero === '') {
                 this.formErrors.push(
                     this.$tc('forms.facebook.page.validations.field_is_required', {
-                        field: this.$t('models.facebook.page.numero')
+                        field: this.$t('models.facebook.page.page_id')
                     })
                 );
             }
             if (this.supFacebookPage.app_name === '') {
                 this.formErrors.push(
                     this.$tc('forms.facebook.page.validations.field_is_required', {
-                        field: this.$t('models.facebook.page.configuracion.app_name')
+                        field: this.$t('models.whatsapp.line.configuracion.app_name')
                     })
                 );
             }
             if (this.supFacebookPage.app_id === '') {
                 this.formErrors.push(
                     this.$tc('forms.facebook.page.validations.field_is_required', {
-                        field: this.$t('models.facebook.page.configuracion.app_id')
+                        field: this.$t('models.facebook.page.app_id')
                     })
                 );
             }

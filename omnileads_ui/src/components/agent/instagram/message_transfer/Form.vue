@@ -178,7 +178,7 @@ export default {
                 console.error(error);
                 await notificationEvent(
                     NOTIFICATION.TITLES.ERROR,
-                    'Error al transferir chat',
+                    this.$t('globals.chat_errors.transfer_error'),
                     NOTIFICATION.ICONS.ERROR
                 );
             }

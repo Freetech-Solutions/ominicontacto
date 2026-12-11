@@ -197,7 +197,7 @@
             >{{
               v$.supWhatsappProviderForm.email_partner.required.$message.replace(
                 "Value",
-                $t("models.whatsapp.provider.email_partner")
+                $t("models.whatsapp.provider.configuracion.email_partner")
               )
             }}</small
           >

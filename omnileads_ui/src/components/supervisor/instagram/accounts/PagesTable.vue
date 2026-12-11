@@ -56,7 +56,7 @@
       ></Column>
       <Column
         field="username"
-        header="Usuario"
+        :header="$t('globals.username')"
       ></Column>
       <Column
         field="app_id"

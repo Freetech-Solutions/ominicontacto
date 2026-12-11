@@ -129,7 +129,7 @@ export default {
                 this.clearData();
                 await notificationEvent(
                     NOTIFICATION.TITLES.ERROR,
-                    'Error al enviar template',
+                    this.$t('globals.chat_errors.send_template_error'),
                     NOTIFICATION.ICONS.ERROR
                 );
             }

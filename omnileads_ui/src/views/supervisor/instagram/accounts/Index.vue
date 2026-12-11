@@ -2,7 +2,7 @@
   <div class="card">
     <Toolbar class="mb-4">
       <template #start>
-        <h1>Cuentas Instagram</h1>
+        <h1>{{ $t('views.instagram.accounts.title') }}</h1>
       </template>
       <template #end>
         <Button

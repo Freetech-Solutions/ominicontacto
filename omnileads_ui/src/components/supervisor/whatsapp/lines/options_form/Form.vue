@@ -276,7 +276,7 @@
             binary
             @change="handlePreCampaignMessageToggle"
           />
-          <label class="ml-2">Mensaje previo a derivacion</label>
+          <label class="ml-2">{{ $t('forms.whatsapp.line.flow.message_before_derivation') }}</label>
         </div>
       </div>
       <div v-if="form.send_message_before_campaign" class="field sm:col-12 md:col-12 lg:col-6 xl:col-6">
@@ -284,7 +284,7 @@
           :class="{
             'p-error': submitted && !form.message_before_campaign,
           }"
-        >Plantilla*</label>
+        >{{ $t('forms.whatsapp.line.flow.template_required_label') }}</label>
         <div class="p-inputgroup mt-2">
           <span class="p-inputgroup-addon">
             <i class="pi pi-file"></i>
@@ -311,7 +311,7 @@
         <small
           v-if="submitted && !form.message_before_campaign"
           class="p-error"
-        >Debe seleccionar una plantilla.</small>
+        >{{ $t('forms.whatsapp.line.flow.template_required_error') }}</small>
       </div>
     </div>
     <div class="flex justify-content-end flex-wrap mt-4">

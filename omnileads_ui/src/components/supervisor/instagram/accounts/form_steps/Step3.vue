@@ -50,7 +50,7 @@
                 >{{
                   v$.form.schedule.required.$message.replace(
                     "Value",
-                    $t("models.whatsapp.line.schedule")
+                    $t("models.facebook.page.schedule")
                   )
                 }}</small
               >
@@ -283,7 +283,7 @@
                 >{{
                   v$.form.destination_type.required.$message.replace(
                     "Value",
-                    $t("models.whatsapp.line.destination_type")
+                    $t("models.facebook.page.tipo_de_destino")
                   )
                 }}</small
               >
@@ -303,7 +303,7 @@
               >
               <div class="p-inputgroup">
                 <Checkbox v-model="only_instagram_habilitado" binary @change="onlyInstagramAccountHabilitadoChange"/>
-                <label> Solo campañas con Instagram habilitado</label>
+                <label> {{ $t('forms.whatsapp.line.only_whatsapp_habilitado') }}</label>
               </div>
               <div class="p-inputgroup">
                 <span class="p-inputgroup-addon">
@@ -590,7 +590,7 @@ export default {
         validateFormData () {
             this.formErrors = [];
             const requiredFields = [
-                ['name', this.$t('models.whatsapp.line.name')],
+                ['name', this.$t('models.facebook.page.name')],
                 ['description', this.$t('models.facebook.page.description')],
                 ['access_token', this.$t('models.facebook.page.access_token')],
                 ['verify_token', this.$t('models.facebook.page.verify_token')],

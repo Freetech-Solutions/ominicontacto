@@ -215,7 +215,7 @@ export default {
                         this.$helpers.getToasConfig(
                             this.$t('globals.cancelled'),
                             this.$tc('globals.error_to_deleted_type', {
-                                type: 'plantilla Instagram'
+                                type: this.$t('views.instagram.accounts.template_entity')
                             }),
                             this.$t('globals.icon_error')
                         )

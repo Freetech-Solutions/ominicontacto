@@ -1,6 +1,8 @@
 /* eslint-disable no-unused-vars */
 import WhatsappTransferChatService from '@/services/agent/whatsapp/transfer_service';
 import { HTTP_STATUS } from '@/globals';
+import i18n from '@/i18n';
+const $t = i18n.global.t.bind(i18n.global);
 const transferService = new WhatsappTransferChatService();
 
 export default {
@@ -14,7 +16,7 @@ export default {
                 await commit('agtWhatsTransferChatInitCampaigns', []);
                 return {
                     status: HTTP_STATUS.ERROR,
-                    message: 'Error al obtener datos de transferencia'
+                    message: $t('globals.chat_errors.transfer_data_error')
                 };
             }
             const [agentsResponse, campaignsResponse] = await Promise.all([
@@ -47,15 +49,15 @@ export default {
             return {
                 status: HTTP_STATUS.SUCCESS,
                 message: postData.targetType === 'campaign'
-                    ? 'Se transfirio satisfactoriamente el chat a la campaña'
-                    : 'Se transfirio satisfactoriamente el chat'
+                    ? $t('globals.chat_errors.transfer_campaign_success')
+                    : $t('globals.chat_errors.transfer_success')
             };
         } else {
             return {
                 status: HTTP_STATUS.ERROR,
                 message: postData.targetType === 'campaign'
-                    ? 'No se pudo transferir el chat a la campaña'
-                    : 'No se pudo transferir el chat'
+                    ? $t('globals.chat_errors.transfer_campaign_error')
+                    : $t('globals.chat_errors.transfer_error')
             };
         }
     }

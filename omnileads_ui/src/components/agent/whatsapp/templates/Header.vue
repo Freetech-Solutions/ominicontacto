@@ -2,14 +2,14 @@
   <div class="card">
     <Toolbar class="mb-4">
       <template #start>
-        <h2 class="font-bold">Respuestas rapidas</h2>
+        <h2 class="font-bold">{{ $t('globals.quick_replies') }}</h2>
       </template>
       <template #end>
         <Button
           icon="pi pi-times"
           class="p-button-danger"
           @click="close()"
-          v-tooltip.top="'Cerrar'"
+          v-tooltip.top="$t('globals.close')"
         />
       </template>
     </Toolbar>

@@ -2,7 +2,7 @@
   <div class="card">
     <Toolbar class="mb-4">
       <template #start>
-        <h1>Editar cuenta Instagram</h1>
+        <h1>{{ $t('views.instagram.accounts.edit_title') }}</h1>
       </template>
       <template #end>
         <Button

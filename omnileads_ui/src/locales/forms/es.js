@@ -38,6 +38,9 @@ export default {
             opt2: 'application/x-www-form-urlencoded',
             opt3: 'text/plain',
             opt4: 'application/json'
+        },
+        validations: {
+            post_format_required: 'Si el método es POST debe elegirse un formato válido'
         }
     },
     form: {
@@ -268,7 +271,8 @@ export default {
                 field_is_required: '{field} es requerido',
                 max_len: 'Asegúrese que este campo no tiene mas de {max_len} caracteres.',
                 whatsapp_habilitado: 'Esta campaña no tiene esta canalidad habilitada, se forzará la activación.',
-                max_len_help: 'Este campo sólo admite {max_len} caracteres.'
+                max_len_help: 'Este campo sólo admite {max_len} caracteres.',
+                form_invalid: 'Existen campos obligatorios incompletos. Verifique los bloques en rojo antes de guardar.'
             },
             destination_types: {
                 campaign: 'Campaña',
@@ -281,8 +285,18 @@ export default {
                 success_delete: 'Opcion de destino eliminada exitosamente',
                 empty_options: 'No hay opciones de destino configuradas'
             },
-            only_whatsapp_habilitado: 'Solo campañas con la canalidad habilitada'
-
+            only_whatsapp_habilitado: 'Solo campañas con la canalidad habilitada',
+            flow: {
+                tab_message: 'Mensaje',
+                tab_responses: 'Respuestas',
+                tab_menu_options: 'Opciones de Menú',
+                timeout_global_suffix: 'global (seg.)',
+                timeout_standard_hint: '0 = vencimiento estándar de WhatsApp',
+                timeout_standard: 'estándar',
+                message_before_derivation: 'Mensaje previo a derivación',
+                template_required_label: 'Plantilla*',
+                template_required_error: 'Debe seleccionar una plantilla.'
+            }
         },
         group_of_message_template: {
             validations: {

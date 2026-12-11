@@ -59,7 +59,7 @@ export default {
     },
     agent_external_system: {
         id: 'ID',
-        external_id: 'Id Externo Agente',
+        external_id: 'External Agent ID',
         agent: 'Agent'
     },
     form: {
@@ -175,6 +175,7 @@ export default {
         provider: {
             nombre: 'Name',
             tipo_proveedor: 'Provider',
+            status: 'Status',
             configuracion: {
                 api_key: 'API Key',
                 email_partner: 'Email Partner',
@@ -195,7 +196,8 @@ export default {
                 app_id: 'App ID',
                 business_id: 'Business Id',
                 verification_token: 'Verification Token',
-                waba_id: 'WABA ID'
+                waba_id: 'WABA ID',
+                app_secret: 'App Secret'
             },
             horario: 'Group of hour',
             mensaje_fueradehora: 'After Hours Message',
@@ -222,13 +224,13 @@ export default {
             }
         },
         message_template: {
-            nombre: 'Nombre',
+            nombre: 'Name',
             tipo: 'Type',
             configuracion: 'Configuration'
         },
         whatsapp_template: {
             nombre: 'Name',
-            identificador: 'Identificador',
+            identificador: 'Identifier',
             texto: 'Text',
             idioma: 'Language',
             status: 'Status',
@@ -256,11 +258,11 @@ export default {
             agent: 'Agent',
             contact_phone: 'Contact Tel',
             contact_data: 'Contact information',
-            campaign: 'Bell',
+            campaign: 'Campaign',
             campaign_type: 'Campaign type',
-            disposition_option: 'Qualification option',
-            subdisposition_option: 'Subqualification option',
-            disposition: 'Qualification',
+            disposition_option: 'Disposition option',
+            subdisposition_option: 'Subdisposition option',
+            disposition: 'Disposition',
             created_at: 'Creation date',
             updated_at: 'Last update',
             comments: 'Comments',
@@ -325,11 +327,15 @@ export default {
         },
         message_template: {
             name: 'Name',
+            nombre: 'Name',
             type: 'Type',
-            configuration: 'Configuration'
+            tipo: 'Type',
+            configuration: 'Configuration',
+            configuracion: 'Configuration'
         },
         whatsapp_template: {
             name: 'Name',
+            nombre: 'Name',
             identificador: 'Identifier',
             texto: 'Text',
             idioma: 'Language',
@@ -358,11 +364,11 @@ export default {
             agent: 'Agent',
             contact_phone: 'Contact Tel',
             contact_data: 'Contact information',
-            campaign: 'Bell',
+            campaign: 'Campaign',
             campaign_type: 'Campaign type',
-            disposition_option: 'Qualification option',
-            subdisposition_option: 'Subqualification option',
-            disposition: 'Qualification',
+            disposition_option: 'Disposition option',
+            subdisposition_option: 'Subdisposition option',
+            disposition: 'Disposition',
             created_at: 'Creation date',
             updated_at: 'Last update',
             comments: 'Comments',
@@ -397,6 +403,12 @@ export default {
                     template: 'Template'
                 }
             }
+        }
+    },
+    instagram: {
+        templates: {
+            message_template: 'Message template',
+            whatsapp_template: 'Instagram template'
         }
     }
 };

@@ -398,5 +398,11 @@ export default {
                 }
             }
         }
+    },
+    instagram: {
+        templates: {
+            message_template: 'Plantilla de mensaje',
+            whatsapp_template: 'Plantilla de Instagram'
+        }
     }
 };

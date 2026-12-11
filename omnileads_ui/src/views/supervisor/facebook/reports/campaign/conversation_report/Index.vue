@@ -2,7 +2,7 @@
   <div class="card">
     <Toolbar class="mb-4">
       <template #start>
-        <h1>Conversaciones Meta/Facebook</h1>
+        <h1>{{ $t('views.facebook.reports.campaign.conversation.meta_title') }}</h1>
       </template>
     </Toolbar>
     <div class="mx-4">

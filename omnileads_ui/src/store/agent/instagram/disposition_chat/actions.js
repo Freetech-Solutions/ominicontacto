@@ -1,6 +1,8 @@
 /* eslint-disable no-unused-vars */
 import Service from '@/services/agent/instagram/disposition_chat_service';
 import { HTTP_STATUS } from '@/globals';
+import i18n from '@/i18n';
+const $t = i18n.global.t.bind(i18n.global);
 export default {
     async agtInstagramDispositionChatHistoryInit ({ commit }, { id = null }) {
         try {
@@ -8,7 +10,7 @@ export default {
                 await commit('agtInstagramDispositionChatHistoryInit', []);
                 return {
                     status: HTTP_STATUS.ERROR,
-                    message: 'Error al obtener historial de calificaciones'
+                    message: $t('globals.chat_errors.get_disposition_history_error')
                 };
             }
             const response = await Service.history({
@@ -26,7 +28,7 @@ export default {
             await commit('agtInstagramDispositionChatHistoryInit', []);
             return {
                 status: HTTP_STATUS.ERROR,
-                message: 'Error al obtener historial de calificaciones'
+                message: $t('globals.chat_errors.get_disposition_history_error')
             };
         }
     },
@@ -36,7 +38,7 @@ export default {
                 await commit('agtInstagramDispositionChatOptionsInit', []);
                 return {
                     status: HTTP_STATUS.ERROR,
-                    message: 'Error al obtener opciones de calificacion'
+                    message: $t('globals.chat_errors.get_disposition_options_error')
                 };
             }
             const response = await Service.options({
@@ -54,7 +56,7 @@ export default {
             await commit('agtInstagramDispositionChatOptionsInit', []);
             return {
                 status: HTTP_STATUS.ERROR,
-                message: 'Error al obtener opciones de calificacion'
+                message: $t('globals.chat_errors.get_disposition_options_error')
             };
         }
     },
@@ -64,7 +66,7 @@ export default {
                 await commit('agtInstagramDispositionChatDetailInit', null);
                 return {
                     status: HTTP_STATUS.ERROR,
-                    message: 'Error al obtener el detalle de la calificacion'
+                    message: $t('globals.chat_errors.get_disposition_detail_error')
                 };
             }
             const response = await Service.detail({
@@ -82,7 +84,7 @@ export default {
             await commit('agtInstagramDispositionChatDetailInit', null);
             return {
                 status: HTTP_STATUS.ERROR,
-                message: 'Error al obtener el detalle de la calificacion'
+                message: $t('globals.chat_errors.get_disposition_detail_error')
             };
         }
     },
@@ -99,7 +101,7 @@ export default {
             console.error(error);
             return {
                 status: HTTP_STATUS.ERROR,
-                message: 'Error al crear calificacion'
+                message: $t('globals.chat_errors.create_disposition_error')
             };
         }
     },
@@ -111,7 +113,7 @@ export default {
             if (!id) {
                 return {
                     status: HTTP_STATUS.ERROR,
-                    message: 'Error al actualizar calificacion'
+                    message: $t('globals.chat_errors.update_disposition_error')
                 };
             }
             return await Service.update({
@@ -123,7 +125,7 @@ export default {
             console.error(error);
             return {
                 status: HTTP_STATUS.ERROR,
-                message: 'Error al actualizar calificacion'
+                message: $t('globals.chat_errors.update_disposition_error')
             };
         }
     },

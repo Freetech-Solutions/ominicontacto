@@ -2,6 +2,8 @@
 import Service from '@/services/agent/instagram/conversation_service';
 import { HTTP_STATUS } from '@/globals';
 import { resetStoreDataByAction } from '@/utils';
+import i18n from '@/i18n';
+const $t = i18n.global.t.bind(i18n.global);
 const service = new Service();
 
 const getMessageInfo = ({ $t, data = null, itsMine = true }) => {
@@ -56,7 +58,7 @@ export default {
             if (!conversationId || !formData.get('file')) {
                 return {
                     status: HTTP_STATUS.ERROR,
-                    message: 'Error al enviar mensaje multimedia'
+                    message: $t('globals.chat_errors.send_media_error')
                 };
             }
             const response = await service.sendAttachmentMessage(
@@ -75,7 +77,7 @@ export default {
             console.error(error);
             return {
                 status: HTTP_STATUS.ERROR,
-                message: 'Error al enviar mensaje multimedia'
+                message: $t('globals.chat_errors.send_media_error')
             };
         }
     },
@@ -87,7 +89,7 @@ export default {
             if (!conversationId || !message || !pageId) {
                 return {
                     status: HTTP_STATUS.ERROR,
-                    message: 'Error al enviar mensaje de Texto'
+                    message: $t('globals.chat_errors.send_text_error')
                 };
             }
             const response = await service.sendTextMessage(conversationId, {
@@ -109,7 +111,7 @@ export default {
             console.error(error);
             return {
                 status: HTTP_STATUS.ERROR,
-                message: 'Error al enviar mensaje de Texto'
+                message: $t('globals.chat_errors.send_text_error')
             };
         }
     },
@@ -119,7 +121,7 @@ export default {
     ) {
         try {
             if (!conversationId || !templateId || !pageId) {
-                return { status: HTTP_STATUS.ERROR, message: 'Error al enviar template de Texto' };
+                return { status: HTTP_STATUS.ERROR, message: $t('globals.chat_errors.send_text_template_error') };
             }
             const result = await service.sendTemplateMessage(conversationId, { template_id: templateId });
             console.log('>>> Template message send response:', result);
@@ -134,7 +136,7 @@ export default {
             return result;
         } catch (error) {
             console.error('===> ERROR al enviar template de texto', error);
-            return { status: HTTP_STATUS.ERROR, message: 'Error al enviar template de Texto' };
+            return { status: HTTP_STATUS.ERROR, message: $t('globals.chat_errors.send_text_template_error') };
         }
     },
     async agtInstagramConversationReactiveExpiredConversation(
@@ -145,7 +147,7 @@ export default {
             if (!conversationId || !templateId) {
                 return {
                     status: HTTP_STATUS.ERROR,
-                    message: 'Error al reactivar conversacion expirada'
+                    message: $t('globals.chat_errors.reactivate_conversation_error')
                 };
             }
             const result = await service.reactiveExpiredConversation(
@@ -168,7 +170,7 @@ export default {
             console.error(error);
             return {
                 status: HTTP_STATUS.ERROR,
-                message: 'Error al reactivar conversacion expirada'
+                message: $t('globals.chat_errors.reactivate_conversation_error')
             };
         }
     },
@@ -187,7 +189,7 @@ export default {
                 commit('agtInstagramConversationInfoInit', {});
                 return {
                     status: HTTP_STATUS.ERROR,
-                    message: 'Error al obtener detalle de la conversacion'
+                    message: $t('globals.chat_errors.get_conversation_detail_error')
                 };
             }
             console.log('Fetching conversation detail for ID:', conversationId);
@@ -213,7 +215,7 @@ export default {
             commit('agtInstagramConversationInfoInit', {});
             return {
                 status: HTTP_STATUS.ERROR,
-                message: 'Error al obtener detalle de la conversacion'
+                message: $t('globals.chat_errors.get_conversation_detail_error')
             };
         }
     },
@@ -252,7 +254,7 @@ export default {
             if (!conversationId) {
                 return {
                     status: HTTP_STATUS.ERROR,
-                    message: 'Error al pedir una conversacion'
+                    message: $t('globals.chat_errors.request_conversation_error')
                 };
             }
             return await service.requestConversation({
@@ -263,7 +265,7 @@ export default {
             console.error(error);
             return {
                 status: HTTP_STATUS.ERROR,
-                message: 'Error al pedir una conversacion'
+                message: $t('globals.chat_errors.request_conversation_error')
             };
         }
     },
@@ -304,7 +306,7 @@ export default {
             console.error(error);
             return {
                 status: HTTP_STATUS.ERROR,
-                message: 'Error al iniciar nueva conversacion'
+                message: $t('globals.chat_errors.start_conversation_error')
             };
         }
     },
@@ -316,7 +318,7 @@ export default {
             console.error(error);
             return {
                 status: HTTP_STATUS.ERROR,
-                message: 'ERROR al marcar msg como leido'
+                message: $t('globals.chat_errors.mark_read_error')
             };
         }
     }

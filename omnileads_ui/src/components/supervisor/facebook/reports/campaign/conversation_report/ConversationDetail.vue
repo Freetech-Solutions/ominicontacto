@@ -1,6 +1,6 @@
 <template>
   <div>
-    <Fieldset legend="Detalle de conversación Meta/Facebook" :toggleable="true">
+    <Fieldset :legend="$t('views.facebook.reports.campaign.conversation.meta_detail_title')" :toggleable="true">
       <div class="grid">
         <div class="sm:col-12 md:col-12 lg:col-6 xl:col-6">
           <span>
@@ -16,7 +16,7 @@
         </div>
         <div class="sm:col-12 md:col-12 lg:col-6 xl:col-6">
           <span>
-            <b>Página:</b>
+            <b>{{ $t('views.facebook.reports.campaign.conversation.page') }}:</b>
             {{ agtFacebookConversationInfo.page.name }} ({{ agtFacebookConversationInfo.page.page_id }})
           </span>
         </div>

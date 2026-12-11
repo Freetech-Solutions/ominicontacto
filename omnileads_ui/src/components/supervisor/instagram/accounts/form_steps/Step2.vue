@@ -255,7 +255,7 @@
               >
             </div>
             <div class="field col-6">
-              <label>Usuario Instagram</label>
+              <label>{{ $t('views.instagram.accounts.username_label') }}</label>
               <div class="p-inputgroup">
                 <span class="p-inputgroup-addon">
                   <i class="pi pi-user"></i>

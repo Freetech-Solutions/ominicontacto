@@ -179,7 +179,7 @@
                 class="wa-reply-document"
               >
                 <i class="pi pi-volume-up"></i>
-                <span>Mensaje de voz</span>
+                <span>{{ $t('globals.voice_message') }}</span>
               </div>
 
             </div>
@@ -245,7 +245,7 @@
                 class="wa-reply-document"
               >
                 <i class="pi pi-volume-up"></i>
-                <span>Mensaje de voz</span>
+                <span>{{ $t('globals.voice_message') }}</span>
               </div>
 
             </div>
@@ -317,7 +317,7 @@
                 class="wa-reply-document"
               >
                 <i class="pi pi-volume-up"></i>
-                <span>Mensaje de voz</span>
+                <span>{{ $t('globals.voice_message') }}</span>
               </div>
 
             </div>
@@ -387,7 +387,7 @@
                 class="wa-reply-document"
               >
                 <i class="pi pi-volume-up"></i>
-                <span>Mensaje de voz</span>
+                <span>{{ $t('globals.voice_message') }}</span>
               </div>
 
             </div>

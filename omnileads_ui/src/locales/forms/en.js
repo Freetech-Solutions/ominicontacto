@@ -38,6 +38,9 @@ export default {
             opt2: 'application/x-www-form-urlencoded',
             opt3: 'text/plain',
             opt4: 'application/json'
+        },
+        validations: {
+            post_format_required: 'If the method is POST, a valid format must be selected'
         }
     },
     form: {
@@ -268,7 +271,8 @@ export default {
                 field_is_required: '{field} is required',
                 max_len: 'Ensure this field has no more than {max_len} characters.',
                 whatsapp_habilitado: 'This campaign does not have the channel enabled, activation will be forced.',
-                max_len_help: 'This field only supports {max_len} characters.'
+                max_len_help: 'This field only supports {max_len} characters.',
+                form_invalid: 'There are incomplete required fields. Check the blocks highlighted in red before saving.'
             },
             destination_types: {
                 campaign: 'Campaign',
@@ -281,7 +285,18 @@ export default {
                 success_delete: 'Destination option successfully removed',
                 empty_options: 'No destination options configured'
             },
-            only_whatsapp_habilitado: 'Only campaigns with the channel enabled'
+            only_whatsapp_habilitado: 'Only campaigns with the channel enabled',
+            flow: {
+                tab_message: 'Message',
+                tab_responses: 'Responses',
+                tab_menu_options: 'Menu Options',
+                timeout_global_suffix: 'global (sec.)',
+                timeout_standard_hint: '0 = WhatsApp standard expiration',
+                timeout_standard: 'standard',
+                message_before_derivation: 'Message before routing',
+                template_required_label: 'Template*',
+                template_required_error: 'You must select a template.'
+            }
         },
         group_of_message_template: {
             validations: {
@@ -304,7 +319,7 @@ export default {
                 field_is_required: '{field} is required'
             },
             form_types: {
-                management: 'Gestion',
+                management: 'Management',
                 schedule: 'Schedule',
                 no_action: 'No action'
             },
@@ -453,7 +468,7 @@ export default {
                 field_is_required: '{field} is required'
             },
             form_types: {
-                management: 'Gestion',
+                management: 'Management',
                 schedule: 'Schedule',
                 no_action: 'No action'
             },

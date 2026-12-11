@@ -1,6 +1,8 @@
 /* eslint-disable no-unused-vars */
 import InstagramTransferChatService from '@/services/agent/instagram/transfer_service';
 import { HTTP_STATUS } from '@/globals';
+import i18n from '@/i18n';
+const $t = i18n.global.t.bind(i18n.global);
 const transferService = new InstagramTransferChatService();
 
 export default {
@@ -10,7 +12,7 @@ export default {
                 await commit('agtInstagramTransferChatInitAgents', []);
                 return {
                     status: HTTP_STATUS.ERROR,
-                    message: 'Error al obtener Agentes'
+                    message: $t('globals.chat_errors.transfer_agent_error')
                 };
             }
             const response = await transferService.getActiveAgents({
@@ -33,12 +35,12 @@ export default {
         if (status === HTTP_STATUS.SUCCESS) {
             return {
                 status: HTTP_STATUS.SUCCESS,
-                message: 'Se transfirio satisfactoriamente el chat'
+                message: $t('globals.chat_errors.transfer_success')
             };
         } else {
             return {
                 status: HTTP_STATUS.ERROR,
-                message: 'No se pudo transferir el chat'
+                message: $t('globals.chat_errors.transfer_error')
             };
         }
     }

@@ -1,5 +1,7 @@
 import URLS from '@/api_urls/agent/instagram/conversation_urls';
 import { BaseService, HTTP } from '@/services/base_service';
+import i18n from '@/i18n';
+const $t = i18n.global.t.bind(i18n.global);
 
 export default class InstagramConversationService extends BaseService {
     constructor () {
@@ -153,7 +155,7 @@ export default class InstagramConversationService extends BaseService {
             console.error(`Error al iniciar nueva conversacion`);
             return {
                 success: false,
-                message: 'Error al iniciar nueva conversacion'
+                message: $t('globals.chat_errors.start_conversation_error')
             };
         } finally {
             this.initPayload();
@@ -172,7 +174,7 @@ export default class InstagramConversationService extends BaseService {
             console.error(`Error al marcar como leido el mensaje`);
             return {
                 success: false,
-                message: 'Error inesperado'
+                message: $t('globals.chat_errors.unexpected_error')
             };
         } finally {
             this.initPayload();

@@ -18,8 +18,7 @@
       v-if="formToCreate && conversationInfo?.id"
       class="mb-3 p-2 border-round surface-100 text-sm"
     >
-      Si no encontrás una coincidencia en la búsqueda superior, el bloque de abajo
-      crea un nuevo contacto.
+      {{ $t('views.facebook.contact.create_fallback_hint') }}
     </div>
     <Form
       ref="formRef"

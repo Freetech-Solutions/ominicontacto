@@ -24,7 +24,7 @@
       <template #header>
         <div class="flex justify-content-between flex-wrap">
           <div class="flex align-items-center justify-content-center">
-            <h2>Conversaciones Instagram ({{ supInstagramReportCampaignConversations.length }})</h2>
+            <h2>{{ $t('views.instagram.reports.campaign.conversation.title') }} ({{ supInstagramReportCampaignConversations.length }})</h2>
           </div>
           <div class="flex align-items-center justify-content-center">
             <Button
@@ -60,7 +60,7 @@
           <Tag icon="pi pi-id-card" severity="info" :value="data.destination" rounded></Tag>
         </template>
       </Column>
-      <Column field="line.name" :sortable="true" header="Cuenta Instagram">
+      <Column field="line.name" :sortable="true" :header="$t('views.instagram.reports.campaign.conversation.account')">
         <template #body="{ data }">
           <Tag icon="pi pi-comments" severity="secondary" :value="`${data.line.name} (${data.line.number})`" rounded></Tag>
         </template>

@@ -284,7 +284,7 @@
                 >{{
                   v$.form.destination_type.required.$message.replace(
                     "Value",
-                    $t("models.whatsapp.line.destination_type")
+                    $t("models.whatsapp.line.tipo_de_destino")
                   )
                 }}</small
               >
