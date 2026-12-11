@@ -389,7 +389,7 @@ class AgenteFamily(AbstractRedisFamily):
             if (
                 transport == AgenteProfile.VOICEBOT_TRANSPORT_SIP
                 and agente.voicebot_trunk
-                and agente.voicebot_extension is not None
+                and agente.voicebot_extension
             ):
                 dict_agente['VOICEBOT_ADDR'] = (
                     "{0}@{1}".format(agente.voicebot_extension, agente.voicebot_trunk.nombre)

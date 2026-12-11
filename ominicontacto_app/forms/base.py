@@ -19,6 +19,7 @@
 from __future__ import unicode_literals
 
 import json
+import re
 from datetime import datetime
 from django import forms
 from django.conf import settings
@@ -86,6 +87,14 @@ ALL_CAMPAIGNS_CHOICE = ('', _('---- Todas ----'))
 VOICEBOT_TRANSPORT_SIP = AgenteProfile.VOICEBOT_TRANSPORT_SIP
 VOICEBOT_TRANSPORT_AUDIOSOCKET = AgenteProfile.VOICEBOT_TRANSPORT_AUDIOSOCKET
 VOICEBOT_TRANSPORT_CHOICES = AgenteProfile.VOICEBOT_TRANSPORT_CHOICES
+VOICEBOT_EXTENSION_RE = re.compile(AgenteProfile.VOICEBOT_EXTENSION_REGEX)
+VOICEBOT_FIELDS = ('voicebot', 'voicebot_transport', 'voicebot_trunk', 'voicebot_extension')
+
+
+def _disable_voicebot_fields(form):
+    for field_name in VOICEBOT_FIELDS:
+        if field_name in form.fields:
+            form.fields[field_name].disabled = True
 
 
 def _clean_voicebot_transport_fields(form, cleaned_data):
@@ -105,14 +114,22 @@ def _clean_voicebot_transport_fields(form, cleaned_data):
         return cleaned_data
 
     voicebot_trunk = cleaned_data.get('voicebot_trunk')
-    voicebot_extension = cleaned_data.get('voicebot_extension')
+    raw_extension = cleaned_data.get('voicebot_extension')
+    voicebot_extension = (
+        raw_extension.strip() if isinstance(raw_extension, str)
+        else (str(raw_extension).strip() if raw_extension is not None else '')
+    )
+    cleaned_data['voicebot_extension'] = voicebot_extension or None
     if not voicebot_trunk:
         form.add_error("voicebot_trunk", _("Requerido cuando Voicebot SIP está activado."))
-    if voicebot_extension is None or voicebot_extension == '':
+    if not voicebot_extension:
         form.add_error(
             "voicebot_extension", _("Requerido cuando Voicebot SIP está activado."))
-    elif voicebot_extension < 1 or voicebot_extension > 999999:
-        form.add_error("voicebot_extension", _("Debe ser un número entre 1 y 999999."))
+    elif not VOICEBOT_EXTENSION_RE.match(voicebot_extension):
+        form.add_error(
+            "voicebot_extension",
+            _("Debe ser una extensión numérica o número E.164 (ej. 1066 o +13236578238)."),
+        )
     return cleaned_data
 
 
@@ -151,11 +168,10 @@ class CustomUserCreationForm(UserCreationForm):
         required=False,
         label=_('Troncal SIP (voicebot)'),
         empty_label=_('---------'))
-    voicebot_extension = forms.IntegerField(
+    voicebot_extension = forms.CharField(
         required=False,
-        min_value=1,
-        max_value=999999,
-        label=_('Extensión voicebot (1-999999)'))
+        max_length=16,
+        label=_('Extensión voicebot (E.164)'))
     autenticacion_externa = forms.BooleanField(
         required=False, disabled=True, widget=forms.CheckboxInput(attrs={'class': 'form-control'}),
         label=_('Autenticación externa'), initial=True)
@@ -173,7 +189,7 @@ class CustomUserCreationForm(UserCreationForm):
         }
 
     def __init__(self, roles_queryset, grupo_queryset, mostrar_autenticacion_externa,
-                 habilitar_autenticacion_externa, *args, **kwargs):
+                 habilitar_autenticacion_externa, *args, can_manage_voicebot=True, **kwargs):
         super(CustomUserCreationForm, self).__init__(*args, **kwargs)
         self.fields['username'].widget.attrs['class'] = 'form-control'
         self.fields['first_name'].widget.attrs['class'] = 'form-control'
@@ -198,6 +214,8 @@ class CustomUserCreationForm(UserCreationForm):
         self.fields['voicebot_trunk'].queryset = TroncalSIP.objects.all()
         self.fields['voicebot_trunk'].widget.attrs['class'] = 'form-control'
         self.fields['voicebot_extension'].widget.attrs['class'] = 'form-control'
+        if not can_manage_voicebot:
+            _disable_voicebot_fields(self)
         if mostrar_autenticacion_externa:
             self.fields['autenticacion_externa'].initial = self.instance.autenticar_con_ldap
             if habilitar_autenticacion_externa:
@@ -305,11 +323,10 @@ class UserAgentUpdateForm(UserChangeForm):
         required=False,
         label=_('Troncal SIP (voicebot)'),
         empty_label=_('---------'))
-    voicebot_extension = forms.IntegerField(
+    voicebot_extension = forms.CharField(
         required=False,
-        min_value=1,
-        max_value=999999,
-        label=_('Extensión voicebot (1-999999)'))
+        max_length=16,
+        label=_('Extensión voicebot (E.164)'))
 
     class Meta(UserChangeForm.Meta):
         model = User
@@ -317,7 +334,7 @@ class UserAgentUpdateForm(UserChangeForm):
 
     def __init__(
             self, mostrar_autenticacion_externa, habilitar_autenticacion_externa,
-            *args, **kwargs):
+            *args, can_manage_voicebot=True, **kwargs):
         super().__init__(
             mostrar_autenticacion_externa=mostrar_autenticacion_externa,
             habilitar_autenticacion_externa=habilitar_autenticacion_externa,
@@ -332,6 +349,8 @@ class UserAgentUpdateForm(UserChangeForm):
             self.fields['voicebot_transport'].initial = agente_profile.voicebot_transport
             self.fields['voicebot_trunk'].initial = agente_profile.voicebot_trunk
             self.fields['voicebot_extension'].initial = agente_profile.voicebot_extension
+        if not can_manage_voicebot:
+            _disable_voicebot_fields(self)
 
     def clean(self):
         cleaned_data = super().clean()
@@ -370,7 +389,7 @@ class AgenteProfileForm(forms.ModelForm):
             'voicebot_trunk', 'voicebot_extension',
         )
 
-    def __init__(self, grupos_queryset, *args, **kwargs):
+    def __init__(self, grupos_queryset, *args, can_manage_voicebot=True, **kwargs):
         super(AgenteProfileForm, self).__init__(*args, **kwargs)
         self.fields['grupo'].widget.attrs['class'] = 'form-control'
         self.fields['grupo'].queryset = grupos_queryset
@@ -386,8 +405,10 @@ class AgenteProfileForm(forms.ModelForm):
         self.fields['voicebot_trunk'].label = _('Troncal SIP (voicebot)')
         self.fields['voicebot_trunk'].required = False
         self.fields['voicebot_extension'].widget.attrs['class'] = 'form-control'
-        self.fields['voicebot_extension'].label = _('Extensión voicebot (1-999999)')
+        self.fields['voicebot_extension'].label = _('Extensión voicebot (E.164)')
         self.fields['voicebot_extension'].required = False
+        if not can_manage_voicebot:
+            _disable_voicebot_fields(self)
 
     def clean(self):
         cleaned_data = super().clean()

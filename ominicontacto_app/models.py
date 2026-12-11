@@ -465,10 +465,17 @@ class AgenteProfile(models.Model):
         'configuracion_telefonia_app.TroncalSIP',
         null=True, blank=True, on_delete=models.SET_NULL,
         verbose_name=_("Troncal SIP (voicebot)"), related_name='agentes_voicebot')
-    voicebot_extension = models.PositiveIntegerField(
+    VOICEBOT_EXTENSION_REGEX = r'^\+?\d{1,15}$'
+    voicebot_extension = models.CharField(
+        max_length=16,
         null=True, blank=True,
-        validators=[MinValueValidator(1), MaxValueValidator(999999)],
-        verbose_name=_("Extensión voicebot (1-999999)"))
+        validators=[RegexValidator(
+            regex=VOICEBOT_EXTENSION_REGEX,
+            message=_(
+                "Debe ser una extensión numérica o número E.164 (ej. 1066 o +13236578238)."
+            ),
+        )],
+        verbose_name=_("Extensión voicebot (E.164)"))
     grupo = models.ForeignKey(Grupo, related_name='agentes', verbose_name=_("Grupo"),
                               on_delete=models.CASCADE)
     # TODO: Revisar si esta variable se esta usando para algo

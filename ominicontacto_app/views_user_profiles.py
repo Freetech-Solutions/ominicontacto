@@ -72,6 +72,15 @@ from utiles_globales import obtener_paginas
 logger = logging_.getLogger(__name__)
 
 
+def _can_manage_voicebot(user):
+    """Solo Administrador o Gerente pueden configurar/editar campos voicebot."""
+    if not user or not getattr(user, 'is_authenticated', False):
+        return False
+    if user.is_superuser or user.get_is_administrador():
+        return True
+    return user.groups.filter(name=User.GERENTE).exists()
+
+
 def show_agente_profile_form_condition(wizard):
     if wizard.agente_a_clonar is not None:
         return False
@@ -171,6 +180,7 @@ class CustomUserWizard(SessionWizardView):
 
             kwargs['mostrar_autenticacion_externa'] = self.mostrar_autenticacion_externa
             kwargs['habilitar_autenticacion_externa'] = self.habilitar_autenticacion_externa
+            kwargs['can_manage_voicebot'] = _can_manage_voicebot(self.request.user)
 
         return kwargs
 
@@ -268,11 +278,17 @@ class CustomUserWizard(SessionWizardView):
                 form_campaigns = form_dict[self.AGENTE]
                 campaigns_pks = form_campaigns.cleaned_data.get('campaigns_by_type')
                 sip_remote = user_form.cleaned_data.get('sip_remote', False)
-                voicebot = user_form.cleaned_data.get('voicebot', False)
-                voicebot_transport = user_form.cleaned_data.get(
-                    'voicebot_transport', AgenteProfile.VOICEBOT_TRANSPORT_SIP)
-                voicebot_trunk = user_form.cleaned_data.get('voicebot_trunk')
-                voicebot_extension = user_form.cleaned_data.get('voicebot_extension')
+                if _can_manage_voicebot(self.request.user):
+                    voicebot = user_form.cleaned_data.get('voicebot', False)
+                    voicebot_transport = user_form.cleaned_data.get(
+                        'voicebot_transport', AgenteProfile.VOICEBOT_TRANSPORT_SIP)
+                    voicebot_trunk = user_form.cleaned_data.get('voicebot_trunk')
+                    voicebot_extension = user_form.cleaned_data.get('voicebot_extension')
+                else:
+                    voicebot = False
+                    voicebot_transport = AgenteProfile.VOICEBOT_TRANSPORT_SIP
+                    voicebot_trunk = None
+                    voicebot_extension = None
                 # Usamos la contraseña de login ingresada en la creación de usuario
                 # como contraseña SIP para agentes remotos.
                 sip_password = user_form.cleaned_data.get("password1")
@@ -391,6 +407,8 @@ class CustomerUserUpdateView(UpdateView):
         kwargs = super().get_form_kwargs()
         kwargs['mostrar_autenticacion_externa'] = self.mostrar_autenticacion_externa
         kwargs['habilitar_autenticacion_externa'] = self.habilitar_autenticacion_externa
+        if self.for_agent and not self.force_password_change:
+            kwargs['can_manage_voicebot'] = _can_manage_voicebot(self.request.user)
         return kwargs
 
     def form_valid(self, form):
@@ -412,11 +430,14 @@ class CustomerUserUpdateView(UpdateView):
                 if self.for_agent and hasattr(form, 'cleaned_data'):
                     cd = form.cleaned_data
                     agente_profile.sip_remote = cd.get('sip_remote', False)
-                    agente_profile.voicebot = cd.get('voicebot', False)
-                    agente_profile.voicebot_transport = cd.get(
-                        'voicebot_transport', AgenteProfile.VOICEBOT_TRANSPORT_SIP)
-                    agente_profile.voicebot_trunk_id = cd.get('voicebot_trunk').pk if cd.get('voicebot_trunk') else None  # noqa: E501
-                    agente_profile.voicebot_extension = cd.get('voicebot_extension') or None
+                    if _can_manage_voicebot(self.request.user):
+                        agente_profile.voicebot = cd.get('voicebot', False)
+                        agente_profile.voicebot_transport = cd.get(
+                            'voicebot_transport', AgenteProfile.VOICEBOT_TRANSPORT_SIP)
+                        agente_profile.voicebot_trunk_id = (
+                            cd.get('voicebot_trunk').pk if cd.get('voicebot_trunk') else None
+                        )
+                        agente_profile.voicebot_extension = cd.get('voicebot_extension') or None
                     agente_profile.save()
                 # Un solo regenerate con preservar_status (M7): evita limpiar STATUS/CALLID
                 # y luego volver a regenerar. activar_agente ya hace merge in-place.
@@ -706,6 +727,7 @@ class AgenteProfileUpdateView(UpdateView):
     def get_form_kwargs(self):
         kwargs = super(AgenteProfileUpdateView, self).get_form_kwargs()
         kwargs['grupos_queryset'] = Grupo.objects.all()
+        kwargs['can_manage_voicebot'] = _can_manage_voicebot(self.request.user)
         return kwargs
 
     def get_success_url(self):
