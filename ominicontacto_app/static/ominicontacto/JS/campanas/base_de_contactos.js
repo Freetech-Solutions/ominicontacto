@@ -49,7 +49,7 @@ function checkDatabaseCampaigns() {
                             html += `<li>${c.nombre}</li>`;
                         });
                         html += '</ul>';
-                        $modalTitle.html(`Campañas asociadas a la DB: ${selectText}`);
+                        $modalTitle.html(`${gettext('Campañas asociadas a la DB')}: ${selectText}`);
                         $modalContentDBContactos.html(html);
                         $modalDBContactos.modal('show');
                     }

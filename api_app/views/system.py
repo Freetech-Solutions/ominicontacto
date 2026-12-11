@@ -19,6 +19,7 @@ import os
 import logging
 import redis
 
+from django.utils.translation import gettext as _
 from rest_framework.views import APIView
 from rest_framework.renderers import JSONRenderer
 from rest_framework.response import Response
@@ -77,12 +78,15 @@ class NotifyCallBlocked(APIView):
             campaign_id = request.data.get('campaign_id')
             reason = request.data.get(
                 'reason',
-                'El número no cumple con los patrones de discado configurados'
+                _('El número no cumple con los patrones de discado configurados')
             )
 
             if not agent_id or not phone_number:
                 return Response(
-                    data={'status': 'ERROR', 'message': 'agent_id y phone_number son requeridos'},
+                    data={
+                        'status': 'ERROR',
+                        'message': _('agent_id y phone_number son requeridos')
+                    },
                     status=status.HTTP_400_BAD_REQUEST
                 )
 
@@ -96,7 +100,7 @@ class NotifyCallBlocked(APIView):
             return Response(data={'status': 'OK'})
         except AgenteProfile.DoesNotExist:
             return Response(
-                data={'status': 'ERROR', 'message': 'Agente no encontrado'},
+                data={'status': 'ERROR', 'message': _('Agente no encontrado')},
                 status=status.HTTP_404_NOT_FOUND
             )
         except Exception as e:

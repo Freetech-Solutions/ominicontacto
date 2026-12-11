@@ -26,7 +26,7 @@ from django.db import models, connection
 from django.db.models import Count, Q, Sum
 from django.db.models.functions import TruncDate
 from django.core.exceptions import SuspiciousOperation
-from django.utils.translation import gettext as _
+from django.utils.translation import gettext as _, gettext_lazy
 from django.conf import settings
 from django.forms.models import model_to_dict
 
@@ -988,7 +988,10 @@ class LlamadaResumen(models.Model):
         choices=HANGUP_TRIGGER_CHOICES,
         blank=True,
         null=True,
-        help_text='Indica quién cortó la llamada: AGENT (agente), EXTERNAL (cliente/externo), OTHER (sistema/otro)'  # noqa: E501
+        help_text=gettext_lazy(
+            'Indica quién cortó la llamada: AGENT (agente), EXTERNAL (cliente/externo), '
+            'OTHER (sistema/otro)'
+        )
     )
 
     def __str__(self):

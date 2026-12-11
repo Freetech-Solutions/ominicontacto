@@ -220,7 +220,7 @@ def _parse_yyyy_mm_dd_or_error(date_value, field_name):
         return datetime.strptime(date_value, DATE_FMT).date(), None
     except ValueError:
         return None, Response(
-            {'error': '{} debe tener formato YYYY-MM-DD'.format(field_name)},
+            {'error': _('%(field)s debe tener formato YYYY-MM-DD') % {'field': field_name}},
             status=status.HTTP_400_BAD_REQUEST,
         )
 
@@ -228,13 +228,13 @@ def _parse_yyyy_mm_dd_or_error(date_value, field_name):
 def _validate_range_or_error(date_start, date_end):
     if date_end < date_start:
         return Response(
-            {'error': 'date_end debe ser mayor o igual a date_start'},
+            {'error': _('date_end debe ser mayor o igual a date_start')},
             status=status.HTTP_400_BAD_REQUEST,
         )
     days_count = (date_end - date_start).days + 1
     if days_count > MAX_DAYS_RANGE:
         return Response(
-            {'error': 'El rango no puede superar {} días'.format(MAX_DAYS_RANGE)},
+            {'error': _('El rango no puede superar %(days)s días') % {'days': MAX_DAYS_RANGE}},
             status=status.HTTP_400_BAD_REQUEST,
         )
     return None

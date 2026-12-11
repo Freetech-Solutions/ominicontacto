@@ -40,7 +40,7 @@ along with this program.  If not, see http://www.gnu.org/licenses/.
         {{ titulo }}
         {% if clonando_agente %}
         <a class="btn btn-light btn-sm" href="#" onclick="obtener_campanas_agente({{ clonando_agente.agenteprofile.id }})">
-            Mostrar Campañas
+            {% trans 'Mostrar Campañas' %}
         </a>
         {% endif %}
     </h1>

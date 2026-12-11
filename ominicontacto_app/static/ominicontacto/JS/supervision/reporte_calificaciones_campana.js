@@ -82,10 +82,14 @@ function exportarReporteCSV(sufijoUrl, $csvDescarga, taskId, urlExportacion, $ba
                 }
                 var notification = new Notification(
                     gettext('Exportación completa'), {
-                        body: gettext(
-                            'La exportación a .csv del reporte de ' +
-                            sufijoUrl +
-                            ' ha sido completada exitosamente.')
+                        body: interpolate(
+                            gettext(
+                                'La exportación a .csv del reporte de %(tipo)s ' +
+                                'ha sido completada exitosamente.'
+                            ),
+                            {tipo: sufijoUrl},
+                            true
+                        )
                     });
                 setTimeout(function() {
                     notification.close();

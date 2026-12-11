@@ -46,7 +46,7 @@ along with this program.  If not, see http://www.gnu.org/licenses/.
             <td width="25%">
                     <a href="#" onclick="mostrar_detalle_campana({{ campana.id }})">{{ campana.nombre }}</a>
                     <a href="{% url 'campana_preview_detalle' campana.pk %}">
-                        &nbsp;<span class="icon icon-search" aria-hidden="true" title="ver detalles"></span>
+                        &nbsp;<span class="icon icon-search" aria-hidden="true" title="{% trans 'ver detalles' %}"></span>
                     </a>
             </td>
             <td> {{campana.get_estado_display}}  </td>
@@ -194,7 +194,7 @@ along with this program.  If not, see http://www.gnu.org/licenses/.
             <td width="5%">{{ campana.id }}</td>
             <td width="25%">
                 {{ campana.nombre }}<a href="{% url 'campana_preview_detalle' campana.pk %}">
-                    &nbsp;<span class="icon icon-search" aria-hidden="true" title="ver detalles"></span>
+                    &nbsp;<span class="icon icon-search" aria-hidden="true" title="{% trans 'ver detalles' %}"></span>
                 </a>
             </td>
             <td> {{campana.get_estado_display}} </td>
@@ -239,7 +239,7 @@ along with this program.  If not, see http://www.gnu.org/licenses/.
         <div class="modal-dialog" role="document">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h1 class="modal-title">Usuario desconectado</h1>
+                    <h1 class="modal-title">{% trans 'Usuario desconectado' %}</h1>
                     <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
                 </div>
                 <div class="modal-body">

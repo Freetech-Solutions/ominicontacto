@@ -7232,7 +7232,7 @@ class ReporteCentroContactoAPIView(APIView):
                 campaign_id = int(campaign_id_param)
             except (TypeError, ValueError):
                 return Response(
-                    {'error': 'campaign_id debe ser un entero'},
+                    {'error': _('campaign_id debe ser un entero')},
                     status=status.HTTP_400_BAD_REQUEST
                 )
         else:
@@ -7281,7 +7281,7 @@ class GetOmnichannelShareDataView(APIView):
                 campaign_id = int(campaign_id_param)
             except (TypeError, ValueError):
                 return Response(
-                    {'error': 'campaign_id debe ser un entero'},
+                    {'error': _('campaign_id debe ser un entero')},
                     status=status.HTTP_400_BAD_REQUEST
                 )
         else:

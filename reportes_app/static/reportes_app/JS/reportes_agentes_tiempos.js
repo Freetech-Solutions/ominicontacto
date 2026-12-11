@@ -104,7 +104,7 @@ $(function() {
                 var rep_table = $('#reporteFechaModalTable').DataTable({
                     buttons: [{
                         extend: 'csv',
-                        text: 'Exportar reporte de tiempos detallado (CSV)',
+                        text: gettext('Exportar reporte de tiempos detallado (CSV)'),
                         className: 'btn btn-outline-primary'
                     }],
                     searching: false,

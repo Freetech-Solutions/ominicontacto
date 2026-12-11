@@ -25,10 +25,6 @@ function initTransferenciasModalBusquedaGrabacion() {
     var $alert = $('#transferencias-llamada-alert');
     var metaEl = document.getElementById('transferencias-llamada-meta');
 
-    function gettextMsg(key, fallback) {
-        return (typeof gettext !== 'undefined' ? gettext(key) : fallback);
-    }
-
     function resetModalBody() {
         $tbody.empty();
         $loading.removeClass('d-none');
@@ -60,7 +56,7 @@ function initTransferenciasModalBusquedaGrabacion() {
         if (metaEl) {
             metaEl.textContent = '';
             var strong = document.createElement('strong');
-            strong.textContent = gettextMsg('ID llamada', 'ID llamada') + ': ';
+            strong.textContent = (typeof gettext !== 'undefined' ? gettext('ID llamada') : 'ID llamada') + ': ';
             metaEl.appendChild(strong);
             metaEl.appendChild(document.createTextNode(callId));
             if (recUrl) {
@@ -69,7 +65,7 @@ function initTransferenciasModalBusquedaGrabacion() {
                 a.href = recUrl;
                 a.target = '_blank';
                 a.rel = 'noopener noreferrer';
-                a.textContent = gettextMsg('Grabación', 'Grabación');
+                a.textContent = typeof gettext !== 'undefined' ? gettext('Grabación') : 'Grabación';
                 metaEl.appendChild(a);
             }
         }
@@ -95,7 +91,7 @@ function initTransferenciasModalBusquedaGrabacion() {
                     }
                     if (!response.ok) {
                         var errText = (data && data.error) ? data.error : response.statusText;
-                        throw new Error(errText || gettextMsg('Error al cargar transferencias.', 'Error al cargar transferencias.'));
+                        throw new Error(errText || (typeof gettext !== 'undefined' ? gettext('Error al cargar transferencias.') : 'Error al cargar transferencias.'));
                     }
                     return data || {};
                 });
@@ -148,7 +144,7 @@ function initTransferenciasModalBusquedaGrabacion() {
                 $tableWrap.removeClass('d-none');
             })
             .catch(function (err) {
-                showError(err.message || gettextMsg('Error al cargar transferencias.', 'Error al cargar transferencias.'));
+                showError(err.message || (typeof gettext !== 'undefined' ? gettext('Error al cargar transferencias.') : 'Error al cargar transferencias.'));
             });
     });
 

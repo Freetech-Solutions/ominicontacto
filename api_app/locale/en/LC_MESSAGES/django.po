@@ -2854,3 +2854,214 @@ msgstr "Wombat dialer supervision statistics"
 #: api_app/views/reports_centro_contacto.py:7916
 msgid "task_id inválido"
 msgstr "Invalid task_id"
+
+#: api_app/views/reports_agent_activity_v2.py:223
+#, python-format
+msgid "%(field)s debe tener formato YYYY-MM-DD"
+msgstr "%(field)s must have YYYY-MM-DD format"
+
+#: api_app/views/transfer.py:1431
+msgid "Agente destino no encontrado"
+msgstr "Target agent not found"
+
+#: api_app/views/system.py:103
+#: api_app/views/transfer.py:1091
+#: api_app/views/transfer.py:1279
+#: api_app/views/transfer.py:941
+msgid "Agente no encontrado"
+msgstr "Agent not found"
+
+#: api_app/views/transfer.py:1032
+#: api_app/views/transfer.py:1143
+#: api_app/views/transfer.py:1345
+#: api_app/views/transfer.py:1460
+#: api_app/views/transfer.py:1527
+#: api_app/views/transfer.py:1594
+#: api_app/views/transfer.py:462
+#: api_app/views/transfer.py:533
+#: api_app/views/transfer.py:701
+#: api_app/views/transfer.py:849
+msgid "Comando recibido"
+msgstr "Command received"
+
+#: api_app/serializers/ivr.py:200
+msgid "Debe escoger un audio como archivo externo"
+msgstr "You must choose an external audio file"
+
+#: api_app/serializers/ivr.py:191
+msgid "Debe escoger un audio interno del sistema"
+msgstr "You must choose an internal system audio"
+
+#: api_app/views/transfer.py:1403
+msgid "Debe proporcionar endpoint o target_agent_id"
+msgstr "You must provide endpoint or target_agent_id"
+
+msgid "El agente no está en llamada"
+msgstr "Agent is not on a call"
+
+#: api_app/views/transfer.py:180
+msgid "El agente no tiene llamada activa"
+msgstr "Agent has no active call"
+
+#: api_app/views/transfer.py:249
+msgid "El agente no tiene permiso para transferir a números externos"
+msgstr "Agent does not have permission to transfer to external numbers"
+
+#: api_app/serializers/ivr.py:205
+msgid "El archivo no tiene extension .wav"
+msgstr "The file does not have a .wav extension"
+
+#: api_app/views/transfer.py:275
+msgid "El número está en la lista Robinson (blacklist) y no puede ser llamado"
+msgstr "The number is on the Robinson list (blacklist) and cannot be called"
+
+#: api_app/views/system.py:81
+msgid "El número no cumple con los patrones de discado configurados"
+msgstr "The number does not match the configured dialing patterns"
+
+#: api_app/views/reports_agent_activity_v2.py:237
+#: api_app/views/reports_agent_kpis_v2.py:219
+#, python-format
+msgid "El rango no puede superar %(days)s días"
+msgstr "The range cannot exceed %(days)s days"
+
+#: api_app/serializers/ivr.py:48
+msgid "El valor del DTMF debe tener como máximo 5 dígitos(0-9)o un caracter (#, -, *)"
+msgstr "The DTMF value must have at most 5 digits (0-9) or a character (#, -, *)"
+
+#: api_app/views/transfer.py:1270
+#: api_app/views/transfer.py:917
+msgid "Falta parámetro obligatorio: agent_id"
+msgstr "Missing required parameter: agent_id"
+
+#: api_app/views/transfer.py:1082
+msgid "Faltan parámetros obligatorios: agent_id, call_id"
+msgstr "Missing required parameters: agent_id, call_id"
+
+#: api_app/views/transfer.py:208
+msgid "Faltan parámetros: endpoint"
+msgstr "Missing parameters: endpoint"
+
+#: api_app/views/transfer.py:438
+msgid "Faltan parámetros: target_agent_id"
+msgstr "Missing parameters: target_agent_id"
+
+#: api_app/views/transfer.py:577
+msgid "Faltan parámetros: target_campaign_id"
+msgstr "Missing parameters: target_campaign_id"
+
+#: api_app/serializers/ivr.py:214
+msgid "Hay DTMF's repetidos en las opciones de destino del IVR"
+msgstr "There are duplicate DTMFs in the IVR destination options"
+
+#: api_app/views/transfer.py:1105
+#: api_app/views/transfer.py:1120
+#: api_app/views/transfer.py:963
+msgid "La llamada voicebot no está activa"
+msgstr "The voicebot call is not active"
+
+#: api_app/views/transfer.py:99
+msgid "Ningún ACD suscripto al canal de comandos"
+msgstr "No ACD subscribed to the command channel"
+
+#: api_app/views/transfer.py:671
+#, python-format
+msgid "No hay agentes READY disponibles en la campaña %(campaign_id)s"
+msgstr "No READY agents available in campaign %(campaign_id)s"
+
+msgid "No hay llamada activa gestionada por el ACD"
+msgstr "There is no active call managed by the ACD"
+
+#: api_app/views/transfer.py:1410
+msgid "No puede especificar endpoint y target_agent_id simultáneamente"
+msgstr "Cannot specify endpoint and target_agent_id simultaneously"
+
+#: api_app/serializers/ivr.py:195
+msgid "No puedes tener un audio externo con la opcion de audio interno"
+msgstr "You cannot have an external audio with the internal audio option"
+
+#: api_app/views/transfer.py:263
+msgid "No se pudo verificar lista Robinson (blacklist)"
+msgstr "Could not verify Robinson list (blacklist)"
+
+msgid "Todos"
+msgstr "All"
+
+msgid "Todos los agentes"
+msgstr "All agents"
+
+#: api_app/views/reports_agent_kpis_v2.py:237
+msgid "agent_id debe ser un entero"
+msgstr "agent_id must be an integer"
+
+#: api_app/views/system.py:88
+msgid "agent_id y phone_number son requeridos"
+msgstr "agent_id and phone_number are required"
+
+#: api_app/views/press_one_tts.py:101
+msgid "audio requerido"
+msgstr "audio is required"
+
+#: api_app/views/transfer.py:187
+msgid "call_id no pertenece a la llamada activa del agente"
+msgstr "call_id does not belong to the agent's active call"
+
+#: api_app/views/reports.py:144
+#: api_app/views/reports_centro_contacto.py:7235
+#: api_app/views/reports_centro_contacto.py:7284
+msgid "campaign_id debe ser un entero"
+msgstr "campaign_id must be an integer"
+
+#: api_app/views/reports.py:137
+msgid "campaign_id es obligatorio"
+msgstr "campaign_id is required"
+
+#: api_app/views/transfer.py:657
+msgid "campaign_id es requerido."
+msgstr "campaign_id is required."
+
+#: api_app/views/press_one_tts.py:50
+msgid "campo o texto requerido"
+msgstr "field or text is required"
+
+#: api_app/views/transfer.py:824
+msgid "channel_id requiere call_id de la llamada activa del agente"
+msgstr "channel_id requires the call_id of the agent's active call"
+
+#: api_app/views/press_one_tts.py:55
+msgid "contacto_id requerido"
+msgstr "contacto_id is required"
+
+#: api_app/views/reports_agent_activity_v2.py:231
+#: api_app/views/reports_agent_kpis_v2.py:213
+msgid "date_end debe ser mayor o igual a date_start"
+msgstr "date_end must be greater than or equal to date_start"
+
+#: api_app/views/reports_agent_kpis_v2.py:208
+msgid "date_end debe tener formato YYYY-MM-DD"
+msgstr "date_end must have YYYY-MM-DD format"
+
+#: api_app/views/reports_agent_kpis_v2.py:201
+msgid "date_start debe tener formato YYYY-MM-DD"
+msgstr "date_start must have YYYY-MM-DD format"
+
+#: api_app/views/reports_agent_kpis_v2.py:194
+msgid "date_start y date_end son obligatorios (formato YYYY-MM-DD)"
+msgstr "date_start and date_end are required (YYYY-MM-DD format)"
+
+#: api_app/views/reports.py:165
+msgid "end_date debe tener formato YYYY-MM-DD"
+msgstr "end_date must have YYYY-MM-DD format"
+
+#: api_app/views/transfer.py:214
+msgid "endpoint inválido"
+msgstr "Invalid endpoint"
+
+#: api_app/views/reports.py:157
+msgid "start_date debe tener formato YYYY-MM-DD"
+msgstr "start_date must have YYYY-MM-DD format"
+
+#: api_app/views/transfer.py:927
+#, python-format
+msgid "whisper debe ser uno de: %(modes)s"
+msgstr "whisper must be one of: %(modes)s"

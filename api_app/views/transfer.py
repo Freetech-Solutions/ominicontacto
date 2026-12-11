@@ -23,6 +23,7 @@ import logging
 import re
 import json
 from django.utils import timezone
+from django.utils.translation import gettext as _
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
@@ -95,7 +96,7 @@ def _publish_acd_command(r_client, channel, payload):
         )
         return 0, Response(
             {
-                "error": "Ningún ACD suscripto al canal de comandos",
+                "error": _("Ningún ACD suscripto al canal de comandos"),
                 "channel": channel,
                 "subscribers": 0,
                 "node_id": NODE_ID,
@@ -159,7 +160,7 @@ def _get_session_agente_or_response(request):
         agente = None
     if not agente:
         return None, Response(
-            {"error": "Usuario sin perfil de agente"},
+            {"error": _("Usuario sin perfil de agente")},
             status=status.HTTP_403_FORBIDDEN,
         )
     return agente, None
@@ -176,14 +177,14 @@ def _resolve_owned_call_id(r_client, agente, call_id_from_request=None):
     active_call_id = _normalize_redis_str(r_client.hget(agent_key, "CALLID"))
     if not active_call_id:
         return None, Response(
-            {"error": "El agente no tiene llamada activa"},
+            {"error": _("El agente no tiene llamada activa")},
             status=status.HTTP_400_BAD_REQUEST,
         )
 
     requested = _normalize_id(call_id_from_request) if call_id_from_request else ""
     if requested and requested != _normalize_id(active_call_id):
         return None, Response(
-            {"error": "call_id no pertenece a la llamada activa del agente"},
+            {"error": _("call_id no pertenece a la llamada activa del agente")},
             status=status.HTTP_403_FORBIDDEN,
         )
     return active_call_id, None
@@ -204,13 +205,13 @@ def _validate_transfer_endpoint_or_response(endpoint):
     """
     if endpoint is None:
         return None, Response(
-            {"error": "Faltan parámetros: endpoint"},
+            {"error": _("Faltan parámetros: endpoint")},
             status=status.HTTP_400_BAD_REQUEST,
         )
     value = str(endpoint).strip()
     if not value or not _ENDPOINT_PHONE_RE.match(value):
         return None, Response(
-            {"error": "endpoint inválido"},
+            {"error": _("endpoint inválido")},
             status=status.HTTP_400_BAD_REQUEST,
         )
     return value, None
@@ -245,7 +246,7 @@ def _authorize_external_transfer_or_response(r_client, agente, phone_number):
             phone_number,
         )
         return Response(
-            {"error": "El agente no tiene permiso para transferir a números externos"},
+            {"error": _("El agente no tiene permiso para transferir a números externos")},
             status=status.HTTP_403_FORBIDDEN,
         )
 
@@ -259,7 +260,7 @@ def _authorize_external_transfer_or_response(r_client, agente, phone_number):
             exc,
         )
         return Response(
-            {"error": "No se pudo verificar lista Robinson (blacklist)"},
+            {"error": _("No se pudo verificar lista Robinson (blacklist)")},
             status=status.HTTP_503_SERVICE_UNAVAILABLE,
         )
 
@@ -270,7 +271,11 @@ def _authorize_external_transfer_or_response(r_client, agente, phone_number):
             phone_number,
         )
         return Response(
-            {"error": "El número está en la lista Robinson (blacklist) y no puede ser llamado"},
+            {
+                "error": _(
+                    "El número está en la lista Robinson (blacklist) y no puede ser llamado"
+                )
+            },
             status=status.HTTP_403_FORBIDDEN,
         )
     return None
@@ -413,7 +418,7 @@ class TransferBlindAgentView(APIView):
         r_client = _get_redis_client()
         if not r_client:
             return Response(
-                {"error": "Redis no inicializado"},
+                {"error": _("Redis no inicializado")},
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR
             )
 
@@ -430,7 +435,7 @@ class TransferBlindAgentView(APIView):
             target_agent_id = data.get("target_agent_id")
             if not target_agent_id:
                 return Response(
-                    {"error": "Faltan parámetros: target_agent_id"},
+                    {"error": _("Faltan parámetros: target_agent_id")},
                     status=status.HTTP_400_BAD_REQUEST
                 )
 
@@ -454,7 +459,7 @@ class TransferBlindAgentView(APIView):
 
             return Response({
                 "status": "queued",
-                "message": "Comando recibido",
+                "message": _("Comando recibido"),
                 "subscribers": subscribers,
                 "channel": channel,
                 "node_id": NODE_ID
@@ -483,7 +488,7 @@ class TransferBlindEndpointView(APIView):
         r_client = _get_redis_client()
         if not r_client:
             return Response(
-                {"error": "Redis no inicializado"},
+                {"error": _("Redis no inicializado")},
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR
             )
 
@@ -525,7 +530,7 @@ class TransferBlindEndpointView(APIView):
 
             return Response({
                 "status": "queued",
-                "message": "Comando recibido",
+                "message": _("Comando recibido"),
                 "subscribers": subscribers,
                 "channel": channel,
                 "node_id": NODE_ID
@@ -552,7 +557,7 @@ class TransferBlindCampaignView(APIView):
         r_client = _get_redis_client()
         if not r_client:
             return Response(
-                {"error": "Redis no inicializado"},
+                {"error": _("Redis no inicializado")},
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR
             )
 
@@ -569,7 +574,7 @@ class TransferBlindCampaignView(APIView):
             target_camp = data.get("target_campaign_id")
             if not target_camp:
                 return Response(
-                    {"error": "Faltan parámetros: target_campaign_id"},
+                    {"error": _("Faltan parámetros: target_campaign_id")},
                     status=status.HTTP_400_BAD_REQUEST
                 )
 
@@ -630,7 +635,7 @@ class TransferBlindCampaignAgentView(APIView):
         r_client = _get_redis_client()
         if not r_client:
             return Response(
-                {"error": "Redis no inicializado"},
+                {"error": _("Redis no inicializado")},
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR
             )
 
@@ -649,7 +654,7 @@ class TransferBlindCampaignAgentView(APIView):
 
             if not campaign_id:
                 return Response(
-                    {"error": "campaign_id es requerido."},
+                    {"error": _("campaign_id es requerido.")},
                     status=status.HTTP_400_BAD_REQUEST
                 )
 
@@ -663,7 +668,9 @@ class TransferBlindCampaignAgentView(APIView):
             if not target_agent_id:
                 return Response(
                     {
-                        "error": f"No hay agentes READY disponibles en la campaña {campaign_id}",
+                        "error": _(
+                            "No hay agentes READY disponibles en la campaña %(campaign_id)s"
+                        ) % {"campaign_id": campaign_id},
                         "campaign_id": campaign_id
                     },
                     status=status.HTTP_404_NOT_FOUND
@@ -691,7 +698,7 @@ class TransferBlindCampaignAgentView(APIView):
 
             return Response({
                 "status": "queued",
-                "message": "Comando recibido",
+                "message": _("Comando recibido"),
                 "subscribers": subscribers,
                 "channel": channel,
                 "node_id": NODE_ID,
@@ -720,7 +727,7 @@ class Transfer3WayView(APIView):
         r_client = _get_redis_client()
         if not r_client:
             return Response(
-                {"error": "Redis no inicializado"},
+                {"error": _("Redis no inicializado")},
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR
             )
 
@@ -792,7 +799,7 @@ class HangupLegView(APIView):
         r_client = _get_redis_client()
         if not r_client:
             return Response(
-                {"error": "Redis no inicializado"},
+                {"error": _("Redis no inicializado")},
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR
             )
 
@@ -814,7 +821,7 @@ class HangupLegView(APIView):
             if data.get("channel_id") and not requested_call_id:
                 return Response(
                     {
-                        "error": (
+                        "error": _(
                             "channel_id requiere call_id de la llamada activa del agente"
                         )
                     },
@@ -839,7 +846,7 @@ class HangupLegView(APIView):
 
             return Response({
                 "status": "queued",
-                "message": "Comando recibido",
+                "message": _("Comando recibido"),
                 "subscribers": subscribers,
                 "channel": channel,
                 "node_id": NODE_ID,
@@ -888,7 +895,7 @@ class SpyChannelView(APIView):
         r_client = _get_redis_client()
         if not r_client:
             return Response(
-                {"error": "Redis no inicializado"},
+                {"error": _("Redis no inicializado")},
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR
             )
 
@@ -907,7 +914,7 @@ class SpyChannelView(APIView):
 
             if not agent_id:
                 return Response(
-                    {"error": "Falta parámetro obligatorio: agent_id"},
+                    {"error": _("Falta parámetro obligatorio: agent_id")},
                     status=status.HTTP_400_BAD_REQUEST
                 )
 
@@ -917,7 +924,9 @@ class SpyChannelView(APIView):
             if whisper_str not in valid_whisper_modes:
                 return Response(
                     {
-                        "error": f"whisper debe ser uno de: {', '.join(valid_whisper_modes)}",
+                        "error": _(
+                            "whisper debe ser uno de: %(modes)s"
+                        ) % {"modes": ", ".join(valid_whisper_modes)},
                         "received": whisper
                     },
                     status=status.HTTP_400_BAD_REQUEST
@@ -929,7 +938,7 @@ class SpyChannelView(APIView):
                 agente_profile = AgenteProfile.objects.get(id=int(agent_id_normalized))
             except (AgenteProfile.DoesNotExist, ValueError, TypeError):
                 return Response(
-                    {"error": "Agente no encontrado"},
+                    {"error": _("Agente no encontrado")},
                     status=status.HTTP_404_NOT_FOUND
                 )
             if not supervisor_puede_actuar_sobre_agente(request.user, agente_profile):
@@ -951,7 +960,7 @@ class SpyChannelView(APIView):
                 )
                 if not voicebot_call:
                     return Response(
-                        {"error": "La llamada voicebot no está activa"},
+                        {"error": _("La llamada voicebot no está activa")},
                         status=status.HTTP_400_BAD_REQUEST
                     )
                 call_id = voicebot_call.get('call_id')
@@ -963,7 +972,7 @@ class SpyChannelView(APIView):
                 agent_data = r_client.hgetall(agent_key)
                 if not agent_data:
                     return Response(
-                        {"error": "El agente no está en llamada"},
+                        {"error": _("El agente no está en llamada")},
                         status=status.HTTP_400_BAD_REQUEST
                     )
 
@@ -985,17 +994,17 @@ class SpyChannelView(APIView):
 
             if not call_id:
                 return Response(
-                    {"error": "El agente no está en llamada"},
+                    {"error": _("El agente no está en llamada")},
                     status=status.HTTP_400_BAD_REQUEST
                 )
             if not node_id:
                 return Response(
-                    {"error": "No hay llamada activa gestionada por el ACD"},
+                    {"error": _("No hay llamada activa gestionada por el ACD")},
                     status=status.HTTP_400_BAD_REQUEST
                 )
             if status_val and status_val.upper() != "ONCALL":
                 return Response(
-                    {"error": "El agente no está en llamada"},
+                    {"error": _("El agente no está en llamada")},
                     status=status.HTTP_400_BAD_REQUEST
                 )
 
@@ -1020,7 +1029,7 @@ class SpyChannelView(APIView):
 
             return Response({
                 "status": "queued",
-                "message": "Comando recibido",
+                "message": _("Comando recibido"),
                 "subscribers": subscribers,
                 "channel": channel,
                 "node_id": node_id,
@@ -1052,7 +1061,7 @@ class VoicebotHangupView(APIView):
         r_client = _get_redis_client()
         if not r_client:
             return Response(
-                {"error": "Redis no inicializado"},
+                {"error": _("Redis no inicializado")},
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR
             )
 
@@ -1070,7 +1079,7 @@ class VoicebotHangupView(APIView):
 
             if not agent_id or not call_id:
                 return Response(
-                    {"error": "Faltan parámetros obligatorios: agent_id, call_id"},
+                    {"error": _("Faltan parámetros obligatorios: agent_id, call_id")},
                     status=status.HTTP_400_BAD_REQUEST
                 )
 
@@ -1079,7 +1088,7 @@ class VoicebotHangupView(APIView):
                 agente_profile = AgenteProfile.objects.get(id=int(agent_id_normalized))
             except (AgenteProfile.DoesNotExist, ValueError, TypeError):
                 return Response(
-                    {"error": "Agente no encontrado"},
+                    {"error": _("Agente no encontrado")},
                     status=status.HTTP_404_NOT_FOUND
                 )
             if not supervisor_puede_actuar_sobre_agente(request.user, agente_profile):
@@ -1093,7 +1102,7 @@ class VoicebotHangupView(APIView):
             )
             if not voicebot_call:
                 return Response(
-                    {"error": "La llamada voicebot no está activa"},
+                    {"error": _("La llamada voicebot no está activa")},
                     status=status.HTTP_400_BAD_REQUEST
                 )
 
@@ -1103,12 +1112,12 @@ class VoicebotHangupView(APIView):
 
             if not resolved_call_id or not node_id:
                 return Response(
-                    {"error": "No hay llamada activa gestionada por el ACD"},
+                    {"error": _("No hay llamada activa gestionada por el ACD")},
                     status=status.HTTP_400_BAD_REQUEST
                 )
             if status_val and status_val.upper() != "ONCALL":
                 return Response(
-                    {"error": "La llamada voicebot no está activa"},
+                    {"error": _("La llamada voicebot no está activa")},
                     status=status.HTTP_400_BAD_REQUEST
                 )
 
@@ -1131,7 +1140,7 @@ class VoicebotHangupView(APIView):
 
             return Response({
                 "status": "queued",
-                "message": "Comando recibido",
+                "message": _("Comando recibido"),
                 "subscribers": subscribers,
                 "channel": channel,
                 "node_id": node_id,
@@ -1163,7 +1172,7 @@ class HoldCallView(APIView):
         r_client = _get_redis_client()
         if not r_client:
             return Response(
-                {"error": "Redis no inicializado"},
+                {"error": _("Redis no inicializado")},
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR
             )
 
@@ -1241,7 +1250,7 @@ class ThreeWayConfView(APIView):
         r_client = _get_redis_client()
         if not r_client:
             return Response(
-                {"error": "Redis no inicializado"},
+                {"error": _("Redis no inicializado")},
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR
             )
 
@@ -1258,7 +1267,7 @@ class ThreeWayConfView(APIView):
 
             if not agent_id:
                 return Response(
-                    {"error": "Falta parámetro obligatorio: agent_id"},
+                    {"error": _("Falta parámetro obligatorio: agent_id")},
                     status=status.HTTP_400_BAD_REQUEST
                 )
 
@@ -1267,7 +1276,7 @@ class ThreeWayConfView(APIView):
                 agente_profile = AgenteProfile.objects.get(id=int(agent_id_normalized))
             except (AgenteProfile.DoesNotExist, ValueError, TypeError):
                 return Response(
-                    {"error": "Agente no encontrado"},
+                    {"error": _("Agente no encontrado")},
                     status=status.HTTP_404_NOT_FOUND
                 )
             if not supervisor_puede_actuar_sobre_agente(request.user, agente_profile):
@@ -1282,7 +1291,7 @@ class ThreeWayConfView(APIView):
             agent_data = r_client.hgetall(agent_key)
             if not agent_data:
                 return Response(
-                    {"error": "El agente no está en llamada"},
+                    {"error": _("El agente no está en llamada")},
                     status=status.HTTP_400_BAD_REQUEST
                 )
 
@@ -1303,17 +1312,17 @@ class ThreeWayConfView(APIView):
 
             if not call_id:
                 return Response(
-                    {"error": "El agente no está en llamada"},
+                    {"error": _("El agente no está en llamada")},
                     status=status.HTTP_400_BAD_REQUEST
                 )
             if not node_id:
                 return Response(
-                    {"error": "No hay llamada activa gestionada por el ACD"},
+                    {"error": _("No hay llamada activa gestionada por el ACD")},
                     status=status.HTTP_400_BAD_REQUEST
                 )
             if status_val and status_val.upper() != "ONCALL":
                 return Response(
-                    {"error": "El agente no está en llamada"},
+                    {"error": _("El agente no está en llamada")},
                     status=status.HTTP_400_BAD_REQUEST
                 )
 
@@ -1333,7 +1342,7 @@ class ThreeWayConfView(APIView):
 
             return Response({
                 "status": "queued",
-                "message": "Comando recibido",
+                "message": _("Comando recibido"),
                 "subscribers": subscribers,
                 "channel": channel,
                 "node_id": node_id,
@@ -1372,7 +1381,7 @@ class TransferConsultStartView(APIView):
         r_client = _get_redis_client()
         if not r_client:
             return Response(
-                {"error": "Redis no inicializado"},
+                {"error": _("Redis no inicializado")},
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR
             )
 
@@ -1391,13 +1400,17 @@ class TransferConsultStartView(APIView):
 
             if not endpoint_raw and not target_agent_id:
                 return Response(
-                    {"error": "Debe proporcionar endpoint o target_agent_id"},
+                    {"error": _("Debe proporcionar endpoint o target_agent_id")},
                     status=status.HTTP_400_BAD_REQUEST
                 )
 
             if endpoint_raw and target_agent_id:
                 return Response(
-                    {"error": "No puede especificar endpoint y target_agent_id simultáneamente"},
+                    {
+                        "error": _(
+                            "No puede especificar endpoint y target_agent_id simultáneamente"
+                        )
+                    },
                     status=status.HTTP_400_BAD_REQUEST
                 )
 
@@ -1415,7 +1428,7 @@ class TransferConsultStartView(APIView):
                     AgenteProfile.objects.get(id=int(target_agent_id))
                 except (AgenteProfile.DoesNotExist, ValueError, TypeError):
                     return Response(
-                        {"error": "Agente destino no encontrado"},
+                        {"error": _("Agente destino no encontrado")},
                         status=status.HTTP_404_NOT_FOUND
                     )
 
@@ -1444,7 +1457,7 @@ class TransferConsultStartView(APIView):
 
             return Response({
                 "status": "queued",
-                "message": "Comando recibido",
+                "message": _("Comando recibido"),
                 "subscribers": subscribers,
                 "channel": channel,
                 "node_id": NODE_ID
@@ -1478,7 +1491,7 @@ class TransferConsultCompleteView(APIView):
         r_client = _get_redis_client()
         if not r_client:
             return Response(
-                {"error": "Redis no inicializado"},
+                {"error": _("Redis no inicializado")},
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR
             )
 
@@ -1511,7 +1524,7 @@ class TransferConsultCompleteView(APIView):
 
             return Response({
                 "status": "queued",
-                "message": "Comando recibido",
+                "message": _("Comando recibido"),
                 "subscribers": subscribers,
                 "channel": channel,
                 "node_id": NODE_ID
@@ -1545,7 +1558,7 @@ class TransferConsultCancelView(APIView):
         r_client = _get_redis_client()
         if not r_client:
             return Response(
-                {"error": "Redis no inicializado"},
+                {"error": _("Redis no inicializado")},
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR
             )
 
@@ -1578,7 +1591,7 @@ class TransferConsultCancelView(APIView):
 
             return Response({
                 "status": "queued",
-                "message": "Comando recibido",
+                "message": _("Comando recibido"),
                 "subscribers": subscribers,
                 "channel": channel,
                 "node_id": NODE_ID

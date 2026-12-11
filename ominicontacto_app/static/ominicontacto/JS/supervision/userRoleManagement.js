@@ -324,10 +324,10 @@ var templates = {
     role_submenu: 
     '<a class="btn btn-secondary dropdown-toggle" href="#" role="button" id="dropdownRole{{ role_id }}" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"></a>' +
     '  <div class="dropdown-menu" aria-labelledby="dropdownRole{{ role_id }}">' +
-    '    <a class="dropdown-item" href="javascript:" onclick="saveRole({{ role_id }})">Guardar</a>' +
-    '    <a class="dropdown-item" href="javascript:" onclick="mimicRolePermissionsForm({{ role_id }})">Imitar permisos de..</a>' +
-    '    <a class="dropdown-item" href="javascript:" onclick="addRolePermissionsForm({{ role_id }})">Aplicar permisos de..</a>' +
-    '    <a class="dropdown-item" href="javascript:" onclick="deleteRoleForm({{ role_id }})">Eliminar</a>' +
+    '    <a class="dropdown-item" href="javascript:" onclick="saveRole({{ role_id }})">' + gettext('Guardar') + '</a>' +
+    '    <a class="dropdown-item" href="javascript:" onclick="mimicRolePermissionsForm({{ role_id }})">' + gettext('Imitar permisos de..') + '</a>' +
+    '    <a class="dropdown-item" href="javascript:" onclick="addRolePermissionsForm({{ role_id }})">' + gettext('Aplicar permisos de..') + '</a>' +
+    '    <a class="dropdown-item" href="javascript:" onclick="deleteRoleForm({{ role_id }})">' + gettext('Eliminar') + '</a>' +
     '  </div>',
 
     permission_checkbox:'<tr><td>'+

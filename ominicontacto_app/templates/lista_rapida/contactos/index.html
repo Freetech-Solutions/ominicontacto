@@ -35,7 +35,7 @@ along with this program.  If not, see http://www.gnu.org/licenses/.
     <!-- Header (filter and title) -->
     <div class="d-flex justify-content-end form-row">
         <div class="col-md-9">
-            <h1>Lista rápida: {{ lista_rapida.nombre }}</h1>
+            <h1>{% trans 'Lista rápida' %}: {{ lista_rapida.nombre }}</h1>
         </div>
         <div class="col-md-3">
             <form method="GET" action="{% url 'contactos_lista_rapida' pk_lista_rapida=lista_rapida.pk %}" class="filter-flex">

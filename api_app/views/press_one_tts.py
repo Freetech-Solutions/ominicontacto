@@ -9,6 +9,7 @@ from __future__ import unicode_literals
 
 import logging
 
+from django.utils.translation import gettext as _
 from rest_framework import status
 from rest_framework.renderers import JSONRenderer
 from rest_framework.response import Response
@@ -46,12 +47,12 @@ class PressOneTtsView(APIView):
 
         if not campo and texto is None:
             return Response(
-                {'status': 'ERROR', 'message': 'campo o texto requerido'},
+                {'status': 'ERROR', 'message': _('campo o texto requerido')},
                 status=status.HTTP_400_BAD_REQUEST,
             )
         if texto is None and not contacto_id:
             return Response(
-                {'status': 'ERROR', 'message': 'contacto_id requerido'},
+                {'status': 'ERROR', 'message': _('contacto_id requerido')},
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
@@ -97,7 +98,7 @@ class PressOneTtsCleanupView(APIView):
         audio = (request.data or {}).get('audio')
         if not audio:
             return Response(
-                {'status': 'ERROR', 'message': 'audio requerido'},
+                {'status': 'ERROR', 'message': _('audio requerido')},
                 status=status.HTTP_400_BAD_REQUEST,
             )
         try:

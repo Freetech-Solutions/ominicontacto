@@ -17,6 +17,7 @@
 # along with this program.  If not, see http://www.gnu.org/licenses/.
 #
 import re
+from django.utils.translation import gettext as _
 from rest_framework import serializers
 from django.contrib.contenttypes.models import ContentType
 from ominicontacto_app.models import ArchivoDeAudio
@@ -44,8 +45,10 @@ class DestinationOptionCreateSerializer(serializers.Serializer):
         compiled_regex = re.compile(self.DMFT_REGEX)
         if compiled_regex.match(dtmf) is None:
             raise serializers.ValidationError({
-                'dtmf({0})'.format(dtmf): 'El valor del DTMF debe tener como máximo 5 dígitos(0-9)'
-                                          'o un caracter (#, -, *)'
+                'dtmf({0})'.format(dtmf): _(
+                    'El valor del DTMF debe tener como máximo 5 dígitos(0-9)'
+                    'o un caracter (#, -, *)'
+                )
             })
 
     def validate(self, data):
@@ -185,21 +188,21 @@ class IVRCreateSerializer(serializers.ModelSerializer):
         if tipoAudio == self.AUDIO_OML:
             if audio is None:
                 raise serializers.ValidationError({
-                    field: 'Debe escoger un audio interno del sistema'
+                    field: _('Debe escoger un audio interno del sistema')
                 })
             elif audioExt is not None:
                 raise serializers.ValidationError({
-                    field: 'No puedes tener un audio externo con la opcion de audio interno'
+                    field: _('No puedes tener un audio externo con la opcion de audio interno')
                 })
         elif tipoAudio == self.AUDIO_EXTERNO:
             if audioExt is None:
                 raise serializers.ValidationError({
-                    field: 'Debe escoger un audio como archivo externo'
+                    field: _('Debe escoger un audio como archivo externo')
                 })
             elif audioExt is not None and not audioExt.name.endswith('.wav'):
                 # valida extension .wav
                 raise serializers.ValidationError({
-                    field: 'El archivo no tiene extension .wav'
+                    field: _('El archivo no tiene extension .wav')
                 })
 
     def _validar_dtmf_repetidos(self, destination_options):
@@ -208,7 +211,7 @@ class IVRCreateSerializer(serializers.ModelSerializer):
             dtmf = opcion['dtmf'] if 'dtmf' in opcion.keys() else None
             if dtmf in dtmfs:
                 raise serializers.ValidationError(
-                    "Hay DTMF's repetidos en las opciones de destino del IVR"
+                    _("Hay DTMF's repetidos en las opciones de destino del IVR")
                 )
             dtmfs.append(dtmf)
 

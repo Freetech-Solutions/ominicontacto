@@ -163,7 +163,7 @@ class PauseUpdate(APIView, SincronizarPausaMixin):
             return Response(
                 data={
                     'status': 'ERROR',
-                    'message': 'No existe la pausa'
+                    'message': _('No existe la pausa')
                 }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
         except ValidationError as ve:
             return Response(
@@ -213,7 +213,7 @@ class PauseDelete(APIView, SincronizarPausaMixin):
             return Response(
                 data={
                     'status': 'ERROR',
-                    'message': 'No existe la pausa'
+                    'message': _('No existe la pausa')
                 }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
         except Exception:
             data['status'] = 'ERROR'
@@ -248,7 +248,7 @@ class PauseReactivate(APIView, SincronizarPausaMixin):
             return Response(
                 data={
                     'status': 'ERROR',
-                    'message': 'No existe la pausa'
+                    'message': _('No existe la pausa')
                 }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
         except Exception:
             data['status'] = 'ERROR'
@@ -277,7 +277,7 @@ class PauseDetail(APIView):
             return Response(
                 data={
                     'status': 'ERROR',
-                    'message': 'No existe la pausa'
+                    'message': _('No existe la pausa')
                 }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
         except Exception:
             data['status'] = 'ERROR'

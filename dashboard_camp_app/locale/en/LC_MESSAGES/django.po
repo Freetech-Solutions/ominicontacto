@@ -296,3 +296,39 @@ msgstr "Last Update"
 #: dashboard_camp_app/templates/dashboard_camp_app/contact_center.html:49
 msgid "Última act"
 msgstr "Last update"
+
+#: dashboard_camp_app/views.py:1150
+msgid "Error obteniendo datos del contact center"
+msgstr "Error retrieving contact center data"
+
+#: dashboard_camp_app/views.py:957
+msgid "Error obteniendo lista de agentes"
+msgstr "Error retrieving agent list"
+
+#: dashboard_camp_app/views.py:905
+msgid "Error obteniendo métricas de agentes"
+msgstr "Error retrieving agent metrics"
+
+#: dashboard_camp_app/views.py:1037
+msgid "Error obteniendo métricas de llamadas"
+msgstr "Error retrieving call metrics"
+
+#: dashboard_camp_app/views.py:1386
+msgid "Error obteniendo métricas detalladas de inbound"
+msgstr "Error retrieving detailed inbound metrics"
+
+#: dashboard_camp_app/views.py:1719
+msgid "Error obteniendo métricas detalladas de outbound"
+msgstr "Error retrieving detailed outbound metrics"
+
+#: dashboard_camp_app/views.py:841
+msgid "campaign_id debe ser un número positivo"
+msgstr "campaign_id must be a positive number"
+
+#: dashboard_camp_app/views.py:835
+msgid "campaign_id debe ser un número válido"
+msgstr "campaign_id must be a valid number"
+
+#: dashboard_camp_app/views.py:827
+msgid "campaign_id es requerido"
+msgstr "campaign_id is required"

@@ -702,3 +702,55 @@ msgstr "Last Update"
 #: supervision_app/templates/supervision_panel_dialer.html:109
 msgid "Última act"
 msgstr "Last update"
+
+#: supervision_app/views.py:1779
+msgid "Error obteniendo bots de la campaña"
+msgstr "Error retrieving campaign bots"
+
+#: supervision_app/views.py:2083
+msgid "Error obteniendo datos del contact center"
+msgstr "Error retrieving contact center data"
+
+#: supervision_app/views.py:1933
+msgid "Error obteniendo estado del discador"
+msgstr "Error retrieving dialer status"
+
+#: supervision_app/views.py:1702
+msgid "Error obteniendo lista de agentes"
+msgstr "Error retrieving agent list"
+
+#: supervision_app/views.py:139
+msgid "Error obteniendo llamadas voicebot"
+msgstr "Error retrieving voicebot calls"
+
+#: supervision_app/views.py:1649
+msgid "Error obteniendo métricas de agentes"
+msgstr "Error retrieving agent metrics"
+
+#: supervision_app/views.py:1903
+msgid "Error obteniendo métricas de llamadas"
+msgstr "Error retrieving call metrics"
+
+#: supervision_app/views.py:2341
+msgid "Error obteniendo métricas detalladas de inbound"
+msgstr "Error retrieving detailed inbound metrics"
+
+#: supervision_app/views.py:2686
+msgid "Error obteniendo métricas detalladas de outbound"
+msgstr "Error retrieving detailed outbound metrics"
+
+#: supervision_app/views.py:116
+msgid "Supervisor no encontrado"
+msgstr "Supervisor not found"
+
+#: supervision_app/views.py:1584
+msgid "campaign_id debe ser un número positivo"
+msgstr "campaign_id must be a positive number"
+
+#: supervision_app/views.py:1578
+msgid "campaign_id debe ser un número válido"
+msgstr "campaign_id must be a valid number"
+
+#: supervision_app/views.py:1570
+msgid "campaign_id es requerido"
+msgstr "campaign_id is required"

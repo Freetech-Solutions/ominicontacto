@@ -24,6 +24,7 @@ import logging
 
 from django.db.models import Count, Q
 from django.http import JsonResponse, Http404
+from django.utils.translation import gettext as _
 from django.views.generic import TemplateView
 
 from ominicontacto_app.services.kamailio_service import KamailioService
@@ -112,7 +113,7 @@ def supervision_voicebot_llamadas(request):
     try:
         supervisor = request.user.get_supervisor_profile()
         if supervisor is None:
-            return JsonResponse({'error': 'Supervisor no encontrado'}, status=403)
+            return JsonResponse({'error': _('Supervisor no encontrado')}, status=403)
 
         campaign_id = request.GET.get('campaign_id')
         if campaign_id is not None and str(campaign_id).strip() == '':
@@ -135,7 +136,7 @@ def supervision_voicebot_llamadas(request):
     except Exception as e:
         logger.error('Error en supervision_voicebot_llamadas: %s', e, exc_info=True)
         return JsonResponse({
-            'error': 'Error obteniendo llamadas voicebot',
+            'error': _('Error obteniendo llamadas voicebot'),
             'detail': str(e),
         }, status=500)
 
@@ -1566,7 +1567,7 @@ def validate_campaign_id(request, required=False):
     if not campaign_id:
         if required:
             return None, JsonResponse({
-                'error': 'campaign_id es requerido',
+                'error': _('campaign_id es requerido'),
             }, status=400)
         return None, None
 
@@ -1574,13 +1575,13 @@ def validate_campaign_id(request, required=False):
         campaign_id = int(campaign_id)
     except (ValueError, TypeError):
         return None, JsonResponse({
-            'error': 'campaign_id debe ser un número válido',
+            'error': _('campaign_id debe ser un número válido'),
         }, status=400)
 
     # Validar que campaign_id sea positivo
     if campaign_id <= 0:
         return None, JsonResponse({
-            'error': 'campaign_id debe ser un número positivo',
+            'error': _('campaign_id debe ser un número positivo'),
         }, status=400)
 
     return campaign_id, None
@@ -1645,7 +1646,7 @@ def dashboard_contact_center_agentes(request):
     except Exception as e:
         logger.error(f"Error en dashboard_contact_center_agentes: {e}", exc_info=True)
         return JsonResponse({
-            'error': 'Error obteniendo métricas de agentes',
+            'error': _('Error obteniendo métricas de agentes'),
             'detail': str(e),
         }, status=500)
 
@@ -1698,7 +1699,7 @@ def dashboard_contact_center_agentes_lista(request):
     except Exception as e:
         logger.error(f"Error en dashboard_contact_center_agentes_lista: {e}", exc_info=True)
         return JsonResponse({
-            'error': 'Error obteniendo lista de agentes',
+            'error': _('Error obteniendo lista de agentes'),
             'detail': str(e),
         }, status=500)
 
@@ -1775,7 +1776,7 @@ def dashboard_contact_center_bots_campana(request):
     except Exception as e:
         logger.error(f"Error en dashboard_contact_center_bots_campana: {e}", exc_info=True)
         return JsonResponse({
-            'error': 'Error obteniendo bots de la campaña',
+            'error': _('Error obteniendo bots de la campaña'),
             'detail': str(e),
         }, status=500)
 
@@ -1899,7 +1900,7 @@ def dashboard_contact_center_llamadas(request):
     except Exception as e:
         logger.error(f"Error en dashboard_contact_center_llamadas: {e}", exc_info=True)
         return JsonResponse({
-            'error': 'Error obteniendo métricas de llamadas',
+            'error': _('Error obteniendo métricas de llamadas'),
             'detail': str(e),
         }, status=500)
 
@@ -1929,7 +1930,7 @@ def dashboard_panel_dialer_estado(request):
     except Exception as e:
         logger.error(f"Error en dashboard_panel_dialer_estado: {e}", exc_info=True)
         return JsonResponse({
-            'error': 'Error obteniendo estado del discador',
+            'error': _('Error obteniendo estado del discador'),
             'detail': str(e),
         }, status=500)
 
@@ -2079,7 +2080,7 @@ def dashboard_contact_center_data(request):
     except Exception as e:
         logger.error(f"Error en dashboard_contact_center_data: {e}", exc_info=True)
         return JsonResponse({
-            'error': 'Error obteniendo datos del contact center',
+            'error': _('Error obteniendo datos del contact center'),
             'detail': str(e),
         }, status=500)
 
@@ -2337,7 +2338,7 @@ def dashboard_contact_center_inbound_detalle(request):
     except Exception as e:
         logger.error(f"Error en dashboard_contact_center_inbound_detalle: {e}", exc_info=True)
         return JsonResponse({
-            'error': 'Error obteniendo métricas detalladas de inbound',
+            'error': _('Error obteniendo métricas detalladas de inbound'),
             'detail': str(e),
         }, status=500)
 
@@ -2682,6 +2683,6 @@ def dashboard_contact_center_outbound_detalle(request):
     except Exception as e:
         logger.error(f"Error en dashboard_contact_center_outbound_detalle: {e}", exc_info=True)
         return JsonResponse({
-            'error': 'Error obteniendo métricas detalladas de outbound',
+            'error': _('Error obteniendo métricas detalladas de outbound'),
             'detail': str(e),
         }, status=500)

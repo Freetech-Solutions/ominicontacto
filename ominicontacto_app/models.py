@@ -1881,36 +1881,36 @@ class Queue(models.Model):
     )
 
     name = models.CharField(max_length=128, primary_key=True)
-    timeout = models.BigIntegerField(verbose_name='Tiempo de Ring',
+    timeout = models.BigIntegerField(verbose_name=_('Tiempo de Ring'),
                                      null=True, blank=True)
-    retry = models.BigIntegerField(verbose_name='Tiempo de Reintento',
+    retry = models.BigIntegerField(verbose_name=_('Tiempo de Reintento'),
                                    null=True, blank=True)
-    maxlen = models.BigIntegerField(verbose_name='Cantidad Max de llamadas')
+    maxlen = models.BigIntegerField(verbose_name=_('Cantidad Max de llamadas'))
     wrapuptime = models.BigIntegerField(
-        verbose_name='Tiempo de descanso entre llamadas')
-    servicelevel = models.BigIntegerField(verbose_name='Nivel de Servicio')
+        verbose_name=_('Tiempo de descanso entre llamadas'))
+    servicelevel = models.BigIntegerField(verbose_name=_('Nivel de Servicio'))
     strategy = models.CharField(max_length=128, choices=STRATEGY_CHOICES,
-                                verbose_name='Estrategia de distribucion')
+                                verbose_name=_('Estrategia de distribucion'))
     eventmemberstatus = models.BooleanField()
     eventwhencalled = models.BooleanField()
-    weight = models.BigIntegerField(verbose_name='Importancia de campaña')
+    weight = models.BigIntegerField(verbose_name=_('Importancia de campaña'))
     ringinuse = models.BooleanField()
     setinterfacevar = models.BooleanField()
     members = models.ManyToManyField(AgenteProfile, through='QueueMember')
 
-    wait = models.PositiveIntegerField(verbose_name='Tiempo de espera en cola')
+    wait = models.PositiveIntegerField(verbose_name=_('Tiempo de espera en cola'))
     auto_grabacion = models.BooleanField(default=False,
-                                         verbose_name='Grabar llamados')
+                                         verbose_name=_('Grabar llamados'))
     detectar_contestadores = models.BooleanField(default=False)
     ep_id_wombat = models.IntegerField(null=True, blank=True)
     summarize_percentage = models.PositiveSmallIntegerField(
         default=0,
         validators=[MinValueValidator(0), MaxValueValidator(100)],
-        verbose_name='Porcentaje a resumir')
+        verbose_name=_('Porcentaje a resumir'))
     transcription_percentage = models.PositiveSmallIntegerField(
         default=0,
         validators=[MinValueValidator(0), MaxValueValidator(100)],
-        verbose_name='Porcentaje a transcribir')
+        verbose_name=_('Porcentaje a transcribir'))
 
     # TODO: OML-496 Borrar, usar 'audios.audio_asterisk.name'
     # announcements

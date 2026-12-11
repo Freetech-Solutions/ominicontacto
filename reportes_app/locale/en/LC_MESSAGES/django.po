@@ -3708,3 +3708,10 @@ msgstr "Sales / Human Handled"
 #: reportes_app/templates/reporte_centro_contacto.html:310
 msgid "Volumen General"
 msgstr "General Volume"
+
+msgid "Finalizado"
+msgstr "Finished"
+
+#: reportes_app/models.py:991
+msgid "Indica quién cortó la llamada: AGENT (agente), EXTERNAL (cliente/externo), OTHER (sistema/otro)"
+msgstr "Indicates who hung up the call: AGENT (agent), EXTERNAL (customer/external), OTHER (system/other)"

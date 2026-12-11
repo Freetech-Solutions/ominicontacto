@@ -25,13 +25,6 @@
     var SUBSCRIBE_CONFIRMATION_MESSAGE = 'Subscribed!';
     var TASK_ID = 'dashboard1';
 
-    function translate(text) {
-        if (typeof gettext === 'function') {
-            return gettext(text);
-        }
-        return text;
-    }
-
     function parseJsonSafe(value, fallbackValue) {
         if (value === undefined || value === null || value === '') {
             return fallbackValue;
@@ -88,7 +81,7 @@
         Alpine.data('agenteDashboard', function() {
             return {
                 core: null,
-                mensajeEspera: translate('Calculando estadísticas del agente ...'),
+                mensajeEspera: typeof gettext === 'function' ? gettext('Calculando estadísticas del agente ...') : 'Calculando estadísticas del agente ...',
                 pausasVisible: false,
                 lastUpdate: null,
                 rws: null,
@@ -184,14 +177,21 @@
                     this.core = {
                         conectadas: {
                             statistics: conectadasData.total || 0,
-                            title: translate('Llamadas conectadas'),
-                            labels: [translate('Salientes'), translate('Entrantes')],
+                            title: typeof gettext === 'function' ? gettext('Llamadas conectadas') : 'Llamadas conectadas',
+                            labels: [
+                                typeof gettext === 'function' ? gettext('Salientes') : 'Salientes',
+                                typeof gettext === 'function' ? gettext('Entrantes') : 'Entrantes',
+                            ],
                             values: [conectadasData.salientes || 0, conectadasData.entrantes || 0],
                         },
                         pausa: {
                             statistics: pausaData.tiempo_pausa || 0,
-                            title: translate('Tiempos de pausa'),
-                            labels: [translate('Productiva'), translate('Recreativa'), translate('Sesión')],
+                            title: typeof gettext === 'function' ? gettext('Tiempos de pausa') : 'Tiempos de pausa',
+                            labels: [
+                                typeof gettext === 'function' ? gettext('Productiva') : 'Productiva',
+                                typeof gettext === 'function' ? gettext('Recreativa') : 'Recreativa',
+                                typeof gettext === 'function' ? gettext('Sesión') : 'Sesión',
+                            ],
                             values: [
                                 pausaData.pausa_productiva || 0,
                                 pausaData.pausa_recreativa || 0,
@@ -200,8 +200,11 @@
                         },
                         venta: {
                             statistics: ventaData.total || 0,
-                            title: translate('Ventas'),
-                            labels: [translate('Realizadas'), translate('Observadas')],
+                            title: typeof gettext === 'function' ? gettext('Ventas') : 'Ventas',
+                            labels: [
+                                typeof gettext === 'function' ? gettext('Realizadas') : 'Realizadas',
+                                typeof gettext === 'function' ? gettext('Observadas') : 'Observadas',
+                            ],
                             values: [ventaData.total || 0, ventaData.observadas || 0],
                         },
                         logs: {

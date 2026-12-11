@@ -268,3 +268,11 @@ msgstr "of"
 #: reportes_app/static/reportes_app/JS/agents_activity_v2.js:610
 msgid "hasta"
 msgstr "to"
+
+#: reportes_app/static/reportes_app/JS/reportes_agentes_tiempos.js:107
+msgid "Exportar reporte de tiempos detallado (CSV)"
+msgstr "Export detailed time report (CSV)"
+
+#, javascript-format
+msgid "La exportación a .csv del reporte de %(tipo)s ha sido completada exitosamente."
+msgstr "The .csv export of the %(tipo)s report has been completed successfully."

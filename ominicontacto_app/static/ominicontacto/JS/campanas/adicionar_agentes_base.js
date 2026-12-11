@@ -111,7 +111,7 @@ function initializeMemberSelect($select, sorter) {
                 sorter: sorter,
                 language: {
                     noResults: function() {
-                        return "No se encontraron resultados";
+                        return gettext('No se encontraron resultados');
                     }
                 }
             });
@@ -201,7 +201,7 @@ $(document).ready(function(){
             
             if (!hasVoicebot) {
                 e.preventDefault();
-                alert('Cuando el destino de llamada Dialer es "Agente Remoto", debe asignarse al menos un agente voicebot a la campaña.');
+                alert(gettext('Cuando el destino de llamada Dialer es "Agente Remoto", debe asignarse al menos un agente voicebot a la campaña.'));
                 return false;
             }
         }

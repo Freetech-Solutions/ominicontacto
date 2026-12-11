@@ -18,7 +18,8 @@
 
 /* global PRESS_ONE_AUDIOS, PRESS_ONE_CALIFICACIONES, PRESS_ONE_ACCIONES,
           PRESS_ONE_CAMPOS, PRESS_ONE_MODO_ARCHIVO, PRESS_ONE_MODO_TTS,
-          PRESS_ONE_TTS_SERVICES, PRESS_ONE_TTS_VOICES, PRESS_ONE_TTS_URL */
+          PRESS_ONE_TTS_SERVICES, PRESS_ONE_TTS_VOICES, PRESS_ONE_TTS_URL,
+          gettext */
 
 (function ($) {
     'use strict';
@@ -157,20 +158,20 @@
         var $row = $('<div class="seg-row border rounded p-2 mb-2"></div>');
         $row.append(
             '<div class="form-row align-items-end">' +
-            '<div class="col-md-2"><label class="small">Tipo</label>' +
+            '<div class="col-md-2"><label class="small">' + escapeHtml(gettext('Tipo')) + '</label>' +
             '<select class="form-control form-control-sm seg-tipo">' +
-            '<option value="fijo"' + (!isDyn ? ' selected' : '') + '>Fijo</option>' +
-            '<option value="dinamico"' + (isDyn ? ' selected' : '') + '>Dinámico</option>' +
+            '<option value="fijo"' + (!isDyn ? ' selected' : '') + '>' + escapeHtml(gettext('Fijo')) + '</option>' +
+            '<option value="dinamico"' + (isDyn ? ' selected' : '') + '>' + escapeHtml(gettext('Dinámico')) + '</option>' +
             '</select></div>' +
             '<div class="col-md-7 seg-fijo-wrap"' + (isDyn ? ' style="display:none"' : '') + '>' +
-            '<label class="small">Texto fijo</label>' +
+            '<label class="small">' + escapeHtml(gettext('Texto fijo')) + '</label>' +
             '<input type="text" class="form-control form-control-sm seg-texto" value="' +
             escapeHtml(seg.texto || '') + '">' +
             '<input type="hidden" class="seg-audio-id" value="' +
             escapeHtml(seg.audio_id || '') + '">' +
             '</div>' +
             '<div class="col-md-7 seg-dyn-wrap"' + (!isDyn ? ' style="display:none"' : '') + '>' +
-            '<label class="small">Campo BD</label>' +
+            '<label class="small">' + escapeHtml(gettext('Campo BD')) + '</label>' +
             '<select class="form-control form-control-sm seg-campo">' +
             camposOptionsHtml(seg.campo || '') + '</select></div>' +
             '<div class="col-md-3 text-right">' +
@@ -194,14 +195,16 @@
     function buildSecuenciaEditor(segmentos) {
         var $wrap = $(
             '<div class="secuencia-editor mt-2">' +
-            '<label class="small d-block">Plantilla (opcional, con {{ campo }})</label>' +
+            '<label class="small d-block">' + escapeHtml(gettext('Plantilla (opcional, con {{ campo }})')) + '</label>' +
             '<textarea class="form-control form-control-sm seg-plantilla mb-2" rows="2"></textarea>' +
             '<button type="button" class="btn btn-sm btn-outline-secondary seg-aplicar-plantilla mb-2">' +
-            'Aplicar plantilla</button>' +
+            escapeHtml(gettext('Aplicar plantilla')) + '</button>' +
             '<div class="seg-list"></div>' +
             '<div class="mt-2">' +
-            '<button type="button" class="btn btn-sm btn-outline-primary seg-add-fijo">+ Fijo</button> ' +
-            '<button type="button" class="btn btn-sm btn-outline-primary seg-add-dyn">+ Dinámico</button>' +
+            '<button type="button" class="btn btn-sm btn-outline-primary seg-add-fijo">' +
+            escapeHtml(gettext('+ Fijo')) + '</button> ' +
+            '<button type="button" class="btn btn-sm btn-outline-primary seg-add-dyn">' +
+            escapeHtml(gettext('+ Dinámico')) + '</button>' +
             '</div></div>'
         );
         var list = segmentos && segmentos.length ? segmentos : [{tipo: 'fijo', texto: '', audio_id: null}];
@@ -243,8 +246,8 @@
 
         var $modoSelect = $(
             '<select class="form-control form-control-sm audio-modo-select mb-2">' +
-            '<option value="' + MODO_ARCHIVO + '">Archivo (bitácora)</option>' +
-            '<option value="' + MODO_TTS + '">Secuencia TTS</option>' +
+            '<option value="' + MODO_ARCHIVO + '">' + escapeHtml(gettext('Archivo (bitácora)')) + '</option>' +
+            '<option value="' + MODO_TTS + '">' + escapeHtml(gettext('Secuencia TTS')) + '</option>' +
             '</select>'
         );
         $modoSelect.val(String(modo));
@@ -311,7 +314,7 @@
         pregunta = pregunta || {};
         preguntaSeq += 1;
         var tempId = pregunta.temp_id || ('q' + preguntaSeq);
-        var nombre = pregunta.nombre || ('Pregunta ' + preguntaSeq);
+        var nombre = pregunta.nombre || (gettext('Pregunta') + ' ' + preguntaSeq);
         var modo = parseInt(pregunta.audio_modo, 10) || MODO_ARCHIVO;
         var secuencia = pregunta.audio_secuencia || [];
 
@@ -319,7 +322,7 @@
         $card.attr('data-temp-id', tempId);
         $card.append(
             '<div class="mb-2">' +
-            '<label>Nombre</label>' +
+            '<label>' + escapeHtml(gettext('Nombre')) + '</label>' +
             '<input type="text" class="form-control pregunta-nombre" value="' +
             escapeHtml(nombre) + '">' +
             '</div>'
@@ -327,23 +330,23 @@
 
         var $audio = $(
             '<fieldset class="border p-3 mb-3 pregunta-audio-fieldset">' +
-            '<legend class="w-auto px-2">Audio pregunta</legend>' +
-            '<label class="small">Modo</label>' +
+            '<legend class="w-auto px-2">' + escapeHtml(gettext('Audio pregunta')) + '</legend>' +
+            '<label class="small">' + escapeHtml(gettext('Modo')) + '</label>' +
             '<select class="form-control form-control-sm pregunta-audio-modo mb-2">' +
-            '<option value="' + MODO_ARCHIVO + '">Archivo (bitácora)</option>' +
-            '<option value="' + MODO_TTS + '">Secuencia TTS</option>' +
+            '<option value="' + MODO_ARCHIVO + '">' + escapeHtml(gettext('Archivo (bitácora)')) + '</option>' +
+            '<option value="' + MODO_TTS + '">' + escapeHtml(gettext('Secuencia TTS')) + '</option>' +
             '</select>' +
             '<div class="pregunta-modo-archivo">' +
-            '<label>Audio</label>' +
+            '<label>' + escapeHtml(gettext('Audio')) + '</label>' +
             '<select class="form-control pregunta-audio-id">' +
             audioOptionsHtml(pregunta.audio_id) +
             '</select></div>' +
             '<div class="pregunta-modo-tts"></div>' +
             '<div class="form-row mt-2">' +
-            '<div class="col-md-6"><label>Timeout (seg)</label>' +
+            '<div class="col-md-6"><label>' + escapeHtml(gettext('Timeout (seg)')) + '</label>' +
             '<input type="number" min="1" class="form-control pregunta-timeout" value="' +
             escapeHtml(pregunta.timeout || 5) + '"></div>' +
-            '<div class="col-md-6"><label>Reintentos</label>' +
+            '<div class="col-md-6"><label>' + escapeHtml(gettext('Reintentos')) + '</label>' +
             '<input type="number" min="0" class="form-control pregunta-reintentos" value="' +
             escapeHtml(pregunta.max_reintentos || 2) + '"></div>' +
             '</div></fieldset>'
@@ -361,7 +364,8 @@
 
         var $table = $(
             '<table class="table table-sm"><thead><tr>' +
-            '<th>DTMF</th><th>Calificación</th><th>Acción</th><th></th>' +
+            '<th>DTMF</th><th>' + escapeHtml(gettext('Calificación')) + '</th><th>' +
+            escapeHtml(gettext('Acción')) + '</th><th></th>' +
             '</tr></thead><tbody class="opciones-body"></tbody></table>'
         );
         var opciones = pregunta.opciones && pregunta.opciones.length ? pregunta.opciones : [{}];
@@ -465,7 +469,7 @@
         } else {
             $('#preguntas-root').append(buildPreguntaCard({
                 temp_id: 'q1',
-                nombre: 'Pregunta 1',
+                nombre: gettext('Pregunta') + ' 1',
                 audio_modo: MODO_ARCHIVO,
                 opciones: [{dtmf: '1', accion: 2, calificacion_nombre: ''}]
             }));

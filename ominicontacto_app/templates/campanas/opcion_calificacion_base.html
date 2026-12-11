@@ -58,7 +58,7 @@ along with this program.  If not, see http://www.gnu.org/licenses/.
                     {% if form.instance.usada_en_calificacion %}
                     class="linkFormset readOnly"
                     data-toggle="tooltip" data-placement="top"
-                    title="Esta opción de calificación ya está siendo usada en la campaña, no se permitirá su eliminación, tenga en cuenta además que si modifica su nombre esto puede causarle confusión al consultar los reportes"
+                    title="{% trans 'Esta opción de calificación ya está siendo usada en la campaña, no se permitirá su eliminación, tenga en cuenta además que si modifica su nombre esto puede causarle confusión al consultar los reportes' %}"
                     {% elif form.instance.es_agenda %}
                     class="linkFormset readOnly"
                     {% else %}

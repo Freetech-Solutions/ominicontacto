@@ -602,8 +602,8 @@ class QueueEntranteForm(forms.ModelForm):
     def clean_maxlen(self):
         maxlen = self.cleaned_data.get('maxlen')
         if not maxlen > 0:
-            raise forms.ValidationError('Cantidad Max de llamadas debe ser'
-                                        ' mayor a cero')
+            raise forms.ValidationError(_('Cantidad Max de llamadas debe ser'
+                                          ' mayor a cero'))
         return maxlen
 
     def clean_announce_frequency(self):

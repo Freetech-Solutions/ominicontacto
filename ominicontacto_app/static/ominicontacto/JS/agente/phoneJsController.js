@@ -158,7 +158,7 @@ class PhoneJSController {
         }
         else {
             this.view.pauseButton.click(function () {
-                alert('No tiene pausas definidas.');
+                alert(gettext('No tiene pausas definidas.'));
             });
         }
 

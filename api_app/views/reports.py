@@ -21,6 +21,7 @@ from datetime import datetime
 from django.conf import settings
 from django.shortcuts import get_object_or_404
 from django.db.models import Count, Q, Sum
+from django.utils.translation import gettext as _
 from rest_framework.authentication import SessionAuthentication
 from rest_framework.renderers import JSONRenderer
 from rest_framework.response import Response
@@ -133,14 +134,14 @@ class CampaignStatsReportView(APIView):
         campaign_id = request.GET.get('campaign_id')
         if campaign_id is None or campaign_id == '':
             return Response(
-                {'error': 'campaign_id es obligatorio'},
+                {'error': _('campaign_id es obligatorio')},
                 status=status.HTTP_400_BAD_REQUEST
             )
         try:
             campaign_id = int(campaign_id)
         except (ValueError, TypeError):
             return Response(
-                {'error': 'campaign_id debe ser un entero'},
+                {'error': _('campaign_id debe ser un entero')},
                 status=status.HTTP_400_BAD_REQUEST
             )
 
@@ -153,7 +154,7 @@ class CampaignStatsReportView(APIView):
                 start_date = datetime.strptime(start_date, format_date).date()
             except ValueError:
                 return Response(
-                    {'error': 'start_date debe tener formato YYYY-MM-DD'},
+                    {'error': _('start_date debe tener formato YYYY-MM-DD')},
                     status=status.HTTP_400_BAD_REQUEST
                 )
         if end_date:
@@ -161,7 +162,7 @@ class CampaignStatsReportView(APIView):
                 end_date = datetime.strptime(end_date, format_date).date()
             except ValueError:
                 return Response(
-                    {'error': 'end_date debe tener formato YYYY-MM-DD'},
+                    {'error': _('end_date debe tener formato YYYY-MM-DD')},
                     status=status.HTTP_400_BAD_REQUEST
                 )
 

@@ -39,13 +39,13 @@ $(function () {
 			if(a !== -1 && a !== 0) {
 				flagAjax = true;
 			} else {
-			  mensaje = "Verificar direccion de e-mail";
+			  mensaje = gettext("Verificar direccion de e-mail");
 			}
 		} else {
 			if(!(isNaN(phoneOrEmail)) && phoneOrEmail.length > 6 && phoneOrEmail.length < 13) {
 				flagAjax = true;
 			} else {
-				mensaje = "Verificar numero de telefono";
+				mensaje = gettext("Verificar numero de telefono");
 			}
 		}
 		if(flagAjax === true) {
@@ -62,7 +62,7 @@ $(function () {
 	   	 	$(".smart").prop("checked", false);
 	   	 	$(".notif").prop("checked", false);
 	   	 	$("#phoneOrEmail").val("");
-	   	 	mensaje = "Agenda guardada correctamente";
+	   	 	mensaje = gettext("Agenda guardada correctamente");
 	   	 	$("#infoAjax").html(mensaje);
 	   	 	$("#infoAjax").css("color","darkcyan");
 				$("#modalMensaje").modal("show");

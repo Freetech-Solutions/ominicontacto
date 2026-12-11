@@ -9392,3 +9392,56 @@ msgstr "Recent calls"
 #: ominicontacto_app/templates/campanas/campana_dialer/_pacing_kpis.html:12
 msgid "γ (gamma)"
 msgstr "γ (gamma)"
+
+#: ominicontacto_app/templates/base_datos_contacto/contacto_list_bd_contacto.html:46
+msgid "Busca por teléfono"
+msgstr "Search by phone"
+
+#: ominicontacto_app/templates/agente/contactos_content.html:27
+#: ominicontacto_app/templates/base_datos_contacto/contacto_list_bd_contacto.html:66
+msgid "Campos extra para mostrar"
+msgstr "Extra fields to display"
+
+#: ominicontacto_app/forms/base.py:605
+msgid "Cantidad Max de llamadas debe ser mayor a cero"
+msgstr "Max number of calls must be greater than zero"
+
+#: ominicontacto_app/templates/campanas/opcion_calificacion_base.html:61
+msgid "Esta opción de calificación ya está siendo usada en la campaña, no se permitirá su eliminación, tenga en cuenta además que si modifica su nombre esto puede causarle confusión al consultar los reportes"
+msgstr "This disposition option is already being used in the campaign and cannot be deleted; please also note that modifying its name may cause confusion when consulting reports"
+
+#: ominicontacto_app/templates/agente/contactos_content.html:46
+#: ominicontacto_app/templates/base_datos_contacto/contacto_list_bd_contacto.html:85
+msgid "Los campos que se seleccionen apareceran en la tabla de información."
+msgstr "The selected fields will appear in the information table."
+
+#: ominicontacto_app/templates/agente/contactos_content.html:84
+#: ominicontacto_app/templates/base_datos_contacto/contacto_list_bd_contacto.html:57
+msgid "Mostrar más"
+msgstr "Show more"
+
+#: ominicontacto_app/templates/agente/contactos_content.html:46
+#: ominicontacto_app/templates/base_datos_contacto/contacto_list_bd_contacto.html:85
+msgid "NOTA:"
+msgstr "NOTE:"
+
+#: ominicontacto_app/templates/agente/contactos_content.html:42
+#: ominicontacto_app/templates/base_datos_contacto/contacto_list_bd_contacto.html:81
+msgid "Selecciona todos"
+msgstr "Select all"
+
+#: ominicontacto_app/models.py:1886
+msgid "Tiempo de Reintento"
+msgstr "Retry time"
+
+#: ominicontacto_app/models.py:1884
+msgid "Tiempo de Ring"
+msgstr "Ring time"
+
+#: ominicontacto_app/templates/campanas/campana_preview/campana_list.html:242
+msgid "Usuario desconectado"
+msgstr "User disconnected"
+
+#: ominicontacto_app/templates/usuarios_grupos/grupo_detalle.html:22
+msgid "segundos"
+msgstr "seconds"

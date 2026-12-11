@@ -901,11 +901,11 @@ class SessionData {
     get transfer_type_str () {
         switch (this.transfer_type) {
         case DIRECT_TRANSFER:
-            return 'Transf. directa';
+            return gettext('Transf. directa');
         case CONSULTATIVE_TRANSFER:
-            return 'Transf. asistida';
+            return gettext('Transf. asistida');
         case CAMPAIGN_TRANSFER:
-            return 'Transf. a campaña';
+            return gettext('Transf. a campaña');
         default:
             return undefined;
         }

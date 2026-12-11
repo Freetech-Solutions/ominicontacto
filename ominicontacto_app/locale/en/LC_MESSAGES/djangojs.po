@@ -1113,3 +1113,191 @@ msgstr "yes"
 #: ominicontacto_app/static/ominicontacto/JS/sync-concurrency.js:90
 msgid "¿Desea continuar?"
 msgstr "Do you want to continue?"
+
+#: ominicontacto_app/static/ominicontacto/JS/agente/agentAlert.js:150
+#, javascript-format
+msgid "%(actual)s de %(total)s"
+msgstr "%(actual)s of %(total)s"
+
+#: ominicontacto_app/static/ominicontacto/JS/campanas/campana_dialer/press_one_config.js:207
+msgid "+ Dinámico"
+msgstr "+ Dynamic"
+
+#: ominicontacto_app/static/ominicontacto/JS/campanas/campana_dialer/press_one_config.js:205
+msgid "+ Fijo"
+msgstr "+ Fixed"
+
+#: ominicontacto_app/static/ominicontacto/JS/campanas/campana_dialer/press_one_config.js:368
+msgid "Acción"
+msgstr "Action"
+
+#: ominicontacto_app/static/ominicontacto/JS/Calendar.js:65
+msgid "Agenda guardada correctamente"
+msgstr "Agenda saved successfully"
+
+#: ominicontacto_app/static/ominicontacto/JS/agente/agentAlert.js:15
+msgid "Alerta"
+msgstr "Alert"
+
+#: ominicontacto_app/static/ominicontacto/JS/supervision/userRoleManagement.js:329
+msgid "Aplicar permisos de.."
+msgstr "Apply permissions from..."
+
+#: ominicontacto_app/static/ominicontacto/JS/campanas/campana_dialer/press_one_config.js:201
+msgid "Aplicar plantilla"
+msgstr "Apply template"
+
+#: ominicontacto_app/static/ominicontacto/JS/campanas/campana_dialer/press_one_config.js:249
+#: ominicontacto_app/static/ominicontacto/JS/campanas/campana_dialer/press_one_config.js:336
+msgid "Archivo (bitácora)"
+msgstr "File (audio library)"
+
+#: ominicontacto_app/static/ominicontacto/JS/campanas/campana_dialer/press_one_config.js:340
+msgid "Audio"
+msgstr "Audio"
+
+#: ominicontacto_app/static/ominicontacto/JS/campanas/campana_dialer/press_one_config.js:333
+msgid "Audio pregunta"
+msgstr "Question audio"
+
+#: ominicontacto_app/static/ominicontacto/JS/campanas/base_de_contactos.js:52
+msgid "Campañas asociadas a la DB"
+msgstr "Campaigns associated with the DB"
+
+#: ominicontacto_app/static/ominicontacto/JS/campanas/campana_dialer/press_one_config.js:174
+msgid "Campo BD"
+msgstr "DB field"
+
+#: ominicontacto_app/static/ominicontacto/JS/campanas/adicionar_agentes_base.js:204
+msgid "Cuando el destino de llamada Dialer es \"Agente Remoto\", debe asignarse al menos un agente voicebot a la campaña."
+msgstr "When the Dialer call destination is \"Remote Agent\", at least one voicebot agent must be assigned to the campaign."
+
+#: ominicontacto_app/static/ominicontacto/JS/campanas/campana_dialer/press_one_config.js:164
+msgid "Dinámico"
+msgstr "Dynamic"
+
+#: ominicontacto_app/static/ominicontacto/JS/agente/pauseTimer.js:50
+msgid "Duracion de la pausa:"
+msgstr "Pause duration:"
+
+#: ominicontacto_app/static/ominicontacto/JS/supervision/userRoleManagement.js:330
+msgid "Eliminar"
+msgstr "Delete"
+
+msgid "Error al cargar transferencias."
+msgstr "Error loading transfers."
+
+#: ominicontacto_app/static/ominicontacto/JS/campanas/campana_dialer/press_one_config.js:163
+msgid "Fijo"
+msgstr "Fixed"
+
+msgid "Grabación"
+msgstr "Recording"
+
+#: ominicontacto_app/static/ominicontacto/JS/supervision/userRoleManagement.js:327
+msgid "Guardar"
+msgstr "Save"
+
+msgid "ID llamada"
+msgstr "Call ID"
+
+#: ominicontacto_app/static/ominicontacto/JS/supervision/userRoleManagement.js:328
+msgid "Imitar permisos de.."
+msgstr "Imitate permissions from..."
+
+#, javascript-format
+msgid "La exportación a .csv del reporte de %(tipo)s ha sido completada exitosamente."
+msgstr "The .csv export of the %(tipo)s report has been completed successfully."
+
+#: ominicontacto_app/static/ominicontacto/JS/campanas/campana_dialer/press_one_config.js:334
+msgid "Modo"
+msgstr "Mode"
+
+#: ominicontacto_app/static/ominicontacto/JS/campanas/adicionar_agentes_base.js:114
+msgid "No se encontraron resultados"
+msgstr "No results found"
+
+#: ominicontacto_app/static/ominicontacto/JS/agente/phoneJsController.js:161
+msgid "No tiene pausas definidas."
+msgstr "You have no pauses defined."
+
+#: ominicontacto_app/static/ominicontacto/JS/campanas/campana_dialer/press_one_config.js:198
+msgid "Plantilla (opcional, con {{ campo }})"
+msgstr "Template (optional, with {{ campo }})"
+
+#: ominicontacto_app/static/ominicontacto/JS/campanas/campana_dialer/press_one_config.js:317
+#: ominicontacto_app/static/ominicontacto/JS/campanas/campana_dialer/press_one_config.js:472
+msgid "Pregunta"
+msgstr "Question"
+
+#: ominicontacto_app/static/ominicontacto/JS/campanas/campana_dialer/press_one_config.js:349
+msgid "Reintentos"
+msgstr "Retries"
+
+#: ominicontacto_app/static/ominicontacto/JS/campanas/campana_dialer/press_one_config.js:250
+#: ominicontacto_app/static/ominicontacto/JS/campanas/campana_dialer/press_one_config.js:337
+msgid "Secuencia TTS"
+msgstr "TTS sequence"
+
+#: ominicontacto_app/static/ominicontacto/JS/campanas/campana_dialer/press_one_config.js:167
+msgid "Texto fijo"
+msgstr "Fixed text"
+
+#: ominicontacto_app/static/ominicontacto/JS/campanas/campana_dialer/press_one_config.js:346
+msgid "Timeout (seg)"
+msgstr "Timeout (sec)"
+
+#: ominicontacto_app/static/ominicontacto/JS/campanas/campana_dialer/press_one_config.js:161
+msgid "Tipo"
+msgstr "Type"
+
+#: ominicontacto_app/static/ominicontacto/JS/agente/phoneJsSip.js:908
+msgid "Transf. a campaña"
+msgstr "Campaign transf."
+
+#: ominicontacto_app/static/ominicontacto/JS/agente/phoneJsSip.js:906
+msgid "Transf. asistida"
+msgstr "Attended transf."
+
+#: ominicontacto_app/static/ominicontacto/JS/agente/phoneJsSip.js:904
+msgid "Transf. directa"
+msgstr "Blind transf."
+
+#: ominicontacto_app/static/ominicontacto/JS/dashboardAgentesV2.js:203
+msgid "Ventas"
+msgstr "Sales"
+
+#: ominicontacto_app/static/ominicontacto/JS/Calendar.js:42
+msgid "Verificar direccion de e-mail"
+msgstr "Verify email address"
+
+#: ominicontacto_app/static/ominicontacto/JS/Calendar.js:48
+msgid "Verificar numero de telefono"
+msgstr "Verify phone number"
+
+#: ominicontacto_app/static/ominicontacto/JS/agente/pauseTimer.js:28
+msgid "hora"
+msgstr "hour"
+
+#: ominicontacto_app/static/ominicontacto/JS/agente/pauseTimer.js:21
+msgid "horas"
+msgstr "hours"
+
+#: ominicontacto_app/static/ominicontacto/JS/agente/pauseTimer.js:29
+#: ominicontacto_app/static/ominicontacto/JS/agente/pauseTimer.js:37
+msgid "minuto"
+msgstr "minute"
+
+#: ominicontacto_app/static/ominicontacto/JS/agente/pauseTimer.js:22
+msgid "minutos"
+msgstr "minutes"
+
+#: ominicontacto_app/static/ominicontacto/JS/agente/pauseTimer.js:30
+#: ominicontacto_app/static/ominicontacto/JS/agente/pauseTimer.js:38
+#: ominicontacto_app/static/ominicontacto/JS/agente/pauseTimer.js:43
+msgid "segundo"
+msgstr "second"
+
+#: ominicontacto_app/static/ominicontacto/JS/agente/pauseTimer.js:23
+msgid "segundos"
+msgstr "seconds"

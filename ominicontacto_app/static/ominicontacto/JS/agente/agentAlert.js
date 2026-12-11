@@ -12,11 +12,11 @@ var AgentAlert = (function () {
         options = options || {};
 
         alerts.push({
-            title: options.title || 'Alerta',
+            title: options.title || gettext('Alerta'),
             message: options.message || '',
             type: options.type || 'info',
             duration: Number(options.duration) || 0,
-            closeText: options.closeText || 'Cerrar',
+            closeText: options.closeText || gettext('Cerrar'),
             closeOnOverlay: options.closeOnOverlay === true,
             closeOnEscape: options.closeOnEscape !== false,
             draggable: options.draggable !== false
@@ -81,14 +81,14 @@ var AgentAlert = (function () {
             type: 'button',
             class: 'agent-alert__nav',
             text: '◀',
-            'aria-label': 'Anterior'
+            'aria-label': gettext('Anterior')
         });
 
         var $next = $('<button>', {
             type: 'button',
             class: 'agent-alert__nav',
             text: '▶',
-            'aria-label': 'Siguiente'
+            'aria-label': gettext('Siguiente')
         });
 
         if (currentIndex === 0) {
@@ -146,7 +146,11 @@ var AgentAlert = (function () {
         var text = alert.title;
 
         if (total > 1) {
-            text += ' (' + (currentIndex + 1) + ' de ' + total + ')';
+            text += ' (' + interpolate(
+                gettext('%(actual)s de %(total)s'),
+                {actual: currentIndex + 1, total: total},
+                true
+            ) + ')';
         }
 
         $('.agent-alert__header').text(text);

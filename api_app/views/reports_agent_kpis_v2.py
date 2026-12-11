@@ -26,6 +26,7 @@ import traceback as tb_module
 from datetime import datetime
 
 from django.conf import settings
+from django.utils.translation import gettext as _
 from rest_framework.authentication import SessionAuthentication
 from rest_framework.renderers import JSONRenderer
 from rest_framework.response import Response
@@ -190,32 +191,32 @@ class AgentKpisV2ReportView(APIView):
         date_end_s = request.GET.get('date_end')
         if not date_start_s or not date_end_s:
             return Response(
-                {'error': 'date_start y date_end son obligatorios (formato YYYY-MM-DD)'},
+                {'error': _('date_start y date_end son obligatorios (formato YYYY-MM-DD)')},
                 status=status.HTTP_400_BAD_REQUEST
             )
         try:
             date_start = datetime.strptime(date_start_s, DATE_FMT).date()
         except ValueError:
             return Response(
-                {'error': 'date_start debe tener formato YYYY-MM-DD'},
+                {'error': _('date_start debe tener formato YYYY-MM-DD')},
                 status=status.HTTP_400_BAD_REQUEST
             )
         try:
             date_end = datetime.strptime(date_end_s, DATE_FMT).date()
         except ValueError:
             return Response(
-                {'error': 'date_end debe tener formato YYYY-MM-DD'},
+                {'error': _('date_end debe tener formato YYYY-MM-DD')},
                 status=status.HTTP_400_BAD_REQUEST
             )
         if date_end < date_start:
             return Response(
-                {'error': 'date_end debe ser mayor o igual a date_start'},
+                {'error': _('date_end debe ser mayor o igual a date_start')},
                 status=status.HTTP_400_BAD_REQUEST
             )
         days_count = (date_end - date_start).days + 1
         if days_count > MAX_DAYS_RANGE:
             return Response(
-                {'error': 'El rango no puede superar {} días'.format(MAX_DAYS_RANGE)},
+                {'error': _('El rango no puede superar %(days)s días') % {'days': MAX_DAYS_RANGE}},
                 status=status.HTTP_400_BAD_REQUEST
             )
 
@@ -233,7 +234,7 @@ class AgentKpisV2ReportView(APIView):
                 agent_id = int(agent_id)
             except (ValueError, TypeError):
                 return Response(
-                    {'error': 'agent_id debe ser un entero'},
+                    {'error': _('agent_id debe ser un entero')},
                     status=status.HTTP_400_BAD_REQUEST
                 )
 
