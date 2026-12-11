@@ -1151,3 +1151,7 @@ msgstr "AMD configuration updated successfully"
 #: views/opciones_avanzadas.py:64
 msgid "Se ha modificado el formato de los nombres de graciones con éxito"
 msgstr "Recording scheme updated successfully"
+
+#: configuracion_telefonia_app/models.py:373
+msgid "Agente Remoto"
+msgstr "Remote Agent"

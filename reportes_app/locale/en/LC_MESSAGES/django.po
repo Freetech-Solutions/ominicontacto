@@ -1320,7 +1320,7 @@ msgstr "Transferred call types"
 
 #: reportes_app/templates/reportes_agentes_tiempos.html:79
 msgid "Todos los agentes"
-msgstr "All agentes"
+msgstr "All agents"
 
 #: reportes_app/templates/reportes_agentes_tiempos.html:84
 msgid "Agentes eliminados/inactivos"
@@ -1796,3 +1796,1799 @@ msgstr "Generate Unanswered Conversations report (CSV)"
 #: reportes_app/templates/reporte_centro_contacto.html
 msgid "Descargar Conversaciones no respondidas (CSV)"
 msgstr "Download Unanswered Conversations (CSV)"
+
+#: reportes_app/forms.py:224
+msgid " (Finalizada)"
+msgstr " (Finished)"
+
+#: reportes_app/services/exportacion_agents_activity_v2_listado.py:202
+msgid "% ACW"
+msgstr "% ACW"
+
+#: reportes_app/services/exportacion_llamadas_por_dia_centro_contacto.py:148
+#: reportes_app/services/exportacion_llamadas_por_hora_centro_contacto.py:161
+#: reportes_app/services/exportacion_llamadas_por_mes_centro_contacto.py:148
+#: reportes_app/services/exportacion_llamadas_voz_centro_contacto.py:177
+#: reportes_app/templates/reporte_centro_contacto.html:1013
+#: reportes_app/templates/reporte_centro_contacto.html:1078
+#: reportes_app/templates/reporte_centro_contacto.html:1193
+#: reportes_app/templates/reporte_centro_contacto.html:1308
+#: reportes_app/templates/reporte_centro_contacto.html:873
+msgid "% Abandonadas"
+msgstr "% Abandoned"
+
+#: reportes_app/templates/reporte_centro_contacto.html:400
+msgid "% DENTRO SLA"
+msgstr "% WITHIN SLA"
+
+#: reportes_app/templates/reporte_centro_contacto.html:1680
+msgid "% Dentro SLA"
+msgstr "% Within SLA"
+
+#: reportes_app/templates/reportes_agentes_tiempos.html:350
+msgid "% En espera"
+msgstr "% Waiting"
+
+#: reportes_app/templates/reportes_agentes_tiempos.html:348
+msgid "% En llamada"
+msgstr "% On call"
+
+#: reportes_app/templates/reportes_agentes_tiempos.html:349
+msgid "% En pausa"
+msgstr "% On pause"
+
+#: reportes_app/services/exportacion_llamadas_por_dia_centro_contacto.py:147
+#: reportes_app/services/exportacion_llamadas_por_hora_centro_contacto.py:160
+#: reportes_app/services/exportacion_llamadas_por_mes_centro_contacto.py:147
+#: reportes_app/services/exportacion_llamadas_voz_centro_contacto.py:176
+#: reportes_app/templates/reporte_centro_contacto.html:1012
+#: reportes_app/templates/reporte_centro_contacto.html:1077
+#: reportes_app/templates/reporte_centro_contacto.html:1192
+#: reportes_app/templates/reporte_centro_contacto.html:1307
+#: reportes_app/templates/reporte_centro_contacto.html:872
+msgid "% Expiradas"
+msgstr "% Expired"
+
+#: reportes_app/services/exportacion_canalidades_egresos_centro_contacto.py:114
+#: reportes_app/services/exportacion_canalidades_por_dia_egresos_centro_contacto.py:114
+#: reportes_app/services/exportacion_canalidades_por_hora_egresos_centro_contacto.py:114
+#: reportes_app/services/exportacion_canalidades_por_mes_egresos_centro_contacto.py:114
+#: reportes_app/templates/reporte_centro_contacto.html:2195
+#: reportes_app/templates/reporte_centro_contacto.html:2264
+#: reportes_app/templates/reporte_centro_contacto.html:2333
+#: reportes_app/templates/reporte_centro_contacto.html:2403
+msgid "% Facebook contectados"
+msgstr "% Facebook connected"
+
+#: reportes_app/services/exportacion_canalidades_egresos_centro_contacto.py:115
+#: reportes_app/services/exportacion_canalidades_por_dia_egresos_centro_contacto.py:115
+#: reportes_app/services/exportacion_canalidades_por_hora_egresos_centro_contacto.py:115
+#: reportes_app/services/exportacion_canalidades_por_mes_egresos_centro_contacto.py:115
+#: reportes_app/templates/reporte_centro_contacto.html:2196
+#: reportes_app/templates/reporte_centro_contacto.html:2265
+#: reportes_app/templates/reporte_centro_contacto.html:2334
+#: reportes_app/templates/reporte_centro_contacto.html:2404
+msgid "% Facebook no contectados"
+msgstr "% Facebook not connected"
+
+#: reportes_app/services/exportacion_agents_activity_v2_listado.py:199
+msgid "% Pause"
+msgstr "% Pause"
+
+#: reportes_app/services/exportacion_agents_activity_v2_listado.py:197
+msgid "% Ready"
+msgstr "% Ready"
+
+#: reportes_app/services/exportacion_llamadas_por_dia_centro_contacto.py:149
+#: reportes_app/services/exportacion_llamadas_por_hora_centro_contacto.py:162
+#: reportes_app/services/exportacion_llamadas_por_mes_centro_contacto.py:149
+#: reportes_app/templates/reporte_centro_contacto.html:1079
+#: reportes_app/templates/reporte_centro_contacto.html:1194
+#: reportes_app/templates/reporte_centro_contacto.html:1309
+msgid "% Transferidas"
+msgstr "% Transferred"
+
+#: reportes_app/services/exportacion_canalidades_egresos_centro_contacto.py:111
+#: reportes_app/services/exportacion_canalidades_por_dia_egresos_centro_contacto.py:111
+#: reportes_app/services/exportacion_canalidades_por_hora_egresos_centro_contacto.py:111
+#: reportes_app/services/exportacion_canalidades_por_mes_egresos_centro_contacto.py:111
+#: reportes_app/templates/reporte_centro_contacto.html:2192
+#: reportes_app/templates/reporte_centro_contacto.html:2261
+#: reportes_app/templates/reporte_centro_contacto.html:2330
+#: reportes_app/templates/reporte_centro_contacto.html:2400
+msgid "% WhatsApp contectados"
+msgstr "% WhatsApp connected"
+
+#: reportes_app/services/exportacion_canalidades_egresos_centro_contacto.py:112
+#: reportes_app/services/exportacion_canalidades_por_dia_egresos_centro_contacto.py:112
+#: reportes_app/services/exportacion_canalidades_por_hora_egresos_centro_contacto.py:112
+#: reportes_app/services/exportacion_canalidades_por_mes_egresos_centro_contacto.py:112
+#: reportes_app/templates/reporte_centro_contacto.html:2193
+#: reportes_app/templates/reporte_centro_contacto.html:2262
+#: reportes_app/templates/reporte_centro_contacto.html:2331
+#: reportes_app/templates/reporte_centro_contacto.html:2401
+msgid "% WhatsApp no contectados"
+msgstr "% WhatsApp not connected"
+
+#: reportes_app/services/exportacion_canalidades_egresos_centro_contacto.py:108
+#: reportes_app/services/exportacion_canalidades_por_dia_egresos_centro_contacto.py:108
+#: reportes_app/services/exportacion_canalidades_por_hora_egresos_centro_contacto.py:108
+#: reportes_app/services/exportacion_canalidades_por_mes_egresos_centro_contacto.py:108
+#: reportes_app/templates/reporte_centro_contacto.html:2189
+#: reportes_app/templates/reporte_centro_contacto.html:2258
+#: reportes_app/templates/reporte_centro_contacto.html:2327
+#: reportes_app/templates/reporte_centro_contacto.html:2397
+msgid "% llamadas conectadas"
+msgstr "% connected calls"
+
+#: reportes_app/services/exportacion_canalidades_egresos_centro_contacto.py:109
+#: reportes_app/services/exportacion_canalidades_por_dia_egresos_centro_contacto.py:109
+#: reportes_app/services/exportacion_canalidades_por_hora_egresos_centro_contacto.py:109
+#: reportes_app/services/exportacion_canalidades_por_mes_egresos_centro_contacto.py:109
+#: reportes_app/templates/reporte_centro_contacto.html:2190
+#: reportes_app/templates/reporte_centro_contacto.html:2259
+#: reportes_app/templates/reporte_centro_contacto.html:2328
+#: reportes_app/templates/reporte_centro_contacto.html:2398
+msgid "% llamadas no conectadas"
+msgstr "% unconnected calls"
+
+#: reportes_app/services/exportacion_agents_activity_v2_listado.py:211
+msgid "ACT"
+msgstr "ACT"
+
+#: reportes_app/templates/reporte_centro_contacto.html:414
+msgid "AHT (TMO)"
+msgstr "AHT"
+
+#: reportes_app/reportes/reporte_llamados_contactados_csv.py:74
+#: reportes_app/reportes/reporte_llamados_contactados_csv.py:75
+msgid "AMD Detected"
+msgstr "AMD Detected"
+
+#: reportes_app/services/exportacion_agents_activity_v2_listado.py:210
+msgid "ATT"
+msgstr "ATT"
+
+#: reportes_app/templates/reporte_grafico_campana.html:511
+msgid "ATV (s)"
+msgstr "AHT (s)"
+
+#: reportes_app/reportes/reporte_llamados_contactados_csv.py:80
+msgid "Abandonada tras handoff (espera agente)"
+msgstr "Abandoned after handoff (waiting for agent)"
+
+#: reportes_app/services/exportacion_llamadas_por_dia_egresos_centro_contacto.py:155
+#: reportes_app/services/exportacion_llamadas_por_hora_egresos_centro_contacto.py:168
+#: reportes_app/services/exportacion_llamadas_por_mes_egresos_centro_contacto.py:155
+#: reportes_app/services/exportacion_llamadas_voz_egresos_centro_contacto.py:155
+#: reportes_app/templates/reporte_centro_contacto.html:2493
+#: reportes_app/templates/reporte_centro_contacto.html:2562
+#: reportes_app/templates/reporte_centro_contacto.html:2667
+#: reportes_app/templates/reporte_centro_contacto.html:2772
+msgid "Abandonadas en espera"
+msgstr "Abandoned in queue"
+
+#: reportes_app/templates/reporte_centro_contacto.html:453
+msgid "Abandoned (>5s)"
+msgstr "Abandoned (>5s)"
+
+#: reportes_app/models.py:1167
+msgid "Agent"
+msgstr "Agent"
+
+#: reportes_app/templates/reporte_centro_contacto.html:3681
+msgid "Agente destino"
+msgstr "Target agent"
+
+#: reportes_app/forms.py:342
+msgid "Agente inválido."
+msgstr "Invalid agent."
+
+#: reportes_app/templates/reporte_centro_contacto.html:3680
+msgid "Agente origen"
+msgstr "Source agent"
+
+#: reportes_app/templates/agents_activity_v2.html:107
+msgid "Analisis"
+msgstr "Analysis"
+
+#: reportes_app/templates/reporte_centro_contacto.html:449
+#: reportes_app/templates/reporte_centro_contacto.html:466
+msgid "Answered"
+msgstr "Answered"
+
+#: reportes_app/templates/reporte_centro_contacto.html:432
+msgid "Atendidas x Humano"
+msgstr "Handled by Human"
+
+#: reportes_app/models.py:1169
+msgid "Bot"
+msgstr "Bot"
+
+#: reportes_app/services/exportacion_llamadas_atendidas_egresos_centro_contacto.py:152
+#: reportes_app/templates/reporte_centro_contacto.html:2889
+msgid "Calificacion Tel"
+msgstr "Phone Disposition"
+
+#: reportes_app/templates/reporte_centro_contacto.html:3682
+msgid "Campaña destino"
+msgstr "Target campaign"
+
+#: reportes_app/templates/reporte_centro_contacto.html:177
+#: reportes_app/templates/reporte_centro_contacto.html:2134
+#: reportes_app/templates/reporte_centro_contacto.html:505
+msgid "Canalidades"
+msgstr "Channels"
+
+#: reportes_app/templates/reporte_centro_contacto.html:2306
+#: reportes_app/templates/reporte_centro_contacto.html:720
+msgid "Canalidades por día"
+msgstr "Channels by day"
+
+#: reportes_app/templates/reporte_centro_contacto.html:2237
+#: reportes_app/templates/reporte_centro_contacto.html:609
+msgid "Canalidades por hora"
+msgstr "Channels by hour"
+
+#: reportes_app/templates/reporte_centro_contacto.html:2375
+#: reportes_app/templates/reporte_centro_contacto.html:789
+msgid "Canalidades por mes"
+msgstr "Channels by month"
+
+#: reportes_app/services/exportacion_llamadas_por_dia_egresos_centro_contacto.py:160
+#: reportes_app/services/exportacion_llamadas_por_hora_egresos_centro_contacto.py:173
+#: reportes_app/services/exportacion_llamadas_por_mes_egresos_centro_contacto.py:160
+#: reportes_app/services/exportacion_llamadas_voz_egresos_centro_contacto.py:160
+#: reportes_app/templates/reporte_centro_contacto.html:2498
+#: reportes_app/templates/reporte_centro_contacto.html:2567
+#: reportes_app/templates/reporte_centro_contacto.html:2672
+#: reportes_app/templates/reporte_centro_contacto.html:2777
+msgid "Cancel"
+msgstr "Cancel"
+
+#: reportes_app/templates/reporte_grafico_campana.html:506
+msgid "Chat"
+msgstr "Chat"
+
+#: reportes_app/reportes/reporte_llamados_contactados_csv.py:670
+msgid "Chat - Gestiones %"
+msgstr "Chat - Dispositions %"
+
+#: reportes_app/reportes/reporte_llamados_contactados_csv.py:671
+msgid "Chat - Tiempo resolución (s)"
+msgstr "Chat - Resolution time (s)"
+
+#: reportes_app/reportes/reporte_llamados_contactados_csv.py:672
+msgid "Chat - Transfer %"
+msgstr "Chat - Transfer %"
+
+#: reportes_app/services/exportacion_agents_activity_v2_listado.py:207
+msgid "Chat In"
+msgstr "Chat In"
+
+#: reportes_app/services/exportacion_agents_activity_v2_listado.py:208
+msgid "Chat Out"
+msgstr "Chat Out"
+
+#: reportes_app/templates/reporte_centro_contacto.html:1670
+msgid "Con FRT calculado"
+msgstr "With calculated FRT"
+
+#: reportes_app/services/exportacion_llamadas_por_dia_egresos_centro_contacto.py:154
+#: reportes_app/services/exportacion_llamadas_por_hora_egresos_centro_contacto.py:167
+#: reportes_app/services/exportacion_llamadas_por_mes_egresos_centro_contacto.py:154
+#: reportes_app/services/exportacion_llamadas_voz_egresos_centro_contacto.py:154
+#: reportes_app/templates/reporte_centro_contacto.html:2492
+#: reportes_app/templates/reporte_centro_contacto.html:2561
+#: reportes_app/templates/reporte_centro_contacto.html:2666
+#: reportes_app/templates/reporte_centro_contacto.html:2771
+msgid "Conectadas Ag"
+msgstr "Connected Ag"
+
+#: reportes_app/templates/reporte_centro_contacto.html:3650
+#: reportes_app/templates/reporte_centro_contacto.html:492
+#: reportes_app/templates/reporte_centro_contacto.html:496
+msgid "Contenido en construcción"
+msgstr "Content under construction"
+
+#: reportes_app/templates/reporte_nivel_servicio.html:240
+msgid "Contestadas"
+msgstr "Answered"
+
+#: reportes_app/services/exportacion_llamadas_por_dia_egresos_centro_contacto.py:158
+#: reportes_app/services/exportacion_llamadas_por_hora_egresos_centro_contacto.py:171
+#: reportes_app/services/exportacion_llamadas_por_mes_egresos_centro_contacto.py:158
+#: reportes_app/services/exportacion_llamadas_voz_egresos_centro_contacto.py:158
+#: reportes_app/templates/reporte_centro_contacto.html:2496
+#: reportes_app/templates/reporte_centro_contacto.html:2565
+#: reportes_app/templates/reporte_centro_contacto.html:2670
+#: reportes_app/templates/reporte_centro_contacto.html:2775
+msgid "Contestador Automático"
+msgstr "Answering Machine"
+
+#: reportes_app/templates/reporte_centro_contacto.html:1666
+msgid "Conversaciones con respuesta"
+msgstr "Answered conversations"
+
+#: reportes_app/templates/reporte_centro_contacto.html:421
+msgid "DETALLE DE VOLUMETRÍA"
+msgstr "VOLUME DETAILS"
+
+#: reportes_app/templates/reporte_nivel_servicio.html:244
+msgid "Dentro Objetivo"
+msgstr "Within Target"
+
+#: reportes_app/templates/reporte_nivel_servicio.html:96
+msgid "Dentro del Objetivo"
+msgstr "Within Target"
+
+#: reportes_app/templates/reporte_centro_contacto.html:1008
+msgid "Desborde (In/Out)"
+msgstr "Overflow (In/Out)"
+
+#: reportes_app/services/exportacion_llamadas_voz_centro_contacto.py:172
+msgid "Desborde Dialplan"
+msgstr "Dialplan Overflow"
+
+#: reportes_app/services/exportacion_llamadas_voz_centro_contacto.py:170
+msgid "Desborde In"
+msgstr "Overflow In"
+
+#: reportes_app/services/exportacion_llamadas_voz_centro_contacto.py:171
+msgid "Desborde Out"
+msgstr "Overflow Out"
+
+#: reportes_app/apps.py:302
+msgid "Descargar CSV de Canalidades por campaña (Egresos) del reporte centro de contacto"
+msgstr "Download Channels by campaign (Outbound) CSV from contact center report"
+
+#: reportes_app/apps.py:299
+msgid "Descargar CSV de Canalidades por campaña del reporte centro de contacto"
+msgstr "Download Channels by campaign CSV from contact center report"
+
+#: reportes_app/apps.py:314
+msgid "Descargar CSV de Canalidades por día (Egresos) del reporte centro de contacto"
+msgstr "Download Channels by day (Outbound) CSV from contact center report"
+
+#: reportes_app/apps.py:311
+msgid "Descargar CSV de Canalidades por día del reporte centro de contacto"
+msgstr "Download Channels by day CSV from contact center report"
+
+#: reportes_app/apps.py:308
+msgid "Descargar CSV de Canalidades por hora (Egresos) del reporte centro de contacto"
+msgstr "Download Channels by hour (Outbound) CSV from contact center report"
+
+#: reportes_app/apps.py:305
+msgid "Descargar CSV de Canalidades por hora del reporte centro de contacto"
+msgstr "Download Channels by hour CSV from contact center report"
+
+#: reportes_app/apps.py:320
+msgid "Descargar CSV de Canalidades por mes (Egresos) del reporte centro de contacto"
+msgstr "Download Channels by month (Outbound) CSV from contact center report"
+
+#: reportes_app/apps.py:317
+msgid "Descargar CSV de Canalidades por mes del reporte centro de contacto"
+msgstr "Download Channels by month CSV from contact center report"
+
+#: reportes_app/apps.py:362
+msgid "Descargar CSV de Conversaciones Respondidas (Egresos/WhatsApp) del reporte centro de contacto"
+msgstr "Download Answered Conversations (Outbound/WhatsApp) CSV from contact center report"
+
+#: reportes_app/apps.py:359
+msgid "Descargar CSV de Conversaciones Respondidas (WhatsApp) del reporte centro de contacto"
+msgstr "Download Answered Conversations (WhatsApp) CSV from contact center report"
+
+#: reportes_app/apps.py:368
+msgid "Descargar CSV de Conversaciones no respondidas (Egresos/WhatsApp) del reporte centro de contacto"
+msgstr "Download Unanswered Conversations (Outbound/WhatsApp) CSV from contact center report"
+
+#: reportes_app/apps.py:365
+msgid "Descargar CSV de Conversaciones no respondidas (WhatsApp) del reporte centro de contacto"
+msgstr "Download Unanswered Conversations (WhatsApp) CSV from contact center report"
+
+#: reportes_app/apps.py:326
+msgid "Descargar CSV de Listado de llamadas atendidas (Egresos) del reporte centro de contacto"
+msgstr "Download Answered Calls List (Outbound) CSV from contact center report"
+
+#: reportes_app/apps.py:323
+msgid "Descargar CSV de Listado de llamadas atendidas del reporte centro de contacto"
+msgstr "Download Answered Calls List CSV from contact center report"
+
+#: reportes_app/apps.py:332
+msgid "Descargar CSV de Listado de llamadas no atendidas (Egresos) del reporte centro de contacto"
+msgstr "Download Unanswered Calls List (Outbound) CSV from contact center report"
+
+#: reportes_app/apps.py:329
+msgid "Descargar CSV de Listado de llamadas no atendidas del reporte centro de contacto"
+msgstr "Download Unanswered Calls List CSV from contact center report"
+
+#: reportes_app/apps.py:338
+msgid "Descargar CSV de Llamadas de voz por campaña (Egresos) del reporte centro de contacto"
+msgstr "Download Voice Calls by campaign (Outbound) CSV from contact center report"
+
+#: reportes_app/apps.py:335
+msgid "Descargar CSV de Llamadas de voz por campaña del reporte centro de contacto"
+msgstr "Download Voice Calls by campaign CSV from contact center report"
+
+#: reportes_app/apps.py:350
+msgid "Descargar CSV de Llamadas por día (Egresos/Voz) del reporte centro de contacto"
+msgstr "Download Calls by day (Outbound/Voice) CSV from contact center report"
+
+#: reportes_app/apps.py:347
+msgid "Descargar CSV de Llamadas por día (Voz) del reporte centro de contacto"
+msgstr "Download Calls by day (Voice) CSV from contact center report"
+
+#: reportes_app/apps.py:344
+msgid "Descargar CSV de Llamadas por hora de día (Egresos) del reporte centro de contacto"
+msgstr "Download Calls by hour of day (Outbound) CSV from contact center report"
+
+#: reportes_app/apps.py:341
+msgid "Descargar CSV de Llamadas por hora de día (Voz) del reporte centro de contacto"
+msgstr "Download Calls by hour of day (Voice) CSV from contact center report"
+
+#: reportes_app/apps.py:356
+msgid "Descargar CSV de Llamadas por mes (Egresos/Voz) del reporte centro de contacto"
+msgstr "Download Calls by month (Outbound/Voice) CSV from contact center report"
+
+#: reportes_app/apps.py:353
+msgid "Descargar CSV de Llamadas por mes (Voz) del reporte centro de contacto"
+msgstr "Download Calls by month (Voice) CSV from contact center report"
+
+#: reportes_app/apps.py:380
+msgid "Descargar CSV de Mensajes por campaña (Egresos/WhatsApp) del reporte centro de contacto"
+msgstr "Download Messages by campaign (Outbound/WhatsApp) CSV from contact center report"
+
+#: reportes_app/apps.py:377
+msgid "Descargar CSV de Mensajes por campaña del reporte centro de contacto"
+msgstr "Download Messages by campaign CSV from contact center report"
+
+#: reportes_app/apps.py:386
+msgid "Descargar CSV de Mensajes por día (Egresos/WhatsApp) del reporte centro de contacto"
+msgstr "Download Messages by day (Outbound/WhatsApp) CSV from contact center report"
+
+#: reportes_app/apps.py:383
+msgid "Descargar CSV de Mensajes por día (WhatsApp) del reporte centro de contacto"
+msgstr "Download Messages by day (WhatsApp) CSV from contact center report"
+
+#: reportes_app/apps.py:374
+msgid "Descargar CSV de Mensajes por hora (Egresos/WhatsApp) del reporte centro de contacto"
+msgstr "Download Messages by hour (Outbound/WhatsApp) CSV from contact center report"
+
+#: reportes_app/apps.py:371
+msgid "Descargar CSV de Mensajes por hora de día (WhatsApp) del reporte centro de contacto"
+msgstr "Download Messages by hour of day (WhatsApp) CSV from contact center report"
+
+#: reportes_app/apps.py:392
+msgid "Descargar CSV de Mensajes por mes (Egresos/WhatsApp) del reporte centro de contacto"
+msgstr "Download Messages by month (Outbound/WhatsApp) CSV from contact center report"
+
+#: reportes_app/apps.py:389
+msgid "Descargar CSV de Mensajes por mes (WhatsApp) del reporte centro de contacto"
+msgstr "Download Messages by month (WhatsApp) CSV from contact center report"
+
+#: reportes_app/apps.py:398
+msgid "Descargar CSV de la tabla Listado del reporte de actividad de agentes (v2)"
+msgstr "Download List table CSV from agent activity report (v2)"
+
+#: reportes_app/apps.py:242
+msgid "Descargar CSV de respuestas Press-One de campaña"
+msgstr "Download campaign Press-One responses CSV"
+
+#: reportes_app/locale/es/LC_MESSAGES/django.po
+#: reportes_app/templates/reporte_centro_contacto.html:546
+msgid "Descargar Canalidades por campaña (CSV)"
+msgstr "Download Channels by campaign (CSV)"
+
+#: reportes_app/templates/reporte_centro_contacto.html:2174
+msgid "Descargar Canalidades por campaña (Egresos) (CSV)"
+msgstr "Download Channels by campaign (Outbound) (CSV)"
+
+#: reportes_app/templates/reporte_centro_contacto.html:2312
+msgid "Descargar Canalidades por día (Egresos) (CSV)"
+msgstr "Download Channels by day (Outbound) (CSV)"
+
+#: reportes_app/templates/reporte_centro_contacto.html:615
+msgid "Descargar Canalidades por hora (CSV)"
+msgstr "Download Channels by hour (CSV)"
+
+#: reportes_app/templates/reporte_centro_contacto.html:2243
+msgid "Descargar Canalidades por hora (Egresos) (CSV)"
+msgstr "Download Channels by hour (Outbound) (CSV)"
+
+#: reportes_app/templates/reporte_centro_contacto.html:2382
+msgid "Descargar Canalidades por mes (Egresos) (CSV)"
+msgstr "Download Channels by month (Outbound) (CSV)"
+
+#: reportes_app/templates/reporte_centro_contacto.html:3452
+msgid "Descargar Conversaciones Respondidas (Egresos) (CSV)"
+msgstr "Download Answered Conversations (Outbound) (CSV)"
+
+#: reportes_app/templates/reporte_centro_contacto.html:3551
+msgid "Descargar Conversaciones no respondidas (Egresos) (CSV)"
+msgstr "Download Unanswered Conversations (Outbound) (CSV)"
+
+#: reportes_app/templates/agents_activity_v2.html:117
+msgid "Descargar Listado (CSV)"
+msgstr "Download List (CSV)"
+
+#: reportes_app/templates/reporte_centro_contacto.html:1400
+msgid "Descargar Listado de llamadas atendidas (CSV)"
+msgstr "Download Answered Calls List (CSV)"
+
+#: reportes_app/templates/reporte_centro_contacto.html:2861
+msgid "Descargar Listado de llamadas atendidas (Egresos) (CSV)"
+msgstr "Download Answered Calls List (Outbound) (CSV)"
+
+#: reportes_app/templates/reporte_centro_contacto.html:1537
+msgid "Descargar Listado de llamadas no atendidas (CSV)"
+msgstr "Download Unanswered Calls List (CSV)"
+
+#: reportes_app/templates/reporte_centro_contacto.html:3000
+msgid "Descargar Listado de llamadas no atendidas (Egresos) (CSV)"
+msgstr "Download Unanswered Calls List (Outbound) (CSV)"
+
+#: reportes_app/locale/es/LC_MESSAGES/django.po
+#: reportes_app/templates/reporte_centro_contacto.html:989
+msgid "Descargar Llamadas de voz por campaña (CSV)"
+msgstr "Download Voice Calls by campaign (CSV)"
+
+#: reportes_app/templates/reporte_centro_contacto.html:2476
+msgid "Descargar Llamadas de voz por campaña (Egresos) (CSV)"
+msgstr "Download Voice Calls by campaign (Outbound) (CSV)"
+
+#: reportes_app/templates/reporte_centro_contacto.html:1170
+msgid "Descargar Llamadas por día (CSV)"
+msgstr "Download Calls by day (CSV)"
+
+#: reportes_app/templates/reporte_centro_contacto.html:2651
+msgid "Descargar Llamadas por día (Egresos) (CSV)"
+msgstr "Download Calls by day (Outbound) (CSV)"
+
+#: reportes_app/templates/reporte_centro_contacto.html:1055
+msgid "Descargar Llamadas por hora de día (CSV)"
+msgstr "Download Calls by hour of day (CSV)"
+
+#: reportes_app/templates/reporte_centro_contacto.html:2546
+msgid "Descargar Llamadas por hora de día (Egresos) (CSV)"
+msgstr "Download Calls by hour of day (Outbound) (CSV)"
+
+#: reportes_app/templates/reporte_centro_contacto.html:1285
+msgid "Descargar Llamadas por mes (CSV)"
+msgstr "Download Calls by month (CSV)"
+
+#: reportes_app/templates/reporte_centro_contacto.html:2756
+msgid "Descargar Llamadas por mes (Egresos) (CSV)"
+msgstr "Download Calls by month (Outbound) (CSV)"
+
+#: reportes_app/templates/reporte_centro_contacto.html:3199
+msgid "Descargar Mensajes por campaña (Egresos) (CSV)"
+msgstr "Download Messages by campaign (Outbound) (CSV)"
+
+#: reportes_app/templates/reporte_centro_contacto.html:1812
+msgid "Descargar Mensajes por dia (CSV)"
+msgstr "Download Messages by day (CSV)"
+
+#: reportes_app/templates/reporte_centro_contacto.html:3318
+msgid "Descargar Mensajes por dia (Egresos) (CSV)"
+msgstr "Download Messages by day (Outbound) (CSV)"
+
+#: reportes_app/templates/reporte_centro_contacto.html:3255
+msgid "Descargar Mensajes por hora (Egresos) (CSV)"
+msgstr "Download Messages by hour (Outbound) (CSV)"
+
+#: reportes_app/templates/reporte_centro_contacto.html:3385
+msgid "Descargar Mensajes por mes (Egresos) (CSV)"
+msgstr "Download Messages by month (Outbound) (CSV)"
+
+#: reportes_app/templates/reporte_grafico_campana.html:365
+msgid "Descargar Reporte de calificaciones por agente (CSV)"
+msgstr "Download Dispositions by agent report (CSV)"
+
+#: reportes_app/apps.py:262
+msgid "Descargar Reporte de calificaciones por agente de una campaña"
+msgstr "Download campaign dispositions by agent report"
+
+#: reportes_app/templates/reporte_grafico_campana.html:460
+msgid "Descargar Reporte de interacciones por agente (CSV)"
+msgstr "Download Interactions by agent report (CSV)"
+
+#: reportes_app/apps.py:265
+msgid "Descargar Reporte de interacciones por agente de una campaña"
+msgstr "Download campaign interactions by agent report"
+
+#: reportes_app/templates/reporte_grafico_campana.html:484
+msgid "Descargar Reporte de performance de agentes (CSV)"
+msgstr "Download Agent performance report (CSV)"
+
+#: reportes_app/apps.py:268
+msgid "Descargar Reporte de performance de agentes de una campaña"
+msgstr "Download campaign agent performance report"
+
+#: reportes_app/services/agent_activity_session_source.py:39
+msgid "Desconocida"
+msgstr "Unknown"
+
+#: reportes_app/templates/reporte_centro_contacto.html:2160
+#: reportes_app/templates/reporte_centro_contacto.html:2456
+#: reportes_app/templates/reporte_centro_contacto.html:3180
+#: reportes_app/templates/reporte_centro_contacto.html:531
+#: reportes_app/templates/reporte_centro_contacto.html:969
+msgid "Dias"
+msgstr "Days"
+
+#: reportes_app/templates/reporte_centro_contacto.html:2484
+msgid "Distribución de llamadas"
+msgstr "Call distribution"
+
+#: reportes_app/templates/reporte_centro_contacto.html:3009
+msgid "Distribución de status"
+msgstr "Status distribution"
+
+#: reportes_app/templates/reporte_nivel_servicio.html:208
+msgid "Distribución por Rangos de Tiempo"
+msgstr "Distribution by Time Ranges"
+
+#: reportes_app/forms.py:197
+msgid "Duracion agente"
+msgstr "Agent duration"
+
+#: reportes_app/forms.py:205
+msgid "Duracion bot"
+msgstr "Bot duration"
+
+#: reportes_app/services/exportacion_llamadas_atendidas_centro_contacto.py:149
+#: reportes_app/services/exportacion_llamadas_atendidas_egresos_centro_contacto.py:149
+#: reportes_app/templates/reporte_centro_contacto.html:1425
+#: reportes_app/templates/reporte_centro_contacto.html:2886
+msgid "Duración agente"
+msgstr "Agent duration"
+
+#: reportes_app/templates/reporte_centro_contacto.html:125
+msgid "Duración agente mín. (seg)"
+msgstr "Min. agent duration (sec)"
+
+#: reportes_app/services/exportacion_llamadas_atendidas_centro_contacto.py:150
+#: reportes_app/services/exportacion_llamadas_atendidas_egresos_centro_contacto.py:150
+#: reportes_app/templates/reporte_centro_contacto.html:1426
+#: reportes_app/templates/reporte_centro_contacto.html:2887
+msgid "Duración bot"
+msgstr "Bot duration"
+
+#: reportes_app/templates/reporte_centro_contacto.html:130
+msgid "Duración bot mín. (seg)"
+msgstr "Min. bot duration (sec)"
+
+#: reportes_app/services/exportacion_canalidades_por_dia_centro_contacto.py:106
+msgid "Día"
+msgstr "Day"
+
+#: reportes_app/templates/reporte_centro_contacto.html:165
+msgid "Egresos"
+msgstr "Outbound"
+
+#: reportes_app/forms.py:164
+msgid "Ej: +54911..., user@dominio.com, usuario_fb"
+msgstr "E.g.: +54911..., user@domain.com, fb_user"
+
+#: reportes_app/forms.py:149
+msgid "Ej: 123"
+msgstr "E.g.: 123"
+
+#: reportes_app/forms.py:155
+msgid "Ej: 12345"
+msgstr "E.g.: 12345"
+
+#: reportes_app/forms.py:176
+msgid "Ej: 1234567890.123"
+msgstr "E.g.: 1234567890.123"
+
+#: reportes_app/forms.py:195
+#: reportes_app/forms.py:203
+msgid "Ej: 60"
+msgstr "E.g.: 60"
+
+#: reportes_app/views_reportes.py:1006
+#: reportes_app/views_reportes.py:1026
+#: reportes_app/views_reportes.py:1046
+#: reportes_app/views_reportes.py:1066
+#: reportes_app/views_reportes.py:1086
+#: reportes_app/views_reportes.py:1106
+#: reportes_app/views_reportes.py:1126
+#: reportes_app/views_reportes.py:1146
+#: reportes_app/views_reportes.py:1166
+#: reportes_app/views_reportes.py:1187
+#: reportes_app/views_reportes.py:1208
+#: reportes_app/views_reportes.py:1229
+#: reportes_app/views_reportes.py:1249
+#: reportes_app/views_reportes.py:1270
+#: reportes_app/views_reportes.py:1291
+#: reportes_app/views_reportes.py:1312
+#: reportes_app/views_reportes.py:1332
+#: reportes_app/views_reportes.py:1353
+#: reportes_app/views_reportes.py:1373
+#: reportes_app/views_reportes.py:1394
+#: reportes_app/views_reportes.py:1413
+#: reportes_app/views_reportes.py:764
+#: reportes_app/views_reportes.py:784
+#: reportes_app/views_reportes.py:804
+#: reportes_app/views_reportes.py:825
+#: reportes_app/views_reportes.py:845
+#: reportes_app/views_reportes.py:865
+#: reportes_app/views_reportes.py:885
+#: reportes_app/views_reportes.py:905
+#: reportes_app/views_reportes.py:925
+#: reportes_app/views_reportes.py:945
+#: reportes_app/views_reportes.py:965
+#: reportes_app/views_reportes.py:986
+msgid "El archivo no existe o aún no ha sido generado."
+msgstr "The file does not exist or has not been generated yet."
+
+#: reportes_app/views_reportes.py:485
+msgid "El reporte CSV aún no está disponible. Espere a que finalice la exportación e intente nuevamente."
+msgstr "The CSV report is not available yet. Wait for the export to finish and try again."
+
+#: reportes_app/templates/reporte_centro_contacto.html:1663
+msgid "En rango de fechas"
+msgstr "In date range"
+
+#: reportes_app/models.py:614
+msgid "Error"
+msgstr "Error"
+
+#: reportes_app/services/exportacion_llamadas_por_dia_egresos_centro_contacto.py:161
+#: reportes_app/services/exportacion_llamadas_por_hora_egresos_centro_contacto.py:174
+#: reportes_app/services/exportacion_llamadas_por_mes_egresos_centro_contacto.py:161
+#: reportes_app/services/exportacion_llamadas_voz_egresos_centro_contacto.py:161
+#: reportes_app/templates/reporte_centro_contacto.html:2499
+#: reportes_app/templates/reporte_centro_contacto.html:2568
+#: reportes_app/templates/reporte_centro_contacto.html:2673
+#: reportes_app/templates/reporte_centro_contacto.html:2778
+msgid "Error de contactación"
+msgstr "Contact error"
+
+#: reportes_app/services/exportacion_llamadas_por_dia_centro_contacto.py:144
+#: reportes_app/services/exportacion_llamadas_por_hora_centro_contacto.py:157
+#: reportes_app/services/exportacion_llamadas_por_mes_centro_contacto.py:144
+#: reportes_app/services/exportacion_llamadas_voz_centro_contacto.py:173
+#: reportes_app/templates/reporte_centro_contacto.html:1009
+#: reportes_app/templates/reporte_centro_contacto.html:1074
+#: reportes_app/templates/reporte_centro_contacto.html:1189
+#: reportes_app/templates/reporte_centro_contacto.html:1304
+#: reportes_app/templates/reporte_centro_contacto.html:869
+msgid "Espera prom."
+msgstr "Avg. wait"
+
+#: reportes_app/templates/reporte_nivel_servicio.html:233
+msgid "Estadísticas por Campaña"
+msgstr "Statistics by Campaign"
+
+#: reportes_app/reportes/reporte_llamados_contactados_csv.py:82
+msgid "Expirada tras handoff (espera agente)"
+msgstr "Expired after handoff (waiting for agent)"
+
+#: reportes_app/templates/reporte_press_one_campana.html:11
+msgid "Exportar CSV"
+msgstr "Export CSV"
+
+#: reportes_app/models.py:1170
+msgid "External"
+msgstr "External"
+
+#: reportes_app/templates/reporte_centro_contacto.html:393
+msgid "FRT PROMEDIO"
+msgstr "AVG FRT"
+
+#: reportes_app/templates/reporte_centro_contacto.html:1673
+msgid "FRT promedio"
+msgstr "Avg. FRT"
+
+#: reportes_app/templates/reporte_centro_contacto.html:186
+msgid "Facebook MSN"
+msgstr "Facebook Messenger"
+
+#: reportes_app/services/exportacion_canalidades_egresos_centro_contacto.py:113
+#: reportes_app/services/exportacion_canalidades_por_dia_egresos_centro_contacto.py:113
+#: reportes_app/services/exportacion_canalidades_por_hora_egresos_centro_contacto.py:113
+#: reportes_app/services/exportacion_canalidades_por_mes_egresos_centro_contacto.py:113
+#: reportes_app/templates/reporte_centro_contacto.html:2194
+#: reportes_app/templates/reporte_centro_contacto.html:2263
+#: reportes_app/templates/reporte_centro_contacto.html:2332
+#: reportes_app/templates/reporte_centro_contacto.html:2402
+msgid "Facebook enviados"
+msgstr "Facebook sent"
+
+#: reportes_app/views_reportes.py:1001
+#: reportes_app/views_reportes.py:1021
+#: reportes_app/views_reportes.py:1041
+#: reportes_app/views_reportes.py:1061
+#: reportes_app/views_reportes.py:1081
+#: reportes_app/views_reportes.py:1101
+#: reportes_app/views_reportes.py:1121
+#: reportes_app/views_reportes.py:1141
+#: reportes_app/views_reportes.py:1161
+#: reportes_app/views_reportes.py:1181
+#: reportes_app/views_reportes.py:1202
+#: reportes_app/views_reportes.py:1223
+#: reportes_app/views_reportes.py:1244
+#: reportes_app/views_reportes.py:1264
+#: reportes_app/views_reportes.py:1285
+#: reportes_app/views_reportes.py:1306
+#: reportes_app/views_reportes.py:1327
+#: reportes_app/views_reportes.py:1347
+#: reportes_app/views_reportes.py:1368
+#: reportes_app/views_reportes.py:1388
+#: reportes_app/views_reportes.py:1408
+#: reportes_app/views_reportes.py:759
+#: reportes_app/views_reportes.py:779
+#: reportes_app/views_reportes.py:799
+#: reportes_app/views_reportes.py:819
+#: reportes_app/views_reportes.py:840
+#: reportes_app/views_reportes.py:860
+#: reportes_app/views_reportes.py:880
+#: reportes_app/views_reportes.py:900
+#: reportes_app/views_reportes.py:920
+#: reportes_app/views_reportes.py:940
+#: reportes_app/views_reportes.py:960
+#: reportes_app/views_reportes.py:980
+msgid "Falta task_id"
+msgstr "Missing task_id"
+
+#: reportes_app/templates/reporte_nivel_servicio.html:28
+msgid "Filtros"
+msgstr "Filters"
+
+#: reportes_app/forms.py:280
+#: reportes_app/forms.py:284
+#: reportes_app/forms.py:401
+#: reportes_app/forms.py:405
+msgid "Formato inválido. Use: dd/mm/aaaa-dd/mm/aaaa"
+msgstr "Invalid format. Use: dd/mm/yyyy-dd/mm/yyyy"
+
+#: reportes_app/templates/reporte_grafico_campana.html:364
+msgid "Generar Reporte de calificaciones por agente (CSV)"
+msgstr "Generate Dispositions by agent report (CSV)"
+
+#: reportes_app/templates/reporte_grafico_campana.html:459
+msgid "Generar Reporte de interacciones por agente (CSV)"
+msgstr "Generate Interactions by agent report (CSV)"
+
+#: reportes_app/templates/reporte_grafico_campana.html:483
+msgid "Generar Reporte de performance de agentes (CSV)"
+msgstr "Generate Agent performance report (CSV)"
+
+#: reportes_app/locale/es/LC_MESSAGES/django.po
+#: reportes_app/templates/reporte_centro_contacto.html:545
+msgid "Generar reporte Canalidades por campaña (CSV)"
+msgstr "Generate Channels by campaign report (CSV)"
+
+#: reportes_app/templates/reporte_centro_contacto.html:2173
+msgid "Generar reporte Canalidades por campaña (Egresos) (CSV)"
+msgstr "Generate Channels by campaign (Outbound) report (CSV)"
+
+#: reportes_app/templates/reporte_centro_contacto.html:2311
+msgid "Generar reporte Canalidades por día (Egresos) (CSV)"
+msgstr "Generate Channels by day (Outbound) report (CSV)"
+
+#: reportes_app/templates/reporte_centro_contacto.html:614
+msgid "Generar reporte Canalidades por hora (CSV)"
+msgstr "Generate Channels by hour report (CSV)"
+
+#: reportes_app/templates/reporte_centro_contacto.html:2242
+msgid "Generar reporte Canalidades por hora (Egresos) (CSV)"
+msgstr "Generate Channels by hour (Outbound) report (CSV)"
+
+#: reportes_app/templates/reporte_centro_contacto.html:2381
+msgid "Generar reporte Canalidades por mes (Egresos) (CSV)"
+msgstr "Generate Channels by month (Outbound) report (CSV)"
+
+#: reportes_app/templates/reporte_centro_contacto.html:3451
+msgid "Generar reporte Conversaciones Respondidas (Egresos) (CSV)"
+msgstr "Generate Answered Conversations (Outbound) report (CSV)"
+
+#: reportes_app/templates/reporte_centro_contacto.html:3550
+msgid "Generar reporte Conversaciones no respondidas (Egresos) (CSV)"
+msgstr "Generate Unanswered Conversations (Outbound) report (CSV)"
+
+#: reportes_app/templates/agents_activity_v2.html:116
+msgid "Generar reporte Listado (CSV)"
+msgstr "Generate List report (CSV)"
+
+#: reportes_app/templates/reporte_centro_contacto.html:1399
+msgid "Generar reporte Listado de llamadas atendidas (CSV)"
+msgstr "Generate Answered Calls List report (CSV)"
+
+#: reportes_app/templates/reporte_centro_contacto.html:2860
+msgid "Generar reporte Listado de llamadas atendidas (Egresos) (CSV)"
+msgstr "Generate Answered Calls List (Outbound) report (CSV)"
+
+#: reportes_app/templates/reporte_centro_contacto.html:1536
+msgid "Generar reporte Listado de llamadas no atendidas (CSV)"
+msgstr "Generate Unanswered Calls List report (CSV)"
+
+#: reportes_app/templates/reporte_centro_contacto.html:2999
+msgid "Generar reporte Listado de llamadas no atendidas (Egresos) (CSV)"
+msgstr "Generate Unanswered Calls List (Outbound) report (CSV)"
+
+#: reportes_app/locale/es/LC_MESSAGES/django.po
+#: reportes_app/templates/reporte_centro_contacto.html:988
+msgid "Generar reporte Llamadas de voz por campaña (CSV)"
+msgstr "Generate Voice Calls by campaign report (CSV)"
+
+#: reportes_app/templates/reporte_centro_contacto.html:2475
+msgid "Generar reporte Llamadas de voz por campaña (Egresos) (CSV)"
+msgstr "Generate Voice Calls by campaign (Outbound) report (CSV)"
+
+#: reportes_app/templates/reporte_centro_contacto.html:1169
+msgid "Generar reporte Llamadas por día (CSV)"
+msgstr "Generate Calls by day report (CSV)"
+
+#: reportes_app/templates/reporte_centro_contacto.html:2650
+msgid "Generar reporte Llamadas por día (Egresos) (CSV)"
+msgstr "Generate Calls by day (Outbound) report (CSV)"
+
+#: reportes_app/templates/reporte_centro_contacto.html:1054
+msgid "Generar reporte Llamadas por hora de día (CSV)"
+msgstr "Generate Calls by hour of day report (CSV)"
+
+#: reportes_app/templates/reporte_centro_contacto.html:2545
+msgid "Generar reporte Llamadas por hora de día (Egresos) (CSV)"
+msgstr "Generate Calls by hour of day (Outbound) report (CSV)"
+
+#: reportes_app/templates/reporte_centro_contacto.html:1284
+msgid "Generar reporte Llamadas por mes (CSV)"
+msgstr "Generate Calls by month report (CSV)"
+
+#: reportes_app/templates/reporte_centro_contacto.html:2755
+msgid "Generar reporte Llamadas por mes (Egresos) (CSV)"
+msgstr "Generate Calls by month (Outbound) report (CSV)"
+
+#: reportes_app/templates/reporte_centro_contacto.html:3198
+msgid "Generar reporte Mensajes por campaña (Egresos) (CSV)"
+msgstr "Generate Messages by campaign (Outbound) report (CSV)"
+
+#: reportes_app/templates/reporte_centro_contacto.html:1811
+msgid "Generar reporte Mensajes por dia (CSV)"
+msgstr "Generate Messages by day report (CSV)"
+
+#: reportes_app/templates/reporte_centro_contacto.html:3317
+msgid "Generar reporte Mensajes por dia (Egresos) (CSV)"
+msgstr "Generate Messages by day (Outbound) report (CSV)"
+
+#: reportes_app/templates/reporte_centro_contacto.html:3254
+msgid "Generar reporte Mensajes por hora (Egresos) (CSV)"
+msgstr "Generate Messages by hour (Outbound) report (CSV)"
+
+#: reportes_app/templates/reporte_centro_contacto.html:3384
+msgid "Generar reporte Mensajes por mes (Egresos) (CSV)"
+msgstr "Generate Messages by month (Outbound) report (CSV)"
+
+#: reportes_app/templates/reporte_grafico_campana.html:510
+#: reportes_app/templates/reporte_grafico_campana.html:513
+msgid "Gestiones %"
+msgstr "Dispositions %"
+
+#: reportes_app/templates/reporte_centro_contacto.html:475
+msgid "Gestiones Exitosas"
+msgstr "Engaged Dispositions"
+
+#: reportes_app/forms.py:325
+msgid "Grupo de agentes inválido."
+msgstr "Invalid agent group."
+
+#: reportes_app/templates/reporte_centro_contacto.html:2709
+msgid "Gráfico: Conectadas y No conectadas por fecha"
+msgstr "Chart: Connected and Unconnected by date"
+
+#: reportes_app/templates/reporte_centro_contacto.html:2604
+msgid "Gráfico: Conectadas y No conectadas por hora del día"
+msgstr "Chart: Connected and Unconnected by hour of day"
+
+#: reportes_app/templates/reporte_centro_contacto.html:2814
+msgid "Gráfico: Conectadas y No conectadas por mes"
+msgstr "Chart: Connected and Unconnected by month"
+
+#: reportes_app/templates/reporte_centro_contacto.html:1234
+msgid "Gráfico: Llamadas atendidas, Abandonadas, Expiradas y Transferidas por fecha"
+msgstr "Chart: Answered, Abandoned, Expired and Transferred calls by date"
+
+#: reportes_app/templates/reporte_centro_contacto.html:1119
+#: reportes_app/templates/reporte_centro_contacto.html:676
+msgid "Gráfico: Llamadas atendidas, Abandonadas, Expiradas y Transferidas por hora del día"
+msgstr "Chart: Answered, Abandoned, Expired and Transferred calls by hour of day"
+
+#: reportes_app/templates/reporte_centro_contacto.html:1349
+#: reportes_app/templates/reporte_centro_contacto.html:913
+msgid "Gráfico: Llamadas atendidas, Abandonadas, Expiradas y Transferidas por mes"
+msgstr "Chart: Answered, Abandoned, Expired and Transferred calls by month"
+
+#: reportes_app/services/exportacion_llamadas_por_dia_centro_contacto.py:145
+#: reportes_app/services/exportacion_llamadas_por_hora_centro_contacto.py:158
+#: reportes_app/services/exportacion_llamadas_por_mes_centro_contacto.py:145
+#: reportes_app/services/exportacion_llamadas_voz_centro_contacto.py:174
+#: reportes_app/templates/reporte_centro_contacto.html:1010
+#: reportes_app/templates/reporte_centro_contacto.html:1075
+#: reportes_app/templates/reporte_centro_contacto.html:1190
+#: reportes_app/templates/reporte_centro_contacto.html:1305
+#: reportes_app/templates/reporte_centro_contacto.html:870
+msgid "Habla prom."
+msgstr "Avg. talk"
+
+#: reportes_app/templates/reporte_centro_contacto.html:1152
+#: reportes_app/templates/reporte_centro_contacto.html:2633
+#: reportes_app/templates/reporte_centro_contacto.html:710
+msgid "Hora del día"
+msgstr "Hour of day"
+
+#: reportes_app/forms.py:184
+#: reportes_app/templates/reporte_centro_contacto.html:115
+msgid "Hora desde"
+msgstr "From time"
+
+#: reportes_app/forms.py:189
+#: reportes_app/templates/reporte_centro_contacto.html:120
+msgid "Hora hasta"
+msgstr "To time"
+
+#: reportes_app/services/exportacion_agents_activity_v2_listado.py:194
+msgid "ID Agente"
+msgstr "Agent ID"
+
+#: reportes_app/forms.py:150
+#: reportes_app/templates/reporte_centro_contacto.html:90
+msgid "ID campana"
+msgstr "Campaign ID"
+
+#: reportes_app/forms.py:156
+#: reportes_app/templates/reporte_centro_contacto.html:95
+msgid "ID de contacto"
+msgstr "Contact ID"
+
+#: reportes_app/templates/reporte_centro_contacto.html:442
+msgid "INBOUND (ENTRANTE)"
+msgstr "INBOUND"
+
+#: reportes_app/services/exportacion_conversaciones_no_respondidas_centro_contacto.py:123
+#: reportes_app/services/exportacion_conversaciones_no_respondidas_egresos_centro_contacto.py:123
+#: reportes_app/services/exportacion_conversaciones_respondidas_centro_contacto.py:123
+#: reportes_app/services/exportacion_conversaciones_respondidas_egresos_centro_contacto.py:123
+msgid "Id conversación"
+msgstr "Conversation ID"
+
+#: reportes_app/forms.py:275
+#: reportes_app/forms.py:396
+msgid "Indique el rango de fechas (desde-hasta)."
+msgstr "Specify the date range (from-to)."
+
+#: reportes_app/templates/reporte_centro_contacto.html:162
+msgid "Ingresos"
+msgstr "Inbound"
+
+#: reportes_app/templates/reporte_grafico_campana.html:130
+msgid "Intearcciones Calificadas"
+msgstr "Dispositioned Interactions"
+
+#: reportes_app/apps.py:47
+msgid "Interacciones"
+msgstr "Interactions"
+
+#: reportes_app/templates/reporte_centro_contacto.html:2376
+msgid "Interacciones egresos por mes, sin diferenciar campañas."
+msgstr "Outbound interactions by month, across all campaigns."
+
+#: reportes_app/templates/reporte_grafico_campana.html:418
+msgid "Interacciones por Agente"
+msgstr "Interactions by Agent"
+
+#: reportes_app/templates/reporte_nivel_servicio.html:247
+msgid "KPI Eficiencia"
+msgstr "Efficiency KPI"
+
+#: reportes_app/templates/reporte_nivel_servicio.html:130
+#: reportes_app/templates/reporte_nivel_servicio.html:184
+msgid "KPI de Eficiencia"
+msgstr "Efficiency KPI"
+
+#: reportes_app/apps.py:395
+msgid "KPIs de actividad de agentes (sesión, ready, pausa, ACW)"
+msgstr "Agent activity KPIs (session, ready, pause, ACW)"
+
+#: reportes_app/views_press_one.py:45
+#: reportes_app/views_press_one.py:89
+msgid "La campaña no es Press-One."
+msgstr "The campaign is not Press-One."
+
+#: reportes_app/templates/agents_activity_v2.html:104
+msgid "Listado"
+msgstr "List"
+
+#: reportes_app/templates/reporte_centro_contacto.html:1394
+#: reportes_app/templates/reporte_centro_contacto.html:2855
+msgid "Listado de llamadas atendidas"
+msgstr "Answered calls list"
+
+#: reportes_app/templates/reporte_centro_contacto.html:1531
+#: reportes_app/templates/reporte_centro_contacto.html:2994
+msgid "Listado de llamadas no atendidas"
+msgstr "Unanswered calls list"
+
+#: reportes_app/models.py:1402
+msgid "Llamada bot"
+msgstr "Bot call"
+
+#: reportes_app/templates/reporte_centro_contacto.html:2462
+#: reportes_app/templates/reporte_centro_contacto.html:975
+#: reportes_app/templates/reporte_grafico_campana.html:392
+msgid "Llamadas Atendidas"
+msgstr "Answered Calls"
+
+#: reportes_app/templates/reporte_nivel_servicio.html:151
+#: reportes_app/templates/reporte_nivel_servicio.html:87
+msgid "Llamadas Contestadas"
+msgstr "Answered Calls"
+
+#: reportes_app/services/exportacion_agents_activity_v2_listado.py:205
+msgid "Llamadas In"
+msgstr "Inbound Calls"
+
+#: reportes_app/templates/reporte_centro_contacto.html:2465
+#: reportes_app/templates/reporte_centro_contacto.html:978
+#: reportes_app/templates/reporte_grafico_campana.html:393
+msgid "Llamadas No Atendidas"
+msgstr "Unanswered Calls"
+
+#: reportes_app/templates/reporte_nivel_servicio.html:155
+msgid "Llamadas No Contestadas"
+msgstr "Unanswered Calls"
+
+#: reportes_app/templates/reporte_grafico_campana.html:391
+msgid "Llamadas Ofrecidas"
+msgstr "Offered Calls"
+
+#: reportes_app/services/exportacion_agents_activity_v2_listado.py:206
+msgid "Llamadas Out"
+msgstr "Outbound Calls"
+
+#: reportes_app/templates/reporte_centro_contacto.html:1141
+#: reportes_app/templates/reporte_centro_contacto.html:1256
+#: reportes_app/templates/reporte_centro_contacto.html:1371
+#: reportes_app/templates/reporte_centro_contacto.html:699
+#: reportes_app/templates/reporte_centro_contacto.html:935
+msgid "Llamadas atendidas"
+msgstr "Answered calls"
+
+#: reportes_app/templates/reporte_grafico_campana.html:187
+msgid "Llamadas conectadas: Humano vs IA"
+msgstr "Connected calls: Human vs AI"
+
+#: reportes_app/templates/reporte_centro_contacto.html:2470
+#: reportes_app/templates/reporte_centro_contacto.html:983
+msgid "Llamadas de voz por campaña"
+msgstr "Voice calls by campaign"
+
+#: reportes_app/templates/reporte_nivel_servicio.html:167
+msgid "Llamadas dentro del Objetivo"
+msgstr "Calls within Target"
+
+#: reportes_app/services/exportacion_canalidades_egresos_centro_contacto.py:107
+#: reportes_app/services/exportacion_canalidades_por_dia_egresos_centro_contacto.py:107
+#: reportes_app/services/exportacion_canalidades_por_hora_egresos_centro_contacto.py:107
+#: reportes_app/services/exportacion_canalidades_por_mes_egresos_centro_contacto.py:107
+#: reportes_app/templates/reporte_centro_contacto.html:2188
+#: reportes_app/templates/reporte_centro_contacto.html:2257
+#: reportes_app/templates/reporte_centro_contacto.html:2326
+#: reportes_app/templates/reporte_centro_contacto.html:2396
+msgid "Llamadas enviadas"
+msgstr "Calls sent"
+
+#: reportes_app/services/exportacion_llamadas_por_dia_egresos_centro_contacto.py:153
+#: reportes_app/services/exportacion_llamadas_por_hora_egresos_centro_contacto.py:166
+#: reportes_app/services/exportacion_llamadas_por_mes_egresos_centro_contacto.py:153
+#: reportes_app/services/exportacion_llamadas_voz_egresos_centro_contacto.py:153
+#: reportes_app/templates/reporte_centro_contacto.html:2491
+#: reportes_app/templates/reporte_centro_contacto.html:2560
+#: reportes_app/templates/reporte_centro_contacto.html:2665
+#: reportes_app/templates/reporte_centro_contacto.html:2770
+msgid "Llamadas enviadas (total)"
+msgstr "Calls sent (total)"
+
+#: reportes_app/templates/reporte_grafico_campana.html:384
+msgid "Llamadas por Agente"
+msgstr "Calls by Agent"
+
+#: reportes_app/templates/reporte_centro_contacto.html:1164
+#: reportes_app/templates/reporte_centro_contacto.html:2645
+msgid "Llamadas por día"
+msgstr "Calls by day"
+
+#: reportes_app/templates/reporte_centro_contacto.html:1049
+#: reportes_app/templates/reporte_centro_contacto.html:2540
+msgid "Llamadas por hora de día"
+msgstr "Calls by hour of day"
+
+#: reportes_app/templates/reporte_centro_contacto.html:1279
+#: reportes_app/templates/reporte_centro_contacto.html:2750
+#: reportes_app/templates/reporte_centro_contacto.html:856
+msgid "Llamadas por mes"
+msgstr "Calls by month"
+
+#: reportes_app/templates/reporte_grafico_campana.html:228
+msgid "Llamados fallidas"
+msgstr "Failed calls"
+
+#: reportes_app/templates/reporte_centro_contacto.html:196
+msgid "Market Share Omnicanal"
+msgstr "Omnichannel Share"
+
+#: reportes_app/templates/reporte_centro_contacto.html:3249
+msgid "Mensajes por hora"
+msgstr "Messages by hour"
+
+#: reportes_app/templates/agents_activity_v2.html:129
+msgid "Mostrar agentes"
+msgstr "Show agents"
+
+#: reportes_app/templates/reporte_centro_contacto.html:147
+msgid "Métricas desde"
+msgstr "Metrics from"
+
+#: reportes_app/templates/reporte_nivel_servicio.html:245
+msgid "Nivel Servicio"
+msgstr "Service Level"
+
+#: reportes_app/templates/reporte_centro_contacto.html:168
+msgid "Nivel de Satisfacción"
+msgstr "Satisfaction Level"
+
+#: reportes_app/templates/reporte_nivel_servicio.html:241
+msgid "No Contestadas"
+msgstr "Unanswered"
+
+#: reportes_app/reportes/reporte_llamados_contactados_csv.py:68
+msgid "No atiende"
+msgstr "No answer"
+
+#: reportes_app/templates/reporte_grafico_campana.html:450
+msgid "No hay datos de interacciones por agente en el período seleccionado."
+msgstr "No agent interaction data for the selected period."
+
+#: reportes_app/templates/reporte_grafico_campana.html:531
+msgid "No hay datos de performance en el período."
+msgstr "No performance data for the period."
+
+#: reportes_app/templates/reporte_nivel_servicio.html:304
+msgid "No hay datos disponibles para el período seleccionado."
+msgstr "No data available for the selected period."
+
+#: reportes_app/templates/reporte_centro_contacto.html:1045
+#: reportes_app/templates/reporte_centro_contacto.html:1160
+#: reportes_app/templates/reporte_centro_contacto.html:1275
+#: reportes_app/templates/reporte_centro_contacto.html:1390
+#: reportes_app/templates/reporte_centro_contacto.html:2233
+#: reportes_app/templates/reporte_centro_contacto.html:2302
+#: reportes_app/templates/reporte_centro_contacto.html:2371
+#: reportes_app/templates/reporte_centro_contacto.html:2536
+#: reportes_app/templates/reporte_centro_contacto.html:2641
+#: reportes_app/templates/reporte_centro_contacto.html:2746
+#: reportes_app/templates/reporte_centro_contacto.html:2851
+#: reportes_app/templates/reporte_centro_contacto.html:605
+#: reportes_app/templates/reporte_centro_contacto.html:674
+#: reportes_app/templates/reporte_centro_contacto.html:785
+#: reportes_app/templates/reporte_centro_contacto.html:854
+#: reportes_app/templates/reporte_centro_contacto.html:954
+msgid "No hay datos para el rango y filtros seleccionados. Seleccione campaña y fecha y pulse Buscar."
+msgstr "No data for the selected range and filters. Select a campaign and date and click Search."
+
+#: reportes_app/templates/reporte_centro_contacto.html:2441
+msgid "No hay datos para el rango y filtros seleccionados. Seleccione fecha y pulse Buscar."
+msgstr "No data for the selected range and filters. Select a date and click Search."
+
+#: reportes_app/templates/reporte_centro_contacto.html:1474
+#: reportes_app/templates/reporte_centro_contacto.html:2937
+msgid "No hay llamadas atendidas para el rango y filtros seleccionados."
+msgstr "No answered calls for the selected range and filters."
+
+#: reportes_app/templates/reporte_centro_contacto.html:1574
+#: reportes_app/templates/reporte_centro_contacto.html:3113
+msgid "No hay llamadas no atendidas para el rango y filtros seleccionados."
+msgstr "No unanswered calls for the selected range and filters."
+
+#: reportes_app/templates/reporte_centro_contacto.html:3689
+msgid "No hay registros de transferencia para esta llamada."
+msgstr "No transfer records for this call."
+
+#: reportes_app/templates/reporte_centro_contacto.html:459
+msgid "OUTBOUND (SALIENTE)"
+msgstr "OUTBOUND"
+
+#: reportes_app/templates/agents_activity_v2.html:173
+msgid "Paginación listado"
+msgstr "List pagination"
+
+#: reportes_app/templates/reporte_centro_contacto.html:1485
+#: reportes_app/templates/reporte_centro_contacto.html:2948
+msgid "Paginación listado llamadas atendidas"
+msgstr "Answered calls list pagination"
+
+#: reportes_app/templates/reporte_centro_contacto.html:1585
+#: reportes_app/templates/reporte_centro_contacto.html:3124
+msgid "Paginación listado llamadas no atendidas"
+msgstr "Unanswered calls list pagination"
+
+#: reportes_app/forms.py:307
+msgid "Para seleccionar campañas finalizadas active \"Incluir campañas finalizadas\"."
+msgstr "To select finished campaigns, enable \"Include finished campaigns\"."
+
+#: reportes_app/templates/reporte_centro_contacto.html:206
+msgid "Participación por canal"
+msgstr "Share by channel"
+
+#: reportes_app/services/exportacion_agents_activity_v2_listado.py:198
+msgid "Pause"
+msgstr "Pause"
+
+#: reportes_app/templates/reporte_grafico_campana.html:478
+msgid "Performance de agentes"
+msgstr "Agent performance"
+
+#: reportes_app/templates/reporte_press_one_campana.html:38
+msgid "Por DTMF"
+msgstr "By DTMF"
+
+#: reportes_app/templates/reporte_press_one_campana.html:17
+msgid "Por pregunta"
+msgstr "By question"
+
+#: reportes_app/templates/reporte_nivel_servicio.html:214
+msgid "Porcentaje"
+msgstr "Percentage"
+
+#: reportes_app/templates/reporte_press_one_campana.html:21
+#: reportes_app/templates/reporte_press_one_campana.html:67
+msgid "Pregunta"
+msgstr "Question"
+
+#: reportes_app/templates/reporte_press_one_campana.html:5
+msgid "Press-One"
+msgstr "Press-One"
+
+#: reportes_app/templates/reporte_centro_contacto.html:1677
+#: reportes_app/templates/reporte_centro_contacto.html:397
+msgid "Primera respuesta agente"
+msgstr "First agent response"
+
+#: reportes_app/models.py:612
+msgid "Procesando"
+msgstr "Processing"
+
+#: reportes_app/templates/reporte_centro_contacto.html:418
+msgid "Promedio duración agente"
+msgstr "Average agent duration"
+
+#: reportes_app/templates/reporte_nivel_servicio.html:200
+msgid "Promedio por Llamada"
+msgstr "Average per Call"
+
+#: reportes_app/templates/reporte_nivel_servicio.html:132
+msgid "Promedio/llamada"
+msgstr "Avg./call"
+
+#: reportes_app/services/exportacion_llamadas_atendidas_centro_contacto.py:151
+#: reportes_app/services/exportacion_llamadas_atendidas_egresos_centro_contacto.py:151
+#: reportes_app/templates/reporte_centro_contacto.html:1427
+#: reportes_app/templates/reporte_centro_contacto.html:2888
+msgid "Quien cortó"
+msgstr "Hangup by"
+
+#: reportes_app/templates/reporte_centro_contacto.html:472
+msgid "RESULTADOS DE NEGOCIO"
+msgstr "BUSINESS RESULTS"
+
+#: reportes_app/templates/reporte_nivel_servicio.html:212
+msgid "Rango"
+msgstr "Range"
+
+#: reportes_app/forms.py:121
+#: reportes_app/forms.py:360
+#: reportes_app/templates/agents_activity_v2.html:58
+#: reportes_app/templates/reporte_nivel_servicio.html:35
+msgid "Rango de fechas"
+msgstr "Date range"
+
+#: reportes_app/services/exportacion_agents_activity_v2_listado.py:196
+msgid "Ready"
+msgstr "Ready"
+
+#: reportes_app/templates/reporte_nivel_servicio.html:24
+msgid "Reporte de Nivel de Servicio (Service Level)"
+msgstr "Service Level Report"
+
+#: reportes_app/apps.py:296
+msgid "Reporte de Nivel de Servicio (Service Level) del Centro de Contacto"
+msgstr "Contact Center Service Level Report"
+
+#: reportes_app/apps.py:239
+msgid "Reporte de respuestas Press-One de campaña"
+msgstr "Campaign Press-One responses report"
+
+#: reportes_app/services/exportacion_llamadas_por_dia_centro_contacto.py:140
+#: reportes_app/services/exportacion_llamadas_por_hora_centro_contacto.py:153
+#: reportes_app/services/exportacion_llamadas_por_mes_centro_contacto.py:140
+#: reportes_app/services/exportacion_llamadas_voz_centro_contacto.py:165
+#: reportes_app/templates/reporte_centro_contacto.html:1004
+#: reportes_app/templates/reporte_centro_contacto.html:1070
+#: reportes_app/templates/reporte_centro_contacto.html:1185
+#: reportes_app/templates/reporte_centro_contacto.html:1300
+#: reportes_app/templates/reporte_centro_contacto.html:865
+msgid "Respondidas"
+msgstr "Answered"
+
+#: reportes_app/templates/reporte_de_resultados.html:90
+msgid "Resultado telefónico"
+msgstr "Telephony result"
+
+#: reportes_app/templates/reporte_nivel_servicio.html:144
+msgid "Resumen General"
+msgstr "General Summary"
+
+#: reportes_app/templates/reporte_centro_contacto.html:159
+msgid "Resumen operativo"
+msgstr "Operational summary"
+
+#: reportes_app/templates/reporte_centro_contacto.html:404
+msgid "SLA"
+msgstr "SLA"
+
+#: reportes_app/forms.py:263
+#: reportes_app/templates/agents_activity_v2.html:64
+msgid "Seleccione agentes"
+msgstr "Select agents"
+
+#: reportes_app/templates/reporte_centro_contacto.html:1527
+#: reportes_app/templates/reporte_centro_contacto.html:2990
+msgid "Seleccione campaña y fecha y pulse Buscar para ver el listado de llamadas atendidas."
+msgstr "Select campaign and date and click Search to view the answered calls list."
+
+#: reportes_app/templates/reporte_centro_contacto.html:1627
+#: reportes_app/templates/reporte_centro_contacto.html:3166
+msgid "Seleccione campaña y fecha y pulse Buscar para ver el listado de llamadas no atendidas."
+msgstr "Select campaign and date and click Search to view the unanswered calls list."
+
+#: reportes_app/forms.py:237
+msgid "Seleccione campañas"
+msgstr "Select campaigns"
+
+#: reportes_app/templates/reporte_centro_contacto.html:213
+msgid "Seleccione fecha y pulse Buscar para cargar datos."
+msgstr "Select a date and click Search to load data."
+
+#: reportes_app/forms.py:247
+#: reportes_app/templates/agents_activity_v2.html:75
+msgid "Seleccione grupos de agentes"
+msgstr "Select agent groups"
+
+#: reportes_app/templates/reporte_centro_contacto.html:384
+#: reportes_app/templates/reporte_centro_contacto.html:487
+msgid "Seleccione una campaña y la fecha y pulse Buscar para ver el resumen operativo."
+msgstr "Select a campaign and date and click Search to view the operational summary."
+
+#: reportes_app/services/exportacion_llamadas_por_dia_egresos_centro_contacto.py:157
+#: reportes_app/services/exportacion_llamadas_por_hora_egresos_centro_contacto.py:170
+#: reportes_app/services/exportacion_llamadas_por_mes_egresos_centro_contacto.py:157
+#: reportes_app/services/exportacion_llamadas_voz_egresos_centro_contacto.py:157
+#: reportes_app/templates/reporte_centro_contacto.html:2495
+#: reportes_app/templates/reporte_centro_contacto.html:2564
+#: reportes_app/templates/reporte_centro_contacto.html:2669
+#: reportes_app/templates/reporte_centro_contacto.html:2774
+msgid "Short call"
+msgstr "Short call"
+
+#: reportes_app/templates/reporte_press_one_campana.html:83
+msgid "Sin respuestas aún"
+msgstr "No responses yet"
+
+#: reportes_app/apps.py:278
+msgid "Snapshot JSON de pacing predictivo de una campaña Dialer"
+msgstr "Predictive pacing JSON snapshot for a Dialer campaign"
+
+#: reportes_app/templates/reporte_centro_contacto.html:436
+msgid "Solo Bot"
+msgstr "Bot Only"
+
+#: reportes_app/templates/reporte_centro_contacto.html:3336
+msgid "T Habla prom."
+msgstr "Avg. talk time"
+
+#: reportes_app/services/exportacion_whatsapp_mensajes_por_mes_egresos_centro_contacto.py:116
+msgid "T. Conversacion prom"
+msgstr "Avg. talk time"
+
+#: reportes_app/templates/reporte_centro_contacto.html:407
+msgid "TASA DE TRANSFERENCIA"
+msgstr "TRANSFER RATE"
+
+#: reportes_app/services/exportacion_agents_activity_v2_listado.py:209
+msgid "Talk Time"
+msgstr "Talk Time"
+
+#: reportes_app/templates/reporte_nivel_servicio.html:242
+msgid "Tasa Abandono"
+msgstr "Abandonment Rate"
+
+#: reportes_app/templates/reporte_nivel_servicio.html:243
+msgid "Tasa Transferencia"
+msgstr "Transfer Rate"
+
+#: reportes_app/templates/reporte_nivel_servicio.html:107
+#: reportes_app/templates/reporte_nivel_servicio.html:159
+msgid "Tasa de Abandono"
+msgstr "Abandonment Rate"
+
+#: reportes_app/templates/reporte_nivel_servicio.html:118
+#: reportes_app/templates/reporte_nivel_servicio.html:163
+msgid "Tasa de Transferencia"
+msgstr "Transfer Rate"
+
+#: reportes_app/forms.py:167
+#: reportes_app/templates/reporte_centro_contacto.html:100
+msgid "Telefono / Address / Username"
+msgstr "Phone / Address / Username"
+
+#: reportes_app/reportes/reporte_llamados_contactados_csv.py:668
+msgid "Telefonía - ATV (s)"
+msgstr "Telephony - AHT (s)"
+
+#: reportes_app/reportes/reporte_llamados_contactados_csv.py:667
+msgid "Telefonía - Gestiones %"
+msgstr "Telephony - Dispositions %"
+
+#: reportes_app/reportes/reporte_llamados_contactados_csv.py:669
+msgid "Telefonía - Transfer %"
+msgstr "Telephony - Transfer %"
+
+#: reportes_app/templates/reporte_nivel_servicio.html:196
+msgid "Tiempo ACW"
+msgstr "ACW Time"
+
+#: reportes_app/templates/reporte_nivel_servicio.html:246
+msgid "Tiempo Prom. Espera"
+msgstr "Avg. Wait Time"
+
+#: reportes_app/templates/reporte_nivel_servicio.html:178
+msgid "Tiempo Promedio antes de Abandonar"
+msgstr "Average Time to Abandon"
+
+#: reportes_app/templates/reporte_nivel_servicio.html:172
+msgid "Tiempo Promedio de Espera (Contestadas)"
+msgstr "Average Wait Time (Answered)"
+
+#: reportes_app/templates/reporte_nivel_servicio.html:188
+msgid "Tiempo de Conversación"
+msgstr "Talk Time"
+
+#: reportes_app/forms.py:375
+msgid "Tiempo máximo de espera en cola para considerar cumplimiento del objetivo (default: 20s)"
+msgstr "Maximum queue wait time to meet the target (default: 20s)"
+
+#: reportes_app/templates/reporte_nivel_servicio.html:48
+msgid "Tiempo máximo de espera en cola para cumplir el objetivo (default: 20s)"
+msgstr "Maximum queue wait time to meet the target (default: 20s)"
+
+#: reportes_app/forms.py:374
+#: reportes_app/templates/reporte_nivel_servicio.html:45
+msgid "Tiempo objetivo (segundos)"
+msgstr "Target time (seconds)"
+
+#: reportes_app/templates/reporte_grafico_campana.html:514
+msgid "Tiempo resolución (s)"
+msgstr "Resolution time (s)"
+
+#: reportes_app/templates/reporte_centro_contacto.html:1656
+msgid "Tiempos de respuesta WhatsApp (FRT y SLA)"
+msgstr "WhatsApp response times (FRT and SLA)"
+
+#: reportes_app/services/exportacion_llamadas_por_dia_egresos_centro_contacto.py:156
+#: reportes_app/services/exportacion_llamadas_por_hora_egresos_centro_contacto.py:169
+#: reportes_app/services/exportacion_llamadas_por_mes_egresos_centro_contacto.py:156
+#: reportes_app/services/exportacion_llamadas_voz_egresos_centro_contacto.py:156
+#: reportes_app/templates/reporte_centro_contacto.html:2494
+#: reportes_app/templates/reporte_centro_contacto.html:2563
+#: reportes_app/templates/reporte_centro_contacto.html:2668
+#: reportes_app/templates/reporte_centro_contacto.html:2773
+msgid "Timeout de espera"
+msgstr "Wait timeout"
+
+#: reportes_app/templates/reporte_centro_contacto.html:3677
+msgid "Tipo destino"
+msgstr "Destination type"
+
+#: reportes_app/templates/reporte_centro_contacto.html:3678
+msgid "Tipo transferencia"
+msgstr "Transfer type"
+
+#: reportes_app/forms.py:390
+msgid "Todas las campañas (entrantes y Dialer)"
+msgstr "All campaigns (inbound and Dialer)"
+
+#: reportes_app/templates/reporte_centro_contacto.html:445
+msgid "Total Inbound"
+msgstr "Total Inbound"
+
+#: reportes_app/templates/reporte_nivel_servicio.html:239
+#: reportes_app/templates/reporte_nivel_servicio.html:79
+msgid "Total Llamadas"
+msgstr "Total Calls"
+
+#: reportes_app/templates/reporte_centro_contacto.html:462
+msgid "Total Outbound"
+msgstr "Total Outbound"
+
+#: reportes_app/templates/reporte_centro_contacto.html:1659
+msgid "Total conversaciones"
+msgstr "Total conversations"
+
+#: reportes_app/templates/reporte_nivel_servicio.html:147
+msgid "Total de Llamadas"
+msgstr "Total Calls"
+
+#: reportes_app/templates/reporte_press_one_campana.html:8
+msgid "Total respuestas"
+msgstr "Total responses"
+
+#: reportes_app/templates/reporte_grafico_campana.html:512
+#: reportes_app/templates/reporte_grafico_campana.html:515
+msgid "Transfer %"
+msgstr "Transfer %"
+
+#: reportes_app/templates/reporte_centro_contacto.html:1007
+#: reportes_app/templates/reporte_centro_contacto.html:868
+msgid "Transfer (In/Out)"
+msgstr "Transfer (In/Out)"
+
+#: reportes_app/services/exportacion_agents_activity_v2_listado.py:212
+#: reportes_app/services/exportacion_llamadas_voz_centro_contacto.py:168
+msgid "Transfer In"
+msgstr "Transfer In"
+
+#: reportes_app/services/exportacion_agents_activity_v2_listado.py:213
+#: reportes_app/services/exportacion_llamadas_voz_centro_contacto.py:169
+msgid "Transfer Out"
+msgstr "Transfer Out"
+
+#: reportes_app/templates/reporte_centro_contacto.html:3664
+msgid "Transferencias de la llamada"
+msgstr "Call transfers"
+
+#: reportes_app/services/exportacion_llamadas_por_dia_centro_contacto.py:143
+#: reportes_app/services/exportacion_llamadas_por_hora_centro_contacto.py:156
+#: reportes_app/services/exportacion_llamadas_por_mes_centro_contacto.py:143
+#: reportes_app/templates/reporte_centro_contacto.html:1073
+#: reportes_app/templates/reporte_centro_contacto.html:1144
+#: reportes_app/templates/reporte_centro_contacto.html:1188
+#: reportes_app/templates/reporte_centro_contacto.html:1259
+#: reportes_app/templates/reporte_centro_contacto.html:1303
+#: reportes_app/templates/reporte_centro_contacto.html:1374
+#: reportes_app/templates/reporte_centro_contacto.html:411
+#: reportes_app/templates/reporte_centro_contacto.html:479
+#: reportes_app/templates/reporte_centro_contacto.html:702
+#: reportes_app/templates/reporte_centro_contacto.html:938
+msgid "Transferidas"
+msgstr "Transferred"
+
+#: reportes_app/templates/reporte_centro_contacto.html:425
+msgid "VOLUMEN GENERAL"
+msgstr "GENERAL VOLUME"
+
+#: reportes_app/models.py:611
+msgid "Vacío"
+msgstr "Empty"
+
+#: reportes_app/apps.py:401
+msgid "Vista gráfica de KPIs por agente en rango de tiempo"
+msgstr "Graphical view of KPIs per agent over a date range"
+
+#: reportes_app/templates/reporte_centro_contacto.html:204
+msgid "Volumen total"
+msgstr "Total volume"
+
+#: reportes_app/templates/reporte_llamadas.html:560
+msgid "Voz de tipos de llamadas en campañas Preview"
+msgstr "Voice call types in Preview campaigns"
+
+#: reportes_app/templates/reporte_llamadas.html:383
+msgid "Voz de tipos de llamadas en campañas entrantes"
+msgstr "Voice call types in inbound campaigns"
+
+#: reportes_app/templates/reporte_llamadas.html:489
+msgid "Voz de tipos de llamadas en campañas manuales"
+msgstr "Voice call types in manual campaigns"
+
+#: reportes_app/services/exportacion_canalidades_egresos_centro_contacto.py:110
+#: reportes_app/services/exportacion_canalidades_por_dia_egresos_centro_contacto.py:110
+#: reportes_app/services/exportacion_canalidades_por_hora_egresos_centro_contacto.py:110
+#: reportes_app/services/exportacion_canalidades_por_mes_egresos_centro_contacto.py:110
+#: reportes_app/templates/reporte_centro_contacto.html:2191
+#: reportes_app/templates/reporte_centro_contacto.html:2260
+#: reportes_app/templates/reporte_centro_contacto.html:2329
+#: reportes_app/templates/reporte_centro_contacto.html:2399
+msgid "WhatsApp enviados"
+msgstr "WhatsApp sent"
+
+#: reportes_app/reportes/reporte_llamados_contactados_csv.py:616
+#: reportes_app/templates/reporte_grafico_campana.html:432
+msgid "[email] inbound"
+msgstr "[email] inbound"
+
+#: reportes_app/reportes/reporte_llamados_contactados_csv.py:615
+#: reportes_app/templates/reporte_grafico_campana.html:431
+msgid "[email] outbound"
+msgstr "[email] outbound"
+
+#: reportes_app/reportes/reporte_llamados_contactados_csv.py:614
+#: reportes_app/templates/reporte_grafico_campana.html:430
+msgid "[fb msn] inbound"
+msgstr "[fb msn] inbound"
+
+#: reportes_app/reportes/reporte_llamados_contactados_csv.py:613
+#: reportes_app/templates/reporte_grafico_campana.html:429
+msgid "[fb msn] outbound"
+msgstr "[fb msn] outbound"
+
+#: reportes_app/reportes/reporte_llamados_contactados_csv.py:610
+#: reportes_app/templates/reporte_grafico_campana.html:426
+msgid "[tel] inbound"
+msgstr "[tel] inbound"
+
+#: reportes_app/reportes/reporte_llamados_contactados_csv.py:609
+#: reportes_app/templates/reporte_grafico_campana.html:425
+msgid "[tel] outbound"
+msgstr "[tel] outbound"
+
+#: reportes_app/reportes/reporte_llamados_contactados_csv.py:612
+#: reportes_app/templates/reporte_grafico_campana.html:428
+msgid "[whatsapp] inbound"
+msgstr "[whatsapp] inbound"
+
+#: reportes_app/reportes/reporte_llamados_contactados_csv.py:611
+#: reportes_app/templates/reporte_grafico_campana.html:427
+msgid "[whatsapp] outbound"
+msgstr "[whatsapp] outbound"
+
+#: reportes_app/templates/reporte_centro_contacto.html:147
+msgid "hasta"
+msgstr "to"
+
+#: reportes_app/services/exportacion_llamadas_atendidas_centro_contacto.py:139
+#: reportes_app/services/exportacion_llamadas_atendidas_egresos_centro_contacto.py:139
+#: reportes_app/services/exportacion_llamadas_no_atendidas_centro_contacto.py:139
+#: reportes_app/services/exportacion_llamadas_no_atendidas_egresos_centro_contacto.py:139
+#: reportes_app/templates/reporte_centro_contacto.html:1414
+#: reportes_app/templates/reporte_centro_contacto.html:1551
+#: reportes_app/templates/reporte_centro_contacto.html:2875
+#: reportes_app/templates/reporte_centro_contacto.html:3090
+msgid "initiation_method"
+msgstr "initiation_method"
+
+#: reportes_app/services/exportacion_conversaciones_no_respondidas_centro_contacto.py:122
+#: reportes_app/services/exportacion_conversaciones_no_respondidas_egresos_centro_contacto.py:122
+#: reportes_app/services/exportacion_conversaciones_respondidas_centro_contacto.py:122
+#: reportes_app/services/exportacion_conversaciones_respondidas_egresos_centro_contacto.py:122
+#: reportes_app/services/exportacion_llamadas_atendidas_centro_contacto.py:137
+#: reportes_app/services/exportacion_llamadas_atendidas_egresos_centro_contacto.py:137
+#: reportes_app/services/exportacion_llamadas_no_atendidas_centro_contacto.py:137
+#: reportes_app/services/exportacion_llamadas_no_atendidas_egresos_centro_contacto.py:137
+msgid "interaction_id"
+msgstr "interaction_id"
+
+#: reportes_app/templates/reporte_nivel_servicio.html:108
+#: reportes_app/templates/reporte_nivel_servicio.html:119
+#: reportes_app/templates/reporte_nivel_servicio.html:164
+msgid "llamadas"
+msgstr "calls"
+
+#: reportes_app/services/exportacion_llamadas_atendidas_egresos_centro_contacto.py:157
+msgid "sip_agentic_leg_call_id"
+msgstr "sip_agentic_leg_call_id"
+
+#: reportes_app/templates/reporte_press_one_campana.html:60
+msgid "Últimas respuestas"
+msgstr "Latest responses"

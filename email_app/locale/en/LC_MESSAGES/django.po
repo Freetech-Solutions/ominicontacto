@@ -159,3 +159,49 @@ msgstr "Email campaign conversations"
 #: apps.py:110
 msgid "Detalle de conversación de campaña de correo"
 msgstr "Email campaign conversation detail"
+
+#: email_app/adapter/safe_net.py:105
+msgid "El host de correo apunta a una dirección interna no habilitada. Si el destino es legítimo, un administrador debe agregarlo a EMAIL_HOST_ALLOWLIST."
+msgstr "The mail host points to an internal address that is not allowed. If the destination is legitimate, an administrator must add it to EMAIL_HOST_ALLOWLIST."
+
+#: email_app/adapter/safe_net.py:79
+#: email_app/adapter/safe_net.py:83
+msgid "El host de correo no es válido."
+msgstr "The mail host is not valid."
+
+#: email_app/adapter/safe_net.py:101
+msgid "El host de correo resolvió a una dirección inválida."
+msgstr "The mail host resolved to an invalid address."
+
+#: email_app/api/v1/account.py:64
+msgid "Error de autenticación con el servidor SMTP."
+msgstr "Authentication error with the SMTP server."
+
+#: email_app/api/v1/account.py:68
+msgid "Error de autenticación o protocolo con el servidor IMAP."
+msgstr "Authentication or protocol error with the IMAP server."
+
+#: email_app/api/v1/account.py:66
+msgid "Error de protocolo al comunicarse con el servidor SMTP."
+msgstr "Protocol error while communicating with the SMTP server."
+
+#: email_app/api/v1/account.py:60
+msgid "Error de verificación TLS/SSL al conectar con el servidor de correo."
+msgstr "TLS/SSL verification error while connecting to the mail server."
+
+#: email_app/api/v1/account.py:69
+msgid "No se pudo completar la prueba de conexión con el servidor de correo."
+msgstr "Could not complete the connection test with the mail server."
+
+#: email_app/api/v1/account.py:62
+msgid "No se pudo conectar con el servidor de correo."
+msgstr "Could not connect to the mail server."
+
+#: email_app/adapter/safe_net.py:88
+#: email_app/adapter/safe_net.py:91
+msgid "No se pudo resolver el host del servidor de correo."
+msgstr "Could not resolve the mail server host."
+
+#: email_app/adapter/safe_net.py:64
+msgid "Puerto de servidor de correo inválido."
+msgstr "Invalid mail server port."

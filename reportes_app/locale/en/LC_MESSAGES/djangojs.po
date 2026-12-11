@@ -34,3 +34,200 @@ msgstr "Exportation complete"
 #: static/reportes_app/JS/reporte_resultados_de_base_campana.js:94
 msgid "La exportación a .csv del reporte de "
 msgstr "The exportation to .csv of report of"
+
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:1059
+msgid "Cargando..."
+msgstr "Loading..."
+
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:1082
+msgid "Error al cargar datos. Compruebe el rango de fechas."
+msgstr "Error loading data. Check the date range."
+
+#: reportes_app/static/reportes_app/JS/agents_activity_v2.js:549
+msgid "Final"
+msgstr "End"
+
+#: reportes_app/static/reportes_app/JS/agents_activity_v2.js:370
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:1001
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:1175
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:1242
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:1317
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:1384
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:1455
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:1526
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:1597
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:1668
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:1739
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:1810
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:1881
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:1952
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:2023
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:2094
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:2169
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:2236
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:2307
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:2374
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:2480
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:2586
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:2658
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:2764
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:2831
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:2937
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:532
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:599
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:666
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:733
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:800
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:867
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:934
+msgid "Generando..."
+msgstr "Generating..."
+
+#: reportes_app/static/reportes_app/JS/agents_activity_v2.js:363
+#: reportes_app/static/reportes_app/JS/agents_activity_v2.js:365
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:1159
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:1161
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:1168
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:1170
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:1226
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:1228
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:1235
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:1237
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:1301
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:1303
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:1310
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:1312
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:1368
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:1370
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:1377
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:1379
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:1439
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:1441
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:1448
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:1450
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:1510
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:1512
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:1519
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:1521
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:1581
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:1583
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:1590
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:1592
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:1652
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:1654
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:1661
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:1663
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:1723
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:1725
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:1732
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:1734
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:1794
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:1796
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:1803
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:1805
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:1865
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:1867
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:1874
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:1876
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:1936
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:1938
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:1945
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:1947
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:2007
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:2009
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:2016
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:2018
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:2078
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:2080
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:2087
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:2089
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:2153
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:2155
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:2162
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:2164
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:2220
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:2222
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:2229
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:2231
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:2291
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:2293
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:2300
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:2302
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:2358
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:2360
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:2367
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:2369
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:2464
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:2466
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:2473
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:2475
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:2570
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:2572
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:2579
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:2581
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:2642
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:2644
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:2651
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:2653
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:2748
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:2750
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:2757
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:2759
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:2815
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:2817
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:2824
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:2826
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:2921
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:2923
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:2930
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:2932
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:516
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:518
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:525
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:527
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:583
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:585
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:592
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:594
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:650
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:652
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:659
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:661
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:717
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:719
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:726
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:728
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:784
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:786
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:793
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:795
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:851
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:853
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:860
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:862
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:918
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:920
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:927
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:929
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:985
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:987
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:994
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:996
+msgid "No se pudo iniciar la exportación. Recargue la página e intente de nuevo."
+msgstr "Could not start the export. Reload the page and try again."
+
+#: reportes_app/static/reportes_app/JS/agents_activity_v2.js:546
+msgid "Principio"
+msgstr "Start"
+
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:1086
+msgid "Recurso no encontrado. Recargue la página."
+msgstr "Resource not found. Reload the page."
+
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:1084
+msgid "Sin permiso para cargar este informe."
+msgstr "You do not have permission to load this report."
+
+#: reportes_app/static/reportes_app/JS/reporte_centro_contacto.js:1046
+msgid "URL del informe no configurada. Recargue la página."
+msgstr "Report URL not configured. Reload the page."

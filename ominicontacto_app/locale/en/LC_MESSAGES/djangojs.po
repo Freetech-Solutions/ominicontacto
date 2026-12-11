@@ -482,7 +482,7 @@ msgstr "Search: "
 #: ominicontacto_app/static/ominicontacto/JS/campanas/campana_preview/contactos_asignados.js:69
 #: ominicontacto_app/static/ominicontacto/JS/contactosList.js:159
 msgid "(filtrando de un total de _MAX_ contactos)"
-msgstr "(filtering from a total of _MAX_ contactos)"
+msgstr "(filtering from a total of _MAX_ contacts)"
 
 #: ominicontacto_app/static/ominicontacto/JS/campanas/campana_preview/contactos_asignados.js:71
 #: ominicontacto_app/static/ominicontacto/JS/contactosList.js:161
@@ -864,3 +864,252 @@ msgstr "Transferred chat!"
 #: ominicontacto_app/static/ominicontacto/JS/whatsapp_notifications.js:29
 msgid "¡Chat expirado!"
 msgstr "Expired Chat!"
+
+#: ominicontacto_app/static/ominicontacto/JS/busqueda_grabacion_ex/index.js:666
+#: ominicontacto_app/static/ominicontacto/JS/busqueda_grabacion_ex/index.js:761
+msgid "Análisis no disponible."
+msgstr "Analysis unavailable."
+
+#: ominicontacto_app/static/ominicontacto/JS/sync-concurrency.js:88
+msgid "Atención"
+msgstr "Warning"
+
+#: ominicontacto_app/static/ominicontacto/JS/busqueda_grabacion_ex/index.js:646
+msgid "Aviso"
+msgstr "Notice"
+
+#: ominicontacto_app/static/ominicontacto/JS/dashboardAgentes.js:245
+msgid "Call disposition"
+msgstr "Call disposition"
+
+#: ominicontacto_app/static/ominicontacto/JS/campanas/campana_dialer/campana_list.js:520
+#, javascript-format
+msgid "Campaña %s"
+msgstr "Campaign %s"
+
+#: ominicontacto_app/static/ominicontacto/JS/dashboardAgentes.js:105
+#: ominicontacto_app/static/ominicontacto/JS/dashboardAgentes.js:67
+msgid "Conversación"
+msgstr "Conversation"
+
+#: ominicontacto_app/static/ominicontacto/JS/busqueda_grabacion_ex/index.js:623
+msgid "Descargar"
+msgstr "Download"
+
+#: ominicontacto_app/static/ominicontacto/JS/busqueda_grabacion_ex/index.js:627
+msgid "ERROR"
+msgstr "ERROR"
+
+#: ominicontacto_app/static/ominicontacto/JS/busqueda_grabacion_ex/index.js:841
+msgid "El contenido no es un JSON válido."
+msgstr "Content is not valid JSON."
+
+#: ominicontacto_app/static/ominicontacto/JS/agente/phoneJsController.js:858
+#: ominicontacto_app/static/ominicontacto/JS/agente/phoneJsController.js:864
+msgid "El número no cumple con los patrones de discado configurados"
+msgstr "The number does not match the configured dialing patterns"
+
+#: ominicontacto_app/static/ominicontacto/JS/agente/phoneJsController.js:1704
+#: ominicontacto_app/static/ominicontacto/JS/agente/phoneJsSip.js:449
+#: ominicontacto_app/static/ominicontacto/JS/agente/phoneJsSip.js:596
+msgid "El tipo de transferencia especificado no es válido."
+msgstr "The specified transfer type is invalid."
+
+#: ominicontacto_app/static/ominicontacto/JS/dashboardAgentes.js:250
+msgid "Engaged"
+msgstr "Engaged"
+
+#: ominicontacto_app/static/ominicontacto/JS/busqueda_grabacion_ex/index.js:833
+msgid "Error al cargar el archivo."
+msgstr "Error loading the file."
+
+#: ominicontacto_app/static/ominicontacto/JS/busqueda_grabacion_ex/index.js:860
+#: ominicontacto_app/static/ominicontacto/JS/busqueda_grabacion_ex/index.js:865
+msgid "Error al cargar la transcripción."
+msgstr "Error loading the transcript."
+
+#: ominicontacto_app/static/ominicontacto/JS/busqueda_grabacion_ex/index.js:683
+#: ominicontacto_app/static/ominicontacto/JS/busqueda_grabacion_ex/index.js:700
+msgid "Error al intentar ejecutar la tarea."
+msgstr "Error attempting to run the task."
+
+#: ominicontacto_app/static/ominicontacto/JS/busqueda_grabacion_ex/index.js:766
+msgid "Error de procesamiento"
+msgstr "Processing error"
+
+#: ominicontacto_app/static/ominicontacto/JS/busqueda_grabacion_ex/index.js:659
+msgid "Error de procesamiento. ¿DeseaReintentar?"
+msgstr "Processing error. Do you want to retry?"
+
+#: ominicontacto_app/static/ominicontacto/JS/busqueda_grabacion_ex/index.js:619
+msgid "Generando"
+msgstr "Generating"
+
+#: ominicontacto_app/static/ominicontacto/JS/busqueda_grabacion_ex/index.js:615
+msgid "Generar"
+msgstr "Generate"
+
+#: ominicontacto_app/static/ominicontacto/JS/busqueda_grabacion_ex/index.js:773
+msgid "La transcripción y el resumen de la grabación han finalizado."
+msgstr "Recording transcription and summary have finished."
+
+#: ominicontacto_app/static/ominicontacto/JS/agente/phoneJsController.js:870
+msgid "Llamada bloqueada"
+msgstr "Call blocked"
+
+#: ominicontacto_app/static/ominicontacto/JS/agente/phoneJsController.js:861
+#, javascript-format
+msgid "Llamada bloqueada: %(phone_number)s. %(reason)s"
+msgstr "Call blocked: %(phone_number)s. %(reason)s"
+
+#: ominicontacto_app/static/ominicontacto/JS/dashboardAgentes.js:219
+#: ominicontacto_app/static/ominicontacto/JS/sync-concurrency.js:93
+msgid "No"
+msgstr "No"
+
+#: ominicontacto_app/static/ominicontacto/JS/campanas/campana_dialer/campana_list.js:534
+msgid "No existen campañas"
+msgstr "No campaigns exist"
+
+#: ominicontacto_app/static/ominicontacto/JS/busqueda_grabacion_ex/index.js:812
+msgid "No hay archivo de transcripción disponible."
+msgstr "No transcript file available."
+
+#: ominicontacto_app/static/ominicontacto/JS/agente/phoneJsController.js:1553
+#: ominicontacto_app/static/ominicontacto/JS/agente/phoneJsSip.js:326
+#: ominicontacto_app/static/ominicontacto/JS/agente/phoneJsSip.js:473
+msgid "No hay una llamada activa para transferir."
+msgstr "There is no active call to transfer."
+
+#: ominicontacto_app/static/ominicontacto/JS/agente/phoneJsController.js:1571
+#: ominicontacto_app/static/ominicontacto/JS/agente/phoneJsController.js:1574
+#: ominicontacto_app/static/ominicontacto/JS/agente/phoneJsSip.js:344
+#: ominicontacto_app/static/ominicontacto/JS/agente/phoneJsSip.js:347
+#: ominicontacto_app/static/ominicontacto/JS/agente/phoneJsSip.js:491
+#: ominicontacto_app/static/ominicontacto/JS/agente/phoneJsSip.js:494
+msgid "No se especificó el destino de la transferencia."
+msgstr "Transfer destination was not specified."
+
+#: ominicontacto_app/static/ominicontacto/JS/agente/phoneJsController.js:1866
+msgid "No se pudo cancelar la transferencia. Intente nuevamente."
+msgstr "Could not cancel the transfer. Please try again."
+
+#: ominicontacto_app/static/ominicontacto/JS/agente/phoneJsController.js:1784
+msgid "No se pudo completar la transferencia. Intente nuevamente."
+msgstr "Could not complete the transfer. Please try again."
+
+#: ominicontacto_app/static/ominicontacto/JS/agente/phoneJsController.js:1004
+msgid "No se pudo establecer READY tras force_unpause"
+msgstr "Could not set READY after force_unpause"
+
+#: ominicontacto_app/static/ominicontacto/JS/agente/phoneJsController.js:1649
+#: ominicontacto_app/static/ominicontacto/JS/agente/phoneJsSip.js:425
+#: ominicontacto_app/static/ominicontacto/JS/agente/phoneJsSip.js:572
+msgid "No se pudo iniciar la transferencia. Intente nuevamente."
+msgstr "Could not initiate the transfer. Please try again."
+
+#: ominicontacto_app/static/ominicontacto/JS/agente/phoneJsController.js:1616
+#: ominicontacto_app/static/ominicontacto/JS/agente/phoneJsController.js:1619
+#: ominicontacto_app/static/ominicontacto/JS/agente/phoneJsSip.js:390
+#: ominicontacto_app/static/ominicontacto/JS/agente/phoneJsSip.js:393
+#: ominicontacto_app/static/ominicontacto/JS/agente/phoneJsSip.js:537
+#: ominicontacto_app/static/ominicontacto/JS/agente/phoneJsSip.js:540
+msgid "No se pudo obtener el ID de la llamada para la transferencia."
+msgstr "Could not retrieve the call ID for the transfer."
+
+#: ominicontacto_app/static/ominicontacto/JS/agente/phoneJsController.js:1737
+#: ominicontacto_app/static/ominicontacto/JS/agente/phoneJsController.js:1826
+msgid "No se pudo obtener el ID de la llamada."
+msgstr "Could not retrieve the call ID."
+
+#: ominicontacto_app/static/ominicontacto/JS/agente/phoneJsController.js:1628
+#: ominicontacto_app/static/ominicontacto/JS/agente/phoneJsSip.js:402
+#: ominicontacto_app/static/ominicontacto/JS/agente/phoneJsSip.js:549
+msgid "No se pudo obtener el ID del agente para la transferencia."
+msgstr "Could not retrieve the agent ID for the transfer."
+
+#: ominicontacto_app/static/ominicontacto/JS/agente/phoneJsController.js:1752
+#: ominicontacto_app/static/ominicontacto/JS/agente/phoneJsController.js:1841
+msgid "No se pudo obtener el ID del agente."
+msgstr "Could not retrieve the agent ID."
+
+#: ominicontacto_app/static/ominicontacto/JS/agente/phoneJsController.js:1597
+#: ominicontacto_app/static/ominicontacto/JS/agente/phoneJsSip.js:370
+#: ominicontacto_app/static/ominicontacto/JS/agente/phoneJsSip.js:517
+msgid "No se pudo obtener la información de la llamada para la transferencia."
+msgstr "Could not retrieve call information for the transfer."
+
+#: ominicontacto_app/static/ominicontacto/JS/agente/phoneJsController.js:1722
+#: ominicontacto_app/static/ominicontacto/JS/agente/phoneJsController.js:1811
+msgid "No se pudo obtener la información de la llamada."
+msgstr "Could not retrieve call information."
+
+#: ominicontacto_app/static/ominicontacto/JS/agente/phoneJsController.js:1582
+#: ominicontacto_app/static/ominicontacto/JS/agente/phoneJsSip.js:355
+#: ominicontacto_app/static/ominicontacto/JS/agente/phoneJsSip.js:502
+msgid "No se pudo obtener la información de la sesión para la transferencia."
+msgstr "Could not retrieve session information for the transfer."
+
+#: ominicontacto_app/static/ominicontacto/JS/campanas/campana_dialer/campana_list.js:498
+#, javascript-format
+msgid "Nuevo estado: %s"
+msgstr "New status: %s"
+
+#: ominicontacto_app/static/ominicontacto/JS/busqueda_grabacion_ex/index.js:647
+msgid "Procesamiento en curso."
+msgstr "Processing in progress."
+
+#: ominicontacto_app/static/ominicontacto/JS/busqueda_grabacion_ex/index.js:772
+msgid "Proceso finalizado"
+msgstr "Process finished"
+
+#: ominicontacto_app/static/ominicontacto/JS/busqueda_grabacion_ex/index.js:690
+msgid "Proceso iniciado"
+msgstr "Process started"
+
+#: ominicontacto_app/static/ominicontacto/JS/sync-concurrency.js:50
+#, javascript-format
+msgid "Puede volver a sincronizar en %s segs"
+msgstr "You can synchronize again in %s secs"
+
+#: ominicontacto_app/static/ominicontacto/JS/campanas/campana_dialer/campana_list.js:513
+msgid "Refresque la página para verla"
+msgstr "Refresh the page to view it"
+
+#: ominicontacto_app/static/ominicontacto/JS/dashboardAgentes.js:207
+msgid "Sin registros por el momento."
+msgstr "No records at the moment."
+
+#: ominicontacto_app/static/ominicontacto/JS/dashboardAgentes.js:219
+#: ominicontacto_app/static/ominicontacto/JS/sync-concurrency.js:92
+msgid "Sí"
+msgstr "Yes"
+
+#: ominicontacto_app/static/ominicontacto/JS/busqueda_grabacion_ex/index.js:691
+msgid "Transcripción y resumen en proceso, puede tomar un tiempo. Aguarde por favor."
+msgstr "Transcription and summary in progress, this may take a moment. Please wait."
+
+#: ominicontacto_app/static/ominicontacto/JS/agente/phoneJsController.js:1683
+#: ominicontacto_app/static/ominicontacto/JS/agente/phoneJsSip.js:615
+msgid "Transferencia consultativa a campaña no está soportada aún."
+msgstr "Consultative transfer to a campaign is not supported yet."
+
+#: ominicontacto_app/static/ominicontacto/JS/dashboardAgentes.js:215
+msgid "Voz"
+msgstr "Voice"
+
+#: ominicontacto_app/static/ominicontacto/JS/dashboardAgentes.js:215
+msgid "WhatsApp"
+msgstr "WhatsApp"
+
+#: ominicontacto_app/static/ominicontacto/JS/campanas/campana_dialer/campana_list.js:195
+msgid "no"
+msgstr "no"
+
+#: ominicontacto_app/static/ominicontacto/JS/campanas/campana_dialer/campana_list.js:195
+msgid "sí"
+msgstr "yes"
+
+#: ominicontacto_app/static/ominicontacto/JS/sync-concurrency.js:90
+msgid "¿Desea continuar?"
+msgstr "Do you want to continue?"

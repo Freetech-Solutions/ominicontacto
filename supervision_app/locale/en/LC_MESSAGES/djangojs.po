@@ -249,3 +249,98 @@ msgstr "Error requesting 3-way conference."
 #: supervision_app/static/supervision_app/JS/supervision_agentes.js
 msgid "Error al ejecutar conferencia 3 vías => "
 msgstr "Error executing 3-way conference => "
+
+#: supervision_app/static/supervision_app/JS/supervision_agentes.js:135
+msgid "Error al ejecutar monitoreo => "
+msgstr "Error executing monitoring => "
+
+#: supervision_app/static/supervision_app/JS/supervision_agentes.js:201
+msgid "Error al ejecutar susurro => "
+msgstr "Error executing whisper => "
+
+#: supervision_app/static/supervision_app/JS/supervision_voicebots.js:294
+msgid "Error al finalizar la llamada."
+msgstr "Error ending the call."
+
+#: supervision_app/static/supervision_app/JS/supervision_agentes.js:123
+#: supervision_app/static/supervision_app/JS/supervision_voicebots.js:238
+msgid "Error al iniciar el monitoreo."
+msgstr "Error starting monitoring."
+
+#: supervision_app/static/supervision_app/JS/supervision_agentes.js:189
+#: supervision_app/static/supervision_app/JS/supervision_voicebots.js:269
+msgid "Error al iniciar el susurro."
+msgstr "Error starting whisper."
+
+#: supervision_app/static/supervision_app/JS/supervision_agentes.js:129
+#: supervision_app/static/supervision_app/JS/supervision_agentes.js:195
+#: supervision_app/static/supervision_app/JS/supervision_agentes.js:258
+msgid "Error interno del servidor."
+msgstr "Internal server error."
+
+#: supervision_app/static/supervision_app/JS/supervision_agentes.js:132
+#: supervision_app/static/supervision_app/JS/supervision_agentes.js:154
+#: supervision_app/static/supervision_app/JS/supervision_agentes.js:162
+#: supervision_app/static/supervision_app/JS/supervision_agentes.js:198
+#: supervision_app/static/supervision_app/JS/supervision_agentes.js:219
+#: supervision_app/static/supervision_app/JS/supervision_agentes.js:227
+#: supervision_app/static/supervision_app/JS/supervision_agentes.js:261
+#: supervision_app/static/supervision_app/JS/supervision_agentes.js:88
+#: supervision_app/static/supervision_app/JS/supervision_agentes.js:96
+#: supervision_app/static/supervision_app/JS/supervision_voicebots.js:242
+#: supervision_app/static/supervision_app/JS/supervision_voicebots.js:273
+#: supervision_app/static/supervision_app/JS/supervision_voicebots.js:298
+msgid "Error!"
+msgstr "Error!"
+
+#: supervision_app/static/supervision_app/JS/supervision_agentes.js:127
+#: supervision_app/static/supervision_app/JS/supervision_agentes.js:193
+#: supervision_app/static/supervision_app/JS/supervision_agentes.js:256
+msgid "Error: Parámetros inválidos."
+msgstr "Error: Invalid parameters."
+
+#: supervision_app/static/supervision_app/JS/supervision_voicebots.js:340
+msgid "Finalizar llamada"
+msgstr "End call"
+
+#: supervision_app/static/supervision_app/JS/supervision_voicebots.js:290
+msgid "Llamada finalizada correctamente."
+msgstr "Call ended successfully."
+
+#: supervision_app/static/supervision_app/JS/supervision_agentes.js:119
+#: supervision_app/static/supervision_app/JS/supervision_voicebots.js:234
+msgid "Monitoreo iniciado correctamente."
+msgstr "Monitoring started successfully."
+
+#: supervision_app/static/supervision_app/JS/supervision_agentes.js:163
+#: supervision_app/static/supervision_app/JS/supervision_agentes.js:228
+#: supervision_app/static/supervision_app/JS/supervision_agentes.js:97
+msgid "No se pudo obtener el ID del agente."
+msgstr "Could not retrieve the agent ID."
+
+#: supervision_app/static/supervision_app/JS/supervision_agentes.js:155
+#: supervision_app/static/supervision_app/JS/supervision_agentes.js:220
+#: supervision_app/static/supervision_app/JS/supervision_agentes.js:89
+msgid "No se pudo obtener el ID del supervisor."
+msgstr "Could not retrieve the supervisor ID."
+
+#: supervision_app/static/supervision_app/JS/supervision_voicebots.js:328
+msgid "Susurro"
+msgstr "Whisper"
+
+#: supervision_app/static/supervision_app/JS/supervision_voicebots.js:265
+msgid "Susurro iniciado correctamente."
+msgstr "Whisper started successfully."
+
+#: supervision_app/static/supervision_app/JS/supervision_agentes.js:185
+msgid "Susurro iniciado correctamente. Ahora puede escuchar y hablar con el agente."
+msgstr "Whisper started successfully. You can now listen and speak to the agent."
+
+#: supervision_app/static/supervision_app/JS/supervision_agentes.js:118
+#: supervision_app/static/supervision_app/JS/supervision_agentes.js:184
+#: supervision_app/static/supervision_app/JS/supervision_agentes.js:247
+#: supervision_app/static/supervision_app/JS/supervision_voicebots.js:233
+#: supervision_app/static/supervision_app/JS/supervision_voicebots.js:264
+#: supervision_app/static/supervision_app/JS/supervision_voicebots.js:289
+msgid "Éxito!"
+msgstr "Success!"

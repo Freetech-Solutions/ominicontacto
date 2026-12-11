@@ -3386,7 +3386,7 @@ msgid ""
 "de sus datos."
 msgstr ""
 "<strong>Error!</strong> Error when attempting to determine CSV "
-"delimiter.Cound not process data."
+"delimiter. Could not process data."
 
 #: ominicontacto_app/services/lista_rapida.py:199
 #: ominicontacto_app/views_black_list.py:96
@@ -4437,7 +4437,7 @@ msgstr "Messenger"
 #: ominicontacto_app/templates/agente/campanas_preview.html:57
 #: ominicontacto_app/templates/messages.html:35
 msgid "¡Atención!"
-msgstr "¡Warning!"
+msgstr "Warning!"
 
 #: ominicontacto_app/templates/agente/campanas_preview.html:76
 msgid "Haga click para obtener un contacto de la campaña"
@@ -7113,7 +7113,7 @@ msgstr "Download fast list example"
 
 #: ominicontacto_app/templates/messages.html:27
 msgid "¡Error!"
-msgstr "¡Error!"
+msgstr "Error!"
 
 #: ominicontacto_app/templates/messages.html:43
 msgid "Finalizado"
@@ -7764,7 +7764,7 @@ msgstr "Error creating TTS file"
 
 #: ominicontacto_app/views_archivo_de_audio.py:227
 msgid "No está permitido eliminar un audio en uso por un IVR"
-msgstr "<strong>Error!</strong> Error in conversion process."
+msgstr "It is not allowed to delete an audio file used by an IVR"
 
 #: ominicontacto_app/views_archivo_de_audio.py:246
 msgid ""
@@ -8004,7 +8004,7 @@ msgstr "<strong>Success!</strong> Campaign activated."
 #: ominicontacto_app/views_campana_dialer.py:200
 #: ominicontacto_app/views_campana_dialer.py:441
 msgid "<strong>¡Cuidado!</strong> con el siguiente error: "
-msgstr "<strong>¡Warning!</strong> There was an error: "
+msgstr "<strong>Warning!</strong> There was an error: "
 
 #: ominicontacto_app/views_campana_dialer.py:159
 msgid ""
@@ -8403,3 +8403,992 @@ msgstr "Session Time"
 #: ominicontacto_app/templates/agente/dashboard.html
 msgid "Gestiones"
 msgstr "Engaged"
+
+#: ominicontacto_app/templates/campanas/campana_anis.html:37
+#, python-format
+msgid ""
+"\n"
+"    ANIs en el pool: %(usados)s / %(max)s\n"
+"    "
+msgstr ""
+"\n"
+"    ANIs in pool: %(usados)s / %(max)s\n"
+"    "
+
+#: ominicontacto_app/forms/base.py:170
+#: ominicontacto_app/forms/base.py:325
+msgid "---------"
+msgstr "---------"
+
+#: ominicontacto_app/services/estadisticas_campana.py:439
+#: ominicontacto_app/services/estadisticas_campana.py:440
+#: ominicontacto_app/services/estadisticas_campana.py:57
+msgid "AMD Detected"
+msgstr "AMD Detected"
+
+#: ominicontacto_app/views_campana_ani.py:95
+msgid "ANI agregado correctamente."
+msgstr "ANI added successfully."
+
+#: ominicontacto_app/views_campana_ani.py:104
+msgid "ANI eliminado correctamente."
+msgstr "ANI deleted successfully."
+
+#: ominicontacto_app/templates/campanas/campana_dialer/_pacing_kpis.html:17
+msgid "A_expected"
+msgstr "A_expected"
+
+#: ominicontacto_app/templates/campanas/campana_dialer/_pacing_kpis.html:16
+msgid "A_free"
+msgstr "A_free"
+
+#: ominicontacto_app/services/estadisticas_campana_v2.py:119
+msgid "Abandonadas esperando agente"
+msgstr "Abandoned waiting for agent"
+
+#: ominicontacto_app/forms/base.py:2722
+#: ominicontacto_app/forms/base.py:2729
+msgid "Acción DTMF inválida"
+msgstr "Invalid DTMF action"
+
+#: ominicontacto_app/views_campana_ani.py:83
+msgid "Acción no reconocida."
+msgstr "Unrecognized action."
+
+#: ominicontacto_app/templates/registration/login.html:89
+msgid "Aceptar"
+msgstr "Accept"
+
+#: ominicontacto_app/services/asterisk/regeneracion_asterisk.py:94
+msgid "ActivacionAgenteService: error al intentar create_config_sip(); se ignora porque oml_pjsip_agents.conf ya no se genera como archivo."
+msgstr "ActivacionAgenteService: error attempting create_config_sip(); ignored because oml_pjsip_agents.conf is no longer generated as a file."
+
+#: ominicontacto_app/services/asterisk/regeneracion_asterisk.py:83
+msgid "ActivacionQueueService: error al intentar queues_config_creator(); se ignora porque oml_queues.conf ya no se genera como archivo."
+msgstr "ActivacionQueueService: error attempting queues_config_creator(); ignored because oml_queues.conf is no longer generated as a file."
+
+#: ominicontacto_app/services/estadisticas_campana_v2.py:414
+#: ominicontacto_app/services/estadisticas_campana_v2.py:496
+#, python-format
+msgid "Agente #%(id)s"
+msgstr "Agent #%(id)s"
+
+#: ominicontacto_app/templates/busqueda_grabacion_ex/index.html:218
+msgid "Agente destino"
+msgstr "Target agent"
+
+#: ominicontacto_app/views_agente.py:346
+msgid "Agente destino inválido."
+msgstr "Invalid target agent."
+
+#: ominicontacto_app/services/click2call.py:314
+msgid "Agente destino no válido"
+msgstr "Invalid target agent"
+
+#: ominicontacto_app/services/click2call.py:247
+#: ominicontacto_app/services/click2call.py:378
+msgid "Agente no válido"
+msgstr "Invalid agent"
+
+#: ominicontacto_app/templates/busqueda_grabacion_ex/index.html:217
+msgid "Agente origen"
+msgstr "Source agent"
+
+#: ominicontacto_app/services/click2call.py:309
+msgid "Agente origen no válido"
+msgstr "Invalid source agent"
+
+#: ominicontacto_app/templates/campanas/campana_anis.html:48
+msgid "Agregar ANI"
+msgstr "Add ANI"
+
+#: ominicontacto_app/templates/busqueda_grabacion_ex/index.html:118
+msgid "Analisis"
+msgstr "Analysis"
+
+#: ominicontacto_app/models.py:2013
+msgid "Archivo"
+msgstr "File"
+
+#: ominicontacto_app/forms/base.py:3669
+msgid "Archivo CSV"
+msgstr "CSV File"
+
+#: ominicontacto_app/templates/campanas/campana_anis.html:35
+#: ominicontacto_app/templates/campanas/campana_dialer/campana_list_table_item.html:43
+#: ominicontacto_app/templates/campanas/campana_manual/campana_list.html:39
+#: ominicontacto_app/templates/campanas/campana_preview/campana_list.html:63
+msgid "Asignar ANIs"
+msgstr "Assign ANIs"
+
+#: ominicontacto_app/apps.py:987
+msgid "Asignar ANIs rotativos a una campaña"
+msgstr "Assign rotating ANIs to a campaign"
+
+#: ominicontacto_app/forms/base.py:2421
+#: ominicontacto_app/forms/base.py:2615
+msgid "Audio final"
+msgstr "Ending audio"
+
+#: ominicontacto_app/forms/base.py:2415
+#: ominicontacto_app/forms/base.py:2601
+msgid "Audio inicial"
+msgstr "Initial audio"
+
+#: ominicontacto_app/models.py:456
+msgid "AudioSocket"
+msgstr "AudioSocket"
+
+#: ominicontacto_app/templates/campanas/campana_dialer/press_one_config.html:90
+msgid "Audios de campaña"
+msgstr "Campaign audios"
+
+#: ominicontacto_app/forms/base.py:2052
+msgid "Barajar orden de contactos"
+msgstr "Shuffle contact order"
+
+#: ominicontacto_app/templates/campanas/campana_dialer/nueva_edita_campana.html:116
+msgid "Barajar orden de contactos:"
+msgstr "Shuffle contact order:"
+
+#: ominicontacto_app/services/dialer/omnidialer.py:83
+msgid "Bot agendas"
+msgstr "Bot agendas"
+
+#: ominicontacto_app/services/dialer/omnidialer.py:82
+msgid "Bot detecta muda"
+msgstr "Bot detected silent call"
+
+#: ominicontacto_app/views_campana_ani.py:125
+msgid "CSV procesado: {agregados} agregados, {duplicados} duplicados, {invalidos} inválidos, {rechazados_tope} rechazados por tope."
+msgstr "CSV processed: {agregados} added, {duplicados} duplicates, {invalidos} invalid, {rechazados_tope} rejected due to limit."
+
+#: ominicontacto_app/templates/campanas/campana_dialer/_pacing_kpis.html:13
+msgid "C_dial"
+msgstr "C_dial"
+
+#: ominicontacto_app/templates/campanas/campana_dialer/_pacing_kpis.html:18
+msgid "C_ringing"
+msgstr "C_ringing"
+
+#: ominicontacto_app/forms/base.py:2715
+msgid "Cada DTMF debe tener una calificación"
+msgstr "Each DTMF option must have a disposition"
+
+#: ominicontacto_app/forms/base.py:2663
+msgid "Cada pregunta debe tener identificador y nombre"
+msgstr "Each question must have an identifier and name"
+
+#: ominicontacto_app/templates/busqueda_grabacion_ex/_table-body.html:83
+msgid "Calificación QA"
+msgstr "QA Score"
+
+#: ominicontacto_app/templates/agente/dashboard_v2.html:279
+msgid "Call disposition"
+msgstr "Call disposition"
+
+#: ominicontacto_app/templates/campanas/campana_dialer/press_one_config.html:45
+msgid "Campaña Dialer: Configuración Press-One"
+msgstr "Dialer Campaign: Press-One Configuration"
+
+#: ominicontacto_app/templates/busqueda_grabacion_ex/index.html:219
+msgid "Campaña destino"
+msgstr "Target campaign"
+
+#: ominicontacto_app/templates/campanas/campana_dialer/press_one_config.html:96
+msgid "Campos disponibles (usar como"
+msgstr "Available fields (use as"
+
+#: ominicontacto_app/templates/agente/dashboard.html:288
+msgid "Canal"
+msgstr "Channel"
+
+#: ominicontacto_app/templates/campanas/campana_dialer/detalle.html:49
+#: ominicontacto_app/templates/campanas/campana_dialer/detalle_campana.html:40
+msgid "Canales abiertos PSTN"
+msgstr "Open PSTN channels"
+
+#: ominicontacto_app/services/estadisticas_campana_v2.py:122
+msgid "Canales congestionados"
+msgstr "Congested channels"
+
+#: ominicontacto_app/services/dialer/omnidialer.py:75
+msgid "Cancelaciones"
+msgstr "Cancellations"
+
+#: ominicontacto_app/templates/campanas/campana_anis.html:61
+msgid "Cargar CSV"
+msgstr "Upload CSV"
+
+#: ominicontacto_app/services/click2call.py:205
+msgid "Cliente Gearman no está disponible. Verifique la configuración de GEARMAN_JOB_SERVERS"
+msgstr "Gearman client is unavailable. Check GEARMAN_JOB_SERVERS configuration"
+
+#: ominicontacto_app/templates/agente/base_agente.html:974
+msgid "Completar Transferencia"
+msgstr "Complete Transfer"
+
+#: ominicontacto_app/services/dialer/omnidialer.py:79
+#: ominicontacto_app/templates/campanas/campana_dialer/detalle.html:53
+#: ominicontacto_app/templates/campanas/campana_dialer/detalle_campana.html:46
+msgid "Conectadas no atendidas"
+msgstr "Connected unanswered"
+
+#: ominicontacto_app/templates/registro.html:66
+msgid "Consulta rechazada por el servidor de registro"
+msgstr "Query rejected by the registration server"
+
+#: ominicontacto_app/templates/campanas/campana_anis.html:90
+msgid "Creado"
+msgstr "Created"
+
+#: ominicontacto_app/apps.py:1160
+msgid "Crear un Archivo de Audio vía TTS"
+msgstr "Create an Audio File via TTS"
+
+#: ominicontacto_app/views_campana_dialer_creacion.py:428
+msgid "Cuando el destino de llamada Dialer es \"Agente Remoto\", debe asignarse al menos un agente voicebot a la campaña."
+msgstr "When the Dialer call destination is \"Remote Agent\", at least one voicebot agent must be assigned to the campaign."
+
+#: ominicontacto_app/forms/base.py:3218
+msgid "Cuando el destino de llamada Dialer es 'Agente Remoto', debe asignarse al menos un agente voicebot a la campaña."
+msgstr "When the Dialer call destination is 'Remote Agent', at least one voicebot agent must be assigned to the campaign."
+
+#: ominicontacto_app/forms/base.py:2710
+msgid "DTMF duplicado en pregunta \"{0}\""
+msgstr "Duplicate DTMF in question \"{0}\""
+
+#: ominicontacto_app/forms/base.py:2707
+msgid "DTMF inválido en pregunta \"{0}\" (use 1-99)"
+msgstr "Invalid DTMF in question \"{0}\" (use 1-99)"
+
+#: ominicontacto_app/models.py:2095
+msgid "DTMF {0} → {1}"
+msgstr "DTMF {0} → {1}"
+
+#: ominicontacto_app/views_archivo_de_audio.py:231
+#: ominicontacto_app/views_archivo_de_audio.py:76
+msgid "Datos TTS inválidos"
+msgstr "Invalid TTS data"
+
+#: ominicontacto_app/templates/agente/dashboard.html:290
+#: ominicontacto_app/templates/agente/dashboard_v2.html:244
+msgid "Datos del contacto"
+msgstr "Contact data"
+
+#: ominicontacto_app/forms/base.py:2651
+msgid "Debe configurar al menos una pregunta"
+msgstr "You must configure at least one question"
+
+#: ominicontacto_app/forms/base.py:2583
+msgid "Debe seleccionar un audio de bitácora para {0}"
+msgstr "You must select a library audio for {0}"
+
+#: ominicontacto_app/forms/base.py:131
+#: ominicontacto_app/models.py:474
+msgid "Debe ser una extensión numérica o número E.164 (ej. 1066 o +13236578238)."
+msgstr "Must be a numeric extension or E.164 number (e.g. 1066 or +13236578238)."
+
+#: ominicontacto_app/models.py:2074
+msgid "Derivar a agentes"
+msgstr "Route to agents"
+
+#: ominicontacto_app/templates/busqueda_grabacion_ex/index.html:187
+msgid "Descargar JSON"
+msgstr "Download JSON"
+
+#: ominicontacto_app/templates/busqueda_grabacion_ex/index.html:186
+msgid "Descargar Resumen"
+msgstr "Download Summary"
+
+#: ominicontacto_app/templates/busqueda_grabacion_ex/index.html:185
+msgid "Descargar Transcripción"
+msgstr "Download Transcript"
+
+#: ominicontacto_app/services/estadisticas_campana_v2.py:115
+msgid "Destino no disponibles"
+msgstr "Destination unavailable"
+
+#: ominicontacto_app/templates/agente/dashboard_v2.html:219
+msgid "Detalle de pausas"
+msgstr "Pause details"
+
+#: ominicontacto_app/templates/campanas/campana_dialer/_pacing_kpis.html:15
+msgid "Drop rate"
+msgstr "Drop rate"
+
+#: ominicontacto_app/forms/base.py:3661
+msgid "Ej: +5491112345678"
+msgstr "E.g.: +5491112345678"
+
+#: ominicontacto_app/services/campana_ani.py:100
+msgid "El ANI indicado no existe."
+msgstr "The specified ANI does not exist."
+
+#: ominicontacto_app/templates/campanas/campana_anis.html:64
+msgid "El CSV suma números (primera columna). Duplicados e inválidos se omiten. Tope 10000."
+msgstr "The CSV adds numbers (first column). Duplicates and invalid entries are skipped. Limit: 10000."
+
+#: ominicontacto_app/services/asterisk/supervisor_activity.py:129
+#: ominicontacto_app/services/asterisk/supervisor_activity.py:140
+#: ominicontacto_app/services/asterisk/supervisor_activity.py:187
+#: ominicontacto_app/services/asterisk/supervisor_activity.py:198
+#: ominicontacto_app/services/asterisk/supervisor_activity.py:77
+#: ominicontacto_app/services/asterisk/supervisor_activity.py:88
+msgid "El agente no está en llamada"
+msgstr "The agent is not on a call"
+
+#: ominicontacto_app/services/click2call.py:134
+msgid "El agente ya posee una llamada activa."
+msgstr "The agent already has an active call."
+
+#: ominicontacto_app/services/base_de_datos_contactos.py:178
+msgid "El archivo CSV posee mas registros de los permitidos ({max_filas})."
+msgstr "The CSV file has more records than allowed ({max_filas})."
+
+#: ominicontacto_app/views_user_profiles.py:893
+msgid "El archivo CSV tiene filas con cantidad de columnas inconsistente. Verifique el formato e intente nuevamente."
+msgstr "The CSV file has rows with an inconsistent number of columns. Check the format and try again."
+
+#: ominicontacto_app/views_campana_ani.py:120
+msgid "El archivo debe ser CSV."
+msgstr "The file must be a CSV."
+
+#: ominicontacto_app/services/campana_ani.py:93
+msgid "El número ANI ya existe en esta campaña."
+msgstr "The ANI number already exists in this campaign."
+
+#: ominicontacto_app/services/click2call.py:103
+msgid "El número está en la lista Robinson (blacklist) y no puede ser llamado."
+msgstr "The number is on the do-not-call list (blacklist) and cannot be called."
+
+#: ominicontacto_app/services/campana_ani.py:87
+msgid "El pool de ANIs ya alcanzó el máximo de {0}."
+msgstr "The ANI pool has already reached the maximum of {0}."
+
+#: ominicontacto_app/forms/base.py:990
+msgid "El rango de fechas debe tener el formato dd/mm/aaaa - dd/mm/aaaa"
+msgstr "The date range must use the format dd/mm/yyyy - dd/mm/yyyy"
+
+#: ominicontacto_app/templates/registro.html:68
+msgid "El servidor de registro no permite leer el valor"
+msgstr "The registration server does not allow reading the value"
+
+#: ominicontacto_app/services/asterisk/supervisor_activity.py:150
+msgid "El supervisor debe tener perfil de agente para realizar conferencia de tres vías"
+msgstr "The supervisor must have an agent profile to perform a three-way conference"
+
+#: ominicontacto_app/templates/agente/dashboard_v2.html:284
+msgid "Engaged"
+msgstr "Engaged"
+
+#: ominicontacto_app/services/dialer/wombat_api.py:76
+#: ominicontacto_app/services/dialer/wombat_api.py:95
+#, python-format
+msgid "Error actualizando WOMBAT: %s"
+msgstr "Error updating WOMBAT: %s"
+
+#: ominicontacto_app/views_campana_creacion.py:479
+msgid "Error al agregar agentes a la campaña"
+msgstr "Error adding agents to the campaign"
+
+#: ominicontacto_app/views_user_profiles.py:556
+msgid "Error al eliminar agente de las colas"
+msgstr "Error removing agent from queues"
+
+#: ominicontacto_app/services/asterisk/supervisor_activity.py:109
+#: ominicontacto_app/services/asterisk/supervisor_activity.py:167
+#: ominicontacto_app/services/asterisk/supervisor_activity.py:218
+msgid "Error al publicar comando en Redis"
+msgstr "Error publishing command to Redis"
+
+#: ominicontacto_app/services/dialer/wombat_api.py:110
+#: ominicontacto_app/services/dialer/wombat_api.py:119
+#: ominicontacto_app/services/dialer/wombat_api.py:135
+#, python-format
+msgid "Error consultando WOMBAT: %s"
+msgstr "Error querying WOMBAT: %s"
+
+#: ominicontacto_app/services/dialer/omnidialer.py:71
+msgid "Error de canal"
+msgstr "Channel error"
+
+#: ominicontacto_app/services/dialer/omnidialer.py:74
+msgid "Error de ruta"
+msgstr "Route error"
+
+#: ominicontacto_app/services/asterisk/supervisor_activity.py:123
+#: ominicontacto_app/services/asterisk/supervisor_activity.py:181
+#: ominicontacto_app/services/asterisk/supervisor_activity.py:71
+msgid "Error: Redis no disponible"
+msgstr "Error: Redis unavailable"
+
+#: ominicontacto_app/apps.py:828
+msgid "Espera de llamada multinúmero (Agente)"
+msgstr "Multi-number call wait (Agent)"
+
+#: ominicontacto_app/templates/campanas/campana_dialer/_pacing_kpis.html:21
+msgid "Evento"
+msgstr "Event"
+
+#: ominicontacto_app/services/estadisticas_campana_v2.py:121
+msgid "Expiradas esperando agente"
+msgstr "Expired waiting for agent"
+
+#: ominicontacto_app/forms/base.py:174
+#: ominicontacto_app/forms/base.py:329
+#: ominicontacto_app/forms/base.py:408
+#: ominicontacto_app/models.py:478
+msgid "Extensión voicebot (E.164)"
+msgstr "Voicebot extension (E.164)"
+
+#: ominicontacto_app/services/click2call.py:54
+msgid "Formato de teléfono no válido"
+msgstr "Invalid phone format"
+
+#: ominicontacto_app/services/dialer/omnidialer.py:81
+msgid "Gestión del bot"
+msgstr "Bot handling"
+
+#: ominicontacto_app/models.py:2075
+msgid "Guardar respuesta + próxima pregunta"
+msgstr "Save answer + next question"
+
+#: ominicontacto_app/models.py:2073
+msgid "Guardar respuesta y finalizar"
+msgstr "Save answer and finish"
+
+#: ominicontacto_app/templates/agente/dashboard_v2.html:221
+msgid "Haz clic en el botón para ver el detalle."
+msgstr "Click the button to view details."
+
+#: ominicontacto_app/services/click2call.py:252
+msgid "ID de campaña no válido"
+msgstr "Invalid campaign ID"
+
+#: ominicontacto_app/forms/base.py:2666
+msgid "Identificadores de pregunta duplicados"
+msgstr "Duplicate question identifiers"
+
+#: ominicontacto_app/apps.py:830
+msgid "Interfaz web embebida (webui)"
+msgstr "Embedded web interface (webui)"
+
+#: ominicontacto_app/views_archivo_de_audio.py:219
+msgid "JSON inválido"
+msgstr "Invalid JSON"
+
+#: ominicontacto_app/services/sistema_externo/safe_http.py:154
+msgid "La URL apunta a una dirección interna no habilitada. Si el destino es legítimo, un administrador debe agregarlo a SITIO_EXTERNO_ALLOWLIST"
+msgstr "The URL points to an internal address that is not allowed. If the destination is legitimate, an administrator must add it to SITIO_EXTERNO_ALLOWLIST"
+
+#: ominicontacto_app/services/sistema_externo/safe_http.py:139
+msgid "La URL no tiene un host válido"
+msgstr "The URL does not have a valid host"
+
+#: ominicontacto_app/forms/base.py:2718
+msgid "La calificación \"{0}\" no pertenece a la campaña"
+msgstr "Disposition \"{0}\" does not belong to the campaign"
+
+#: ominicontacto_app/forms/base.py:2701
+msgid "La pregunta \"{0}\" debe tener al menos una opción DTMF"
+msgstr "Question \"{0}\" must have at least one DTMF option"
+
+#: ominicontacto_app/forms/base.py:2679
+msgid "La pregunta \"{0}\" requiere un audio de la bitácora"
+msgstr "Question \"{0}\" requires a library audio"
+
+#: ominicontacto_app/services/sistema_externo/interaccion_sistema_externo.py:144
+msgid "La respuesta es una redirección, que no está permitida"
+msgstr "The response is a redirect, which is not allowed"
+
+#: ominicontacto_app/services/dialer/omnidialer.py:73
+#: ominicontacto_app/templates/campanas/campana_dialer/detalle.html:52
+#: ominicontacto_app/templates/campanas/campana_dialer/detalle_campana.html:45
+msgid "Llamadas conectadas"
+msgstr "Connected calls"
+
+#: ominicontacto_app/services/estadisticas_campana_v2.py:1231
+msgid "Llamadas conectadas Colaboración IA + Humano"
+msgstr "Connected calls AI + Human collaboration"
+
+#: ominicontacto_app/services/estadisticas_campana_v2.py:1230
+msgid "Llamadas conectadas al Agente de IA"
+msgstr "Connected calls to AI Agent"
+
+#: ominicontacto_app/services/estadisticas_campana_v2.py:1229
+msgid "Llamadas conectadas al agente (Humano)"
+msgstr "Connected calls to Agent (Human)"
+
+#: ominicontacto_app/services/estadisticas_campana_v2.py:1245
+msgid "Llamadas conectadas: Humano vs IA"
+msgstr "Connected calls: Human vs AI"
+
+#: ominicontacto_app/services/click2call.py:146
+msgid "Límite de llamadas por intervalo excedido. Intente nuevamente."
+msgstr "Call rate limit per interval exceeded. Please try again."
+
+#: ominicontacto_app/services/click2call.py:158
+msgid "Límite global de llamadas concurrentes excedido. Intente nuevamente."
+msgstr "Global concurrent calls limit exceeded. Please try again."
+
+#: ominicontacto_app/templates/campanas/campana_dialer/press_one_config.html:150
+msgid "MVP: una sola pregunta por campaña. Las opciones DTMF solo pueden finalizar o derivar a agentes."
+msgstr "MVP: single question per campaign. DTMF options can only finish or route to agents."
+
+#: ominicontacto_app/templates/campanas/campana_dialer/press_one_config.html:92
+msgid "Modo archivo (bitácora) o secuencia TTS con segmentos fijos y dinámicos {{ campo }} de la base de contactos."
+msgstr "File mode (audio library) or TTS sequence with static and dynamic {{ campo }} segments from the contact database."
+
+#: ominicontacto_app/templates/campanas/campana_dialer/_pacing_kpis.html:11
+msgid "Motivo"
+msgstr "Reason"
+
+#: ominicontacto_app/forms/base.py:2441
+msgid "Motor TTS"
+msgstr "TTS Engine"
+
+#: ominicontacto_app/templates/campanas/campana_dialer/press_one_config.html:113
+msgid "Motor usado para materializar audios fijos y sintetizar campos dinámicos en llamada."
+msgstr "Engine used to render static audios and synthesize dynamic fields during a call."
+
+#: ominicontacto_app/templates/registro.html:41
+msgid "Máx. Agentes Concurrentes"
+msgstr "Max Concurrent Agents"
+
+#: ominicontacto_app/services/dialer/omnidialer.py:70
+#: ominicontacto_app/services/estadisticas_campana_v2.py:111
+msgid "No atiende"
+msgstr "No answer"
+
+#: ominicontacto_app/views_agente.py:275
+msgid "No es posible llamar al contacto. El agente no participa en la campaña."
+msgstr "Cannot call the contact. The agent does not belong to the campaign."
+
+#: ominicontacto_app/views_agente.py:282
+msgid "No es posible llamar al contacto. El contacto no corresponde a la campaña."
+msgstr "Cannot call the contact. The contact does not belong to the campaign."
+
+#: ominicontacto_app/asterisk_config.py:775
+msgid "No existe configuración AMD para generar oml_amd.conf"
+msgstr "No AMD configuration exists to generate oml_amd.conf"
+
+#: ominicontacto_app/templates/campanas/campana_anis.html:112
+msgid "No hay ANIs asignados a esta campaña."
+msgstr "No ANIs assigned to this campaign."
+
+#: ominicontacto_app/services/asterisk/supervisor_activity.py:143
+#: ominicontacto_app/services/asterisk/supervisor_activity.py:201
+#: ominicontacto_app/services/asterisk/supervisor_activity.py:91
+msgid "No hay llamada activa gestionada por el ACD"
+msgstr "No active call managed by the ACD"
+
+#: ominicontacto_app/templates/agente/dashboard_v2.html:225
+msgid "No hay pausas para mostrar."
+msgstr "No pauses to display."
+
+#: ominicontacto_app/templates/busqueda_grabacion_ex/index.html:226
+msgid "No hay registros de transferencia para esta llamada."
+msgstr "No transfer records for this call."
+
+#: ominicontacto_app/templates/campanas/campana_dialer/press_one_config.html:103
+msgid "No se detectaron campos de la base de contactos. Los segmentos dinámicos no podrán validarse hasta asignar una BD."
+msgstr "No contact database fields were detected. Dynamic segments cannot be validated until a database is assigned."
+
+#: ominicontacto_app/views_user_profiles.py:901
+msgid "No se pudo importar el archivo CSV: {0}"
+msgstr "Could not import the CSV file: {0}"
+
+#: ominicontacto_app/services/sistema_externo/safe_http.py:143
+#: ominicontacto_app/services/sistema_externo/safe_http.py:145
+msgid "No se pudo resolver el host de la URL"
+msgstr "Could not resolve the URL host"
+
+#: ominicontacto_app/views_grabacion.py:100
+msgid "No tiene permiso para acceder a las grabaciones."
+msgstr "You do not have permission to access recordings."
+
+#: ominicontacto_app/services/agenda_contacto.py:57
+msgid "No tiene permiso para modificar la agenda personal de otro agente."
+msgstr "You do not have permission to modify another agent's personal agenda."
+
+#: ominicontacto_app/services/estadisticas_campana_v2.py:123
+msgid "Numero no enrutable"
+msgstr "Unroutable number"
+
+#: ominicontacto_app/forms/base.py:3658
+msgid "Número ANI"
+msgstr "ANI Number"
+
+#: ominicontacto_app/services/campana_ani.py:84
+msgid "Número ANI inválido."
+msgstr "Invalid ANI number."
+
+#: ominicontacto_app/services/click2call.py:383
+msgid "Número de destino no válido"
+msgstr "Invalid destination number"
+
+#: ominicontacto_app/templates/agente/dashboard.html:289
+#: ominicontacto_app/templates/agente/dashboard_v2.html:243
+msgid "Número marcado"
+msgstr "Dialed number"
+
+#: ominicontacto_app/templates/agente/dashboard_v2.html:201
+msgid "Ocultar detalle de pausas"
+msgstr "Hide pause details"
+
+#: ominicontacto_app/templates/campanas/campana_dialer/_pacing_kpis.html:14
+msgid "P_hit"
+msgstr "P_hit"
+
+#: ominicontacto_app/templates/campanas/campana_dialer/_pacing_kpis.html:4
+msgid "Pacing predictivo"
+msgstr "Predictive pacing"
+
+#: ominicontacto_app/templates/registro.html:70
+msgid "Pendiente de sincronización con el servidor de registro"
+msgstr "Pending synchronization with the registration server"
+
+#: ominicontacto_app/templates/campanas/campana_dialer/press_one_config.html:148
+msgid "Pregunta"
+msgstr "Question"
+
+#: ominicontacto_app/forms/base.py:2692
+msgid "Pregunta \"{0}\""
+msgstr "Question \"{0}\""
+
+#: ominicontacto_app/models.py:1951
+#: ominicontacto_app/templates/campanas/campana_dialer/create_update_queue.html:50
+#: ominicontacto_app/templates/campanas/campana_dialer/opcion_calificacion.html:42
+#: ominicontacto_app/templates/campanas/campana_dialer/press_one_config.html:63
+msgid "Press-One"
+msgstr "Press-One"
+
+#: ominicontacto_app/forms/base.py:2654
+msgid "Press-One MVP admite una sola pregunta"
+msgstr "Press-One MVP supports a single question"
+
+#: ominicontacto_app/forms/base.py:2725
+msgid "Press-One MVP no admite anidar preguntas"
+msgstr "Press-One MVP does not support nested questions"
+
+#: ominicontacto_app/models.py:2039
+msgid "Press-One de {0}"
+msgstr "Press-One of {0}"
+
+#: ominicontacto_app/forms/base.py:124
+#: ominicontacto_app/forms/base.py:127
+msgid "Requerido cuando Voicebot SIP está activado."
+msgstr "Required when SIP Voicebot is enabled."
+
+#: ominicontacto_app/models.py:2124
+msgid "Respuesta {0} callid={1}"
+msgstr "Response {0} callid={1}"
+
+#: ominicontacto_app/templates/campanas/campana_dialer/campana_list_table_item.html:65
+msgid "Respuestas Press-One"
+msgstr "Press-One Responses"
+
+#: ominicontacto_app/apps.py:826
+msgid "Resultado de la búsqueda de grabaciones"
+msgstr "Recording search results"
+
+#: ominicontacto_app/services/reporte_resultados_de_base.py:69
+msgid "Resultado telefónico"
+msgstr "Telephony result"
+
+#: ominicontacto_app/templates/busqueda_grabacion_ex/index.html:172
+msgid "Resumen"
+msgstr "Summary"
+
+#: ominicontacto_app/models.py:455
+msgid "SIP"
+msgstr "SIP"
+
+#: ominicontacto_app/forms/base.py:156
+#: ominicontacto_app/forms/base.py:311
+#: ominicontacto_app/forms/base.py:397
+#: ominicontacto_app/models.py:450
+msgid "SIP remote"
+msgstr "SIP remote"
+
+#: ominicontacto_app/forms/base.py:238
+#: ominicontacto_app/forms/base.py:239
+#: ominicontacto_app/forms/base.py:360
+#: ominicontacto_app/forms/base.py:361
+#: ominicontacto_app/forms/base.py:419
+#: ominicontacto_app/forms/base.py:420
+msgid "SIP remote y Voicebot son mutuamente excluyentes."
+msgstr "SIP remote and Voicebot are mutually exclusive."
+
+#: ominicontacto_app/asterisk_config.py:597
+msgid "Se omite la escritura de oml_extensions_outr.conf; la configuración de rutas salientes ya no se genera como archivo."
+msgstr "Skipping oml_extensions_outr.conf write; outbound routes configuration is no longer generated as a file."
+
+#: ominicontacto_app/asterisk_config.py:236
+msgid "Se omite la escritura de oml_pjsip_agents.conf; la configuración SIP de agentes ya no se genera como archivo."
+msgstr "Skipping oml_pjsip_agents.conf write; agent SIP configuration is no longer generated as a file."
+
+#: ominicontacto_app/asterisk_config.py:479
+msgid "Se omite la escritura de oml_queues.conf; la configuración de colas ya no se genera como archivo."
+msgstr "Skipping oml_queues.conf write; queue configuration is no longer generated as a file."
+
+#: ominicontacto_app/views_campana_ani.py:111
+msgid "Se vació el pool de ANIs."
+msgstr "ANI pool cleared."
+
+#: ominicontacto_app/services/press_one/audio_segments.py:89
+#: ominicontacto_app/services/press_one/audio_segments.py:95
+msgid "Secuencia de audio TTS inválida"
+msgstr "Invalid TTS audio sequence"
+
+#: ominicontacto_app/forms/base.py:2416
+#: ominicontacto_app/forms/base.py:2422
+msgid "Seleccione un audio de la bitácora (modo archivo)"
+msgstr "Select a library audio (file mode)"
+
+#: ominicontacto_app/templates/busqueda_grabacion_ex/_table-body.html:80
+msgid "Sentimiento"
+msgstr "Sentiment"
+
+#: ominicontacto_app/templates/registro.html:64
+msgid "Servidor de registro sin respuesta"
+msgstr "Registration server not responding"
+
+#: ominicontacto_app/templates/campanas/campana_anis.html:42
+msgid "Si la campaña tiene ANIs en el pool, el ACD rota el Caller ID en cada llamada saliente (manual o dialer). Si el pool está vacío, se usa el CID de la campaña o el de la troncal."
+msgstr "If the campaign has ANIs in the pool, the ACD rotates the Caller ID on each outbound call (manual or dialer). If the pool is empty, the campaign or trunk CID is used."
+
+#: ominicontacto_app/services/dialer/omnidialer.py:80
+msgid "Sin disposición"
+msgstr "No disposition"
+
+#: ominicontacto_app/templates/registro.html:62
+msgid "Sin límite definido en el servidor de registro"
+msgstr "No limit defined on the registration server"
+
+#: ominicontacto_app/templates/agente/dashboard.html:301
+#: ominicontacto_app/templates/agente/dashboard_v2.html:255
+msgid "Sin registros por el momento."
+msgstr "No records at the moment."
+
+#: ominicontacto_app/templates/campanas/campana_dialer/_pacing_kpis.html:6
+#: ominicontacto_app/templates/campanas/campana_dialer/_pacing_kpis.html:8
+msgid "Sin snapshot / TTL expirado"
+msgstr "No snapshot / TTL expired"
+
+#: ominicontacto_app/templates/registro.html:60
+msgid "Sincronizado con el servidor de registro"
+msgstr "Synchronized with the registration server"
+
+#: ominicontacto_app/views/base.py:233
+msgid "Su sesión de presencia expiró por inactividad. Inicie sesión nuevamente."
+msgstr "Your presence session expired due to inactivity. Please log in again."
+
+#: ominicontacto_app/templates/campanas/campana_anis.html:70
+msgid "Subir CSV"
+msgstr "Upload CSV"
+
+#: ominicontacto_app/services/sistema_externo/safe_http.py:169
+#: ominicontacto_app/services/sistema_externo/safe_http.py:249
+msgid "Sólo se permiten URLs http o https"
+msgstr "Only http or https URLs are allowed"
+
+#: ominicontacto_app/models.py:2014
+msgid "TTS"
+msgstr "TTS"
+
+#: ominicontacto_app/services/dialer/omnidialer.py:68
+msgid "Teléfono no existe"
+msgstr "Phone does not exist"
+
+#: ominicontacto_app/services/click2call.py:51
+msgid "Teléfono no válido"
+msgstr "Invalid phone"
+
+#: ominicontacto_app/services/dialer/omnidialer.py:72
+msgid "Teléfono ocupado"
+msgstr "Phone busy"
+
+#: ominicontacto_app/services/dialer/omnidialer.py:69
+msgid "Temporalmente no disponible"
+msgstr "Temporarily unavailable"
+
+#: ominicontacto_app/templates/campanas/campana_dialer/_pacing_kpis.html:20
+msgid "Throttle latched"
+msgstr "Throttle latched"
+
+#: ominicontacto_app/templates/campanas/campana_dialer/_pacing_kpis.html:19
+msgid "Throttle streak"
+msgstr "Throttle streak"
+
+#: ominicontacto_app/services/dialer/omnidialer.py:78
+msgid "Timeout de cola"
+msgstr "Queue timeout"
+
+#: ominicontacto_app/templates/campanas/campana_dialer/_pacing_kpis.html:22
+msgid "Timestamp"
+msgstr "Timestamp"
+
+#: ominicontacto_app/views_agente.py:362
+msgid "Tipo de destino inválido."
+msgstr "Invalid destination type."
+
+#: ominicontacto_app/templates/busqueda_grabacion_ex/index.html:214
+msgid "Tipo destino"
+msgstr "Destination type"
+
+#: ominicontacto_app/templates/busqueda_grabacion_ex/index.html:215
+msgid "Tipo transferencia"
+msgstr "Transfer type"
+
+#: ominicontacto_app/templates/busqueda_grabacion_ex/_table-body.html:77
+#: ominicontacto_app/templates/busqueda_grabacion_ex/index.html:168
+msgid "Transcripción"
+msgstr "Transcript"
+
+#: ominicontacto_app/templates/busqueda_grabacion_ex/index.html:157
+msgid "Transcripción y resumen"
+msgstr "Transcript and summary"
+
+#: ominicontacto_app/templates/busqueda_grabacion_ex/index.html:113
+msgid "Transferencia"
+msgstr "Transfer"
+
+#: ominicontacto_app/templates/busqueda_grabacion_ex/index.html:200
+msgid "Transferencias de la llamada"
+msgstr "Call transfers"
+
+#: ominicontacto_app/forms/base.py:164
+#: ominicontacto_app/forms/base.py:319
+#: ominicontacto_app/forms/base.py:401
+#: ominicontacto_app/models.py:462
+msgid "Transporte voicebot"
+msgstr "Voicebot transport"
+
+#: ominicontacto_app/forms/base.py:169
+#: ominicontacto_app/forms/base.py:324
+#: ominicontacto_app/forms/base.py:405
+#: ominicontacto_app/models.py:467
+msgid "Troncal SIP (voicebot)"
+msgstr "SIP Trunk (voicebot)"
+
+#: ominicontacto_app/services/sistema_externo/safe_http.py:167
+msgid "URL inválida"
+msgstr "Invalid URL"
+
+#: ominicontacto_app/templates/campanas/campana_anis.html:82
+msgid "Vaciar pool"
+msgstr "Clear pool"
+
+#: ominicontacto_app/import_export.py:27
+msgid "Valor de autenticación inválido: '{0}'. Use 'LDAP' o 'Normal'."
+msgstr "Invalid authentication value: '{0}'. Use 'LDAP' or 'Normal'."
+
+#: ominicontacto_app/templates/busqueda_grabacion_ex/index.html:176
+msgid "Ver JSON"
+msgstr "View JSON"
+
+#: ominicontacto_app/templates/agente/dashboard_v2.html:200
+msgid "Ver detalle de pausas"
+msgstr "View pause details"
+
+#: ominicontacto_app/forms/base.py:159
+#: ominicontacto_app/forms/base.py:314
+#: ominicontacto_app/forms/base.py:399
+#: ominicontacto_app/models.py:451
+msgid "Voicebot"
+msgstr "Voicebot"
+
+#: ominicontacto_app/forms/base.py:2448
+msgid "Voz TTS"
+msgstr "TTS Voice"
+
+#: ominicontacto_app/forms/base.py:2634
+msgid "Voz incorrecta para el motor TTS seleccionado"
+msgstr "Invalid voice for the selected TTS engine"
+
+#: ominicontacto_app/services/estadisticas_campana_v2.py:1260
+msgid "WhatsApp conectadas Colaboración IA + Humano"
+msgstr "WhatsApp connected AI + Human collaboration"
+
+#: ominicontacto_app/services/estadisticas_campana_v2.py:1258
+msgid "WhatsApp conectadas al Agente Humano"
+msgstr "WhatsApp connected to Human Agent"
+
+#: ominicontacto_app/services/estadisticas_campana_v2.py:1259
+msgid "WhatsApp conectadas al Agente de IA"
+msgstr "WhatsApp connected to AI Agent"
+
+#: ominicontacto_app/templates/registro.html:44
+msgid "ilimitado"
+msgstr "unlimited"
+
+#: ominicontacto_app/templates/campanas/campana_dialer/_pacing_kpis.html:20
+msgid "no"
+msgstr "no"
+
+#: ominicontacto_app/services/dialer/omnidialer.py:76
+msgid "shortcall"
+msgstr "shortcall"
+
+#: ominicontacto_app/templates/campanas/campana_dialer/_pacing_kpis.html:20
+msgid "sí"
+msgstr "yes"
+
+#: ominicontacto_app/services/press_one/audio_segments.py:137
+msgid "{0}Debe indicar al menos un segmento de audio"
+msgstr "{0}You must specify at least one audio segment"
+
+#: ominicontacto_app/services/press_one/audio_segments.py:185
+msgid "{0}Segmento dinámico {1}: debe indicar un campo"
+msgstr "{0}Dynamic segment {1}: you must specify a field"
+
+#: ominicontacto_app/services/press_one/audio_segments.py:189
+msgid "{0}Segmento dinámico {1}: el campo \"{2}\" no está en la base de contactos"
+msgstr "{0}Dynamic segment {1}: field \"{2}\" is not in the contact database"
+
+#: ominicontacto_app/services/press_one/audio_segments.py:174
+msgid "{0}Segmento fijo {1}: audio de bitácora inexistente"
+msgstr "{0}Static segment {1}: library audio does not exist"
+
+#: ominicontacto_app/services/press_one/audio_segments.py:170
+msgid "{0}Segmento fijo {1}: audio_id inválido"
+msgstr "{0}Static segment {1}: invalid audio_id"
+
+#: ominicontacto_app/services/press_one/audio_segments.py:160
+msgid "{0}Segmento fijo {1}: el texto no puede estar vacío"
+msgstr "{0}Static segment {1}: text cannot be empty"
+
+#: ominicontacto_app/services/press_one/audio_segments.py:146
+msgid "{0}Segmento {1} inválido"
+msgstr "{0}Segment {1} is invalid"
+
+#: ominicontacto_app/services/press_one/audio_segments.py:150
+msgid "{0}Segmento {1}: tipo debe ser fijo o dinamico"
+msgstr "{0}Segment {1}: type must be static (fijo) or dynamic (dinamico)"
+
+#: ominicontacto_app/templates/campanas/campana_anis.html:79
+msgid "¿Vaciar todo el pool de ANIs de esta campaña?"
+msgstr "Clear the entire ANI pool for this campaign?"
+
+#: ominicontacto_app/forms/base.py:2646
+#: ominicontacto_app/forms/base.py:2648
+msgid "Árbol Press-One inválido"
+msgstr "Invalid Press-One tree"
+
+#: ominicontacto_app/templates/agente/dashboard_v2.html:172
+msgid "Última actualización"
+msgstr "Last update"
+
+#: ominicontacto_app/templates/agente/dashboard.html:283
+msgid "Últimas interacciones"
+msgstr "Recent interactions"
+
+#: ominicontacto_app/templates/agente/dashboard_v2.html:238
+msgid "Últimas llamadas"
+msgstr "Recent calls"
+
+#: ominicontacto_app/templates/campanas/campana_dialer/_pacing_kpis.html:12
+msgid "γ (gamma)"
+msgstr "γ (gamma)"

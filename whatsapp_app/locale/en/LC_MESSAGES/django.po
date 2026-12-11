@@ -930,3 +930,8 @@ msgstr "Text"
 #: models.py:118
 msgid "Imagen"
 msgstr "Image"
+
+#: whatsapp_app/api/v1/linea_serializers.py:550
+#: whatsapp_app/api/v1/linea_serializers.py:96
+msgid "Configuración incorrecta para el tipo de proveedor. Se requiere app_name, app_id y app_secret"
+msgstr "Invalid configuration for the provider type. app_name, app_id and app_secret are required"

@@ -1985,3 +1985,872 @@ msgstr "Exportation of Disposition Forms to a .csv file in process"
 #: views/wombat_dialer.py:47 views/wombat_dialer.py:90
 msgid "Refrescando. Espere al menos 15 segundos mientras finaliza el proceso."
 msgstr "Refreshing. Wait at least 15 seconds while the process ends."
+
+#: api_app/views/reports_centro_contacto.py:5488
+#, python-format
+msgid "%(count)s agentes seleccionados"
+msgstr "%(count)s agents selected"
+
+#: api_app/views/reports_centro_contacto.py:5389
+#, python-format
+msgid "%(count)s campañas seleccionadas"
+msgstr "%(count)s campaigns selected"
+
+#: api_app/views/reports_centro_contacto.py:5443
+#, python-format
+msgid "%(count)s grupos seleccionados"
+msgstr "%(count)s groups selected"
+
+#: api_app/views/reports_agent_activity_v2.py:534
+#: api_app/views/reports_agent_activity_v2.py:539
+#: api_app/views/reports_centro_contacto.py:5462
+#: api_app/views/reports_centro_contacto.py:5466
+#: api_app/views/reports_centro_contacto.py:8016
+#: api_app/views/reports_centro_contacto.py:8018
+msgid "Agente inválido."
+msgstr "Invalid agent."
+
+#: api_app/apps.py:1034
+msgid "Agregar un tercer participante (3-way conference) a la llamada"
+msgstr "Add a third participant (3-way conference) to the call"
+
+#: api_app/views/verloop.py:509
+#: api_app/views/voicebot.py:532
+msgid "An error occurred while creating the disposition"
+msgstr "An error occurred while creating the disposition"
+
+#: api_app/views/verloop.py:547
+#: api_app/views/voicebot.py:570
+#: api_app/views/voicebot_agenda.py:388
+msgid "An unexpected error occurred. Please contact support if this persists."
+msgstr "An unexpected error occurred. Please contact support if this persists."
+
+#: api_app/services/base_datos_contacto_service.py:156
+msgid "Archivo excede máximo de filas permitidas ({max_filas}). {detalle}"
+msgstr "File exceeds maximum allowed rows ({max_filas}). {detalle}"
+
+#: api_app/views/voicebot_agenda.py:178
+msgid "Campaign ID"
+msgstr "Campaign ID"
+
+#: api_app/views/voicebot_agenda.py:239
+msgid "Campaign has no contact database"
+msgstr "Campaign has no contact database"
+
+#: api_app/views/voicebot_agenda.py:272
+msgid "Campaign has no voicebot agent"
+msgstr "Campaign has no voicebot agent"
+
+#: api_app/views/voicebot_agenda.py:220
+msgid "Campaign not found or not active"
+msgstr "Campaign not found or not active"
+
+#: api_app/views/agenda_contacto.py:100
+msgid "Campaña inexistente o inactiva."
+msgstr "Campaign does not exist or is inactive."
+
+#: api_app/views/reports_centro_contacto.py:5398
+#: api_app/views/reports_centro_contacto.py:7969
+msgid "Campaña inválida o fuera del alcance seleccionado."
+msgstr "Invalid campaign or outside the selected scope."
+
+#: api_app/views/reports_centro_contacto.py:5372
+#: api_app/views/reports_centro_contacto.py:5377
+#: api_app/views/reports_centro_contacto.py:7952
+#: api_app/views/reports_centro_contacto.py:7955
+msgid "Campaña inválida."
+msgstr "Invalid campaign."
+
+#: api_app/apps.py:1046
+msgid "Cancelar transferencia consultativa sobre la llamada propia"
+msgstr "Cancel consultative transfer on own call"
+
+#: api_app/apps.py:1037
+msgid "Colgar la llamada activa del agente autenticado"
+msgstr "Hang up active call of authenticated agent"
+
+#: api_app/apps.py:1043
+msgid "Completar transferencia consultativa sobre la llamada propia"
+msgstr "Complete consultative transfer on own call"
+
+#: api_app/views/voicebot_agenda.py:183
+msgid "Contact ID"
+msgstr "Contact ID"
+
+#: api_app/views/verloop.py:397
+#: api_app/views/voicebot.py:396
+#: api_app/views/voicebot_agenda.py:250
+msgid "Contact does not belong to campaign database"
+msgstr "Contact does not belong to campaign database"
+
+#: api_app/views/verloop.py:337
+#: api_app/views/voicebot.py:336
+#: api_app/views/voicebot_agenda.py:231
+msgid "Contact not found"
+msgstr "Contact not found"
+
+#: api_app/views/agenda_contacto.py:120
+msgid "Contacto inexistente o no pertenece a la campaña."
+msgstr "Contact does not exist or does not belong to the campaign."
+
+#: api_app/views/base_de_contactos.py:298
+#: api_app/views/base_de_contactos.py:302
+msgid "Contacto inexistente."
+msgstr "Contact does not exist."
+
+#: api_app/apps.py:649
+msgid "Crear o actualizar una agenda de contacto"
+msgstr "Create or update a contact agenda"
+
+#: api_app/views/base_de_contactos.py:232
+msgid "Debe indicar un idExternalSystem válido."
+msgstr "You must specify a valid idExternalSystem."
+
+#: api_app/apps.py:704
+msgid "Dispara tareas de analisis de grabaciones"
+msgstr "Triggers recording analysis tasks"
+
+#: api_app/views/verloop.py:479
+#: api_app/views/voicebot.py:502
+msgid "Disposition created successfully"
+msgstr "Disposition created successfully"
+
+#: api_app/views/verloop.py:356
+#: api_app/views/voicebot.py:355
+msgid "Disposition option not found"
+msgstr "Disposition option not found"
+
+#: api_app/views/verloop.py:477
+#: api_app/views/voicebot.py:500
+msgid "Disposition updated successfully"
+msgstr "Disposition updated successfully"
+
+#: api_app/services/base_datos_contacto_service.py:120
+msgid "El archivo CSV posee mas registros de los permitidos ({max_filas})."
+msgstr "The CSV file has more records than allowed ({max_filas})."
+
+#: api_app/views/agente.py:521
+msgid "Error al actualizar heartbeat"
+msgstr "Error updating heartbeat"
+
+#: api_app/views/verloop.py:507
+#: api_app/views/voicebot.py:530
+msgid "Error creating disposition"
+msgstr "Error creating disposition"
+
+#: api_app/apps.py:661
+msgid "Establece el estado READY del agente sin ejecutar login."
+msgstr "Sets the agent READY state without performing login."
+
+#: api_app/apps.py:1049
+msgid "Estadísticas y KPIs agregados por campaña"
+msgstr "Aggregated statistics and KPIs by campaign"
+
+#: api_app/views/reports_centro_contacto.py:8170
+msgid "Exportación de Canalidades por campaña (Egresos) a CSV en proceso."
+msgstr "Exporting Channels by campaign (Outbound) to CSV."
+
+#: api_app/views/reports_centro_contacto.py:8127
+msgid "Exportación de Canalidades por campaña a CSV en proceso."
+msgstr "Exporting Channels by campaign to CSV."
+
+#: api_app/views/reports_centro_contacto.py:8342
+msgid "Exportación de Canalidades por día (Egresos) a CSV en proceso."
+msgstr "Exporting Channels by day (Outbound) to CSV."
+
+#: api_app/views/reports_centro_contacto.py:8299
+msgid "Exportación de Canalidades por día a CSV en proceso."
+msgstr "Exporting Channels by day to CSV."
+
+#: api_app/views/reports_centro_contacto.py:8256
+msgid "Exportación de Canalidades por hora (Egresos) a CSV en proceso."
+msgstr "Exporting Channels by hour (Outbound) to CSV."
+
+#: api_app/views/reports_centro_contacto.py:8213
+msgid "Exportación de Canalidades por hora a CSV en proceso."
+msgstr "Exporting Channels by hour to CSV."
+
+#: api_app/views/reports_centro_contacto.py:8428
+msgid "Exportación de Canalidades por mes (Egresos) a CSV en proceso."
+msgstr "Exporting Channels by month (Outbound) to CSV."
+
+#: api_app/views/reports_centro_contacto.py:8385
+msgid "Exportación de Canalidades por mes a CSV en proceso."
+msgstr "Exporting Channels by month to CSV."
+
+#: api_app/views/reports_centro_contacto.py:9037
+msgid "Exportación de Conversaciones Respondidas (Egresos) a CSV en proceso."
+msgstr "Exporting Answered Conversations (Outbound) to CSV."
+
+#: api_app/views/reports_centro_contacto.py:8994
+msgid "Exportación de Conversaciones Respondidas a CSV en proceso."
+msgstr "Exporting Answered Conversations to CSV."
+
+#: api_app/views/reports_centro_contacto.py:9122
+msgid "Exportación de Conversaciones no respondidas (Egresos) a CSV en proceso."
+msgstr "Exporting Unanswered Conversations (Outbound) to CSV."
+
+#: api_app/views/reports_centro_contacto.py:9079
+msgid "Exportación de Conversaciones no respondidas a CSV en proceso."
+msgstr "Exporting Unanswered Conversations to CSV."
+
+#: api_app/views/reports_agent_activity_v2.py:727
+msgid "Exportación de Listado de Agentes (Performance) a CSV en proceso."
+msgstr "Exporting Agents List (Performance) to CSV."
+
+#: api_app/views/reports_centro_contacto.py:8518
+msgid "Exportación de Listado de llamadas atendidas (Egresos) a CSV en proceso."
+msgstr "Exporting Answered Calls List (Outbound) to CSV."
+
+#: api_app/views/reports_centro_contacto.py:8471
+msgid "Exportación de Listado de llamadas atendidas a CSV en proceso."
+msgstr "Exporting Answered Calls List to CSV."
+
+#: api_app/views/reports_centro_contacto.py:8608
+msgid "Exportación de Listado de llamadas no atendidas (Egresos) a CSV en proceso."
+msgstr "Exporting Unanswered Calls List (Outbound) to CSV."
+
+#: api_app/views/reports_centro_contacto.py:8561
+msgid "Exportación de Listado de llamadas no atendidas a CSV en proceso."
+msgstr "Exporting Unanswered Calls List to CSV."
+
+#: api_app/views/reports_centro_contacto.py:8694
+msgid "Exportación de Llamadas de voz por campaña (Egresos) a CSV en proceso."
+msgstr "Exporting Voice Calls by campaign (Outbound) to CSV."
+
+#: api_app/views/reports_centro_contacto.py:8651
+msgid "Exportación de Llamadas de voz por campaña a CSV en proceso."
+msgstr "Exporting Voice Calls by campaign to CSV."
+
+#: api_app/views/reports_centro_contacto.py:8866
+msgid "Exportación de Llamadas por día (Egresos) a CSV en proceso."
+msgstr "Exporting Calls by day (Outbound) to CSV."
+
+#: api_app/views/reports_centro_contacto.py:8823
+msgid "Exportación de Llamadas por día a CSV en proceso."
+msgstr "Exporting Calls by day to CSV."
+
+#: api_app/views/reports_centro_contacto.py:8780
+msgid "Exportación de Llamadas por hora de día (Egresos) a CSV en proceso."
+msgstr "Exporting Calls by hour of day (Outbound) to CSV."
+
+#: api_app/views/reports_centro_contacto.py:8737
+msgid "Exportación de Llamadas por hora de día a CSV en proceso."
+msgstr "Exporting Calls by hour of day to CSV."
+
+#: api_app/views/reports_centro_contacto.py:8952
+msgid "Exportación de Llamadas por mes (Egresos) a CSV en proceso."
+msgstr "Exporting Calls by month (Outbound) to CSV."
+
+#: api_app/views/reports_centro_contacto.py:8909
+msgid "Exportación de Llamadas por mes a CSV en proceso."
+msgstr "Exporting Calls by month to CSV."
+
+#: api_app/views/reports_centro_contacto.py:9289
+msgid "Exportación de Mensajes por campaña (Egresos) a CSV en proceso."
+msgstr "Exporting Messages by campaign (Outbound) to CSV."
+
+#: api_app/views/reports_centro_contacto.py:9246
+msgid "Exportación de Mensajes por campaña a CSV en proceso."
+msgstr "Exporting Messages by campaign to CSV."
+
+#: api_app/views/reports_centro_contacto.py:9372
+msgid "Exportación de Mensajes por día (Egresos) a CSV en proceso."
+msgstr "Exporting Messages by day (Outbound) to CSV."
+
+#: api_app/views/reports_centro_contacto.py:9330
+msgid "Exportación de Mensajes por día a CSV en proceso."
+msgstr "Exporting Messages by day to CSV."
+
+#: api_app/views/reports_centro_contacto.py:9205
+msgid "Exportación de Mensajes por hora (Egresos) a CSV en proceso."
+msgstr "Exporting Messages by hour (Outbound) to CSV."
+
+#: api_app/views/reports_centro_contacto.py:9163
+msgid "Exportación de Mensajes por hora de día a CSV en proceso."
+msgstr "Exporting Messages by hour of day to CSV."
+
+#: api_app/views/reports_centro_contacto.py:9455
+msgid "Exportación de Mensajes por mes (Egresos) a CSV en proceso."
+msgstr "Exporting Messages by month (Outbound) to CSV."
+
+#: api_app/views/reports_centro_contacto.py:9413
+msgid "Exportación de Mensajes por mes a CSV en proceso."
+msgstr "Exporting Messages by month to CSV."
+
+#: api_app/views/supervisor.py:796
+msgid "Exportación de calificaciones por agente a .csv en proceso"
+msgstr "Exporting dispositions by agent to CSV"
+
+#: api_app/views/supervisor.py:908
+msgid "Exportación de interacciones por agente a .csv en proceso"
+msgstr "Exporting interactions by agent to CSV"
+
+#: api_app/views/supervisor.py:852
+msgid "Exportación de performance de agentes a .csv en proceso"
+msgstr "Exporting agent performance to CSV"
+
+#: api_app/apps.py:524
+msgid "Exportar reporte de calificaciones por agente de una campaña a csv"
+msgstr "Export campaign agent dispositions report to CSV"
+
+#: api_app/apps.py:527
+msgid "Exportar reporte de interacciones por agente de una campaña a csv"
+msgstr "Export campaign agent interactions report to CSV"
+
+#: api_app/apps.py:530
+msgid "Exportar reporte de performance de agentes de una campaña a csv"
+msgstr "Export campaign agent performance report to CSV"
+
+#: api_app/apps.py:545
+msgid "Exportar tabla Canalidades por campaña (Egresos) del reporte centro de contacto a CSV"
+msgstr "Export Channels by campaign (Outbound) table from contact center report to CSV"
+
+#: api_app/apps.py:542
+msgid "Exportar tabla Canalidades por campaña del reporte centro de contacto a CSV"
+msgstr "Export Channels by campaign table from contact center report to CSV"
+
+#: api_app/apps.py:557
+msgid "Exportar tabla Canalidades por día (Egresos) del reporte centro de contacto a CSV"
+msgstr "Export Channels by day (Outbound) table from contact center report to CSV"
+
+#: api_app/apps.py:554
+msgid "Exportar tabla Canalidades por día del reporte centro de contacto a CSV"
+msgstr "Export Channels by day table from contact center report to CSV"
+
+#: api_app/apps.py:551
+msgid "Exportar tabla Canalidades por hora (Egresos) del reporte centro de contacto a CSV"
+msgstr "Export Channels by hour (Outbound) table from contact center report to CSV"
+
+#: api_app/apps.py:548
+msgid "Exportar tabla Canalidades por hora del reporte centro de contacto a CSV"
+msgstr "Export Channels by hour table from contact center report to CSV"
+
+#: api_app/apps.py:563
+msgid "Exportar tabla Canalidades por mes (Egresos) del reporte centro de contacto a CSV"
+msgstr "Export Channels by month (Outbound) table from contact center report to CSV"
+
+#: api_app/apps.py:560
+msgid "Exportar tabla Canalidades por mes del reporte centro de contacto a CSV"
+msgstr "Export Channels by month table from contact center report to CSV"
+
+#: api_app/apps.py:608
+msgid "Exportar tabla Conversaciones Respondidas (Egresos/WhatsApp) del reporte centro de contacto a CSV"
+msgstr "Export Answered Conversations (Outbound/WhatsApp) table from contact center report to CSV"
+
+#: api_app/apps.py:605
+msgid "Exportar tabla Conversaciones Respondidas (WhatsApp) del reporte centro de contacto a CSV"
+msgstr "Export Answered Conversations (WhatsApp) table from contact center report to CSV"
+
+#: api_app/apps.py:614
+msgid "Exportar tabla Conversaciones no respondidas (Egresos/WhatsApp) del reporte centro de contacto a CSV"
+msgstr "Export Unanswered Conversations (Outbound/WhatsApp) table from contact center report to CSV"
+
+#: api_app/apps.py:611
+msgid "Exportar tabla Conversaciones no respondidas (WhatsApp) del reporte centro de contacto a CSV"
+msgstr "Export Unanswered Conversations (WhatsApp) table from contact center report to CSV"
+
+#: api_app/apps.py:572
+msgid "Exportar tabla Listado de llamadas atendidas (Egresos) del reporte centro de contacto a CSV"
+msgstr "Export Answered Calls List (Outbound) table from contact center report to CSV"
+
+#: api_app/apps.py:566
+msgid "Exportar tabla Listado de llamadas atendidas del reporte centro de contacto a CSV"
+msgstr "Export Answered Calls List table from contact center report to CSV"
+
+#: api_app/apps.py:578
+msgid "Exportar tabla Listado de llamadas no atendidas (Egresos) del reporte centro de contacto a CSV"
+msgstr "Export Unanswered Calls List (Outbound) table from contact center report to CSV"
+
+#: api_app/apps.py:575
+msgid "Exportar tabla Listado de llamadas no atendidas del reporte centro de contacto a CSV"
+msgstr "Export Unanswered Calls List table from contact center report to CSV"
+
+#: api_app/apps.py:641
+msgid "Exportar tabla Listado del reporte de actividad de agentes (v2) a CSV"
+msgstr "Export List table from agent activity report (v2) to CSV"
+
+#: api_app/apps.py:584
+msgid "Exportar tabla Llamadas de voz por campaña (Egresos) del reporte centro de contacto a CSV"
+msgstr "Export Voice Calls by campaign (Outbound) table from contact center report to CSV"
+
+#: api_app/apps.py:581
+msgid "Exportar tabla Llamadas de voz por campaña del reporte centro de contacto a CSV"
+msgstr "Export Voice Calls by campaign table from contact center report to CSV"
+
+#: api_app/apps.py:596
+msgid "Exportar tabla Llamadas por día (Egresos/Voz) del reporte centro de contacto a CSV"
+msgstr "Export Calls by day (Outbound/Voice) table from contact center report to CSV"
+
+#: api_app/apps.py:593
+msgid "Exportar tabla Llamadas por día (Voz) del reporte centro de contacto a CSV"
+msgstr "Export Calls by day (Voice) table from contact center report to CSV"
+
+#: api_app/apps.py:590
+msgid "Exportar tabla Llamadas por hora de día (Egresos/Voz) del reporte centro de contacto a CSV"
+msgstr "Export Calls by hour of day (Outbound/Voice) table from contact center report to CSV"
+
+#: api_app/apps.py:587
+msgid "Exportar tabla Llamadas por hora de día (Voz) del reporte centro de contacto a CSV"
+msgstr "Export Calls by hour of day (Voice) table from contact center report to CSV"
+
+#: api_app/apps.py:602
+msgid "Exportar tabla Llamadas por mes (Egresos/Voz) del reporte centro de contacto a CSV"
+msgstr "Export Calls by month (Outbound/Voice) table from contact center report to CSV"
+
+#: api_app/apps.py:599
+msgid "Exportar tabla Llamadas por mes (Voz) del reporte centro de contacto a CSV"
+msgstr "Export Calls by month (Voice) table from contact center report to CSV"
+
+#: api_app/apps.py:626
+msgid "Exportar tabla Mensajes por campaña (Egresos/WhatsApp) del reporte centro de contacto a CSV"
+msgstr "Export Messages by campaign (Outbound/WhatsApp) table from contact center report to CSV"
+
+#: api_app/apps.py:623
+msgid "Exportar tabla Mensajes por campaña (WhatsApp) del reporte centro de contacto a CSV"
+msgstr "Export Messages by campaign (WhatsApp) table from contact center report to CSV"
+
+#: api_app/apps.py:632
+msgid "Exportar tabla Mensajes por día (Egresos/WhatsApp) del reporte centro de contacto a CSV"
+msgstr "Export Messages by day (Outbound/WhatsApp) table from contact center report to CSV"
+
+#: api_app/apps.py:629
+msgid "Exportar tabla Mensajes por día (WhatsApp) del reporte centro de contacto a CSV"
+msgstr "Export Messages by day (WhatsApp) table from contact center report to CSV"
+
+#: api_app/apps.py:620
+msgid "Exportar tabla Mensajes por hora (Egresos/WhatsApp) del reporte centro de contacto a CSV"
+msgstr "Export Messages by hour (Outbound/WhatsApp) table from contact center report to CSV"
+
+#: api_app/apps.py:617
+msgid "Exportar tabla Mensajes por hora de día (WhatsApp) del reporte centro de contacto a CSV"
+msgstr "Export Messages by hour of day (WhatsApp) table from contact center report to CSV"
+
+#: api_app/apps.py:638
+msgid "Exportar tabla Mensajes por mes (Egresos/WhatsApp) del reporte centro de contacto a CSV"
+msgstr "Export Messages by month (Outbound/WhatsApp) table from contact center report to CSV"
+
+#: api_app/apps.py:635
+msgid "Exportar tabla Mensajes por mes (WhatsApp) del reporte centro de contacto a CSV"
+msgstr "Export Messages by month (WhatsApp) table from contact center report to CSV"
+
+#: api_app/views/reports_agent_activity_v2.py:561
+#: api_app/views/reports_centro_contacto.py:7910
+msgid "Falta task_id"
+msgstr "Missing task_id"
+
+#: api_app/views/reports_agent_activity_v2.py:583
+#: api_app/views/reports_centro_contacto.py:7932
+msgid "Formato de fecha inválido. Use dd/mm/aaaa."
+msgstr "Invalid date format. Use dd/mm/yyyy."
+
+#: api_app/views/agenda_contacto.py:154
+msgid "Formato inválido. Use HH:MM:SS o HH:MM."
+msgstr "Invalid format. Use HH:MM:SS or HH:MM."
+
+#: api_app/views/agenda_contacto.py:146
+msgid "Formato inválido. Use YYYY-MM-DD."
+msgstr "Invalid format. Use YYYY-MM-DD."
+
+#: api_app/views/reports_agent_activity_v2.py:511
+#: api_app/views/reports_agent_activity_v2.py:516
+#: api_app/views/reports_centro_contacto.py:5419
+#: api_app/views/reports_centro_contacto.py:5423
+#: api_app/views/reports_centro_contacto.py:7990
+#: api_app/views/reports_centro_contacto.py:7992
+msgid "Grupo de agentes inválido."
+msgstr "Invalid agent group."
+
+#: api_app/apps.py:719
+msgid "Heartbeat de presencia del agente (consola web)"
+msgstr "Agent presence heartbeat (web console)"
+
+#: api_app/apps.py:713
+msgid "Hold/Unhold llamada vía ACD (MOH)"
+msgstr "Hold/Unhold call via ACD (MOH)"
+
+#: api_app/views/reports_centro_contacto.py:7964
+msgid "ID campana inválido."
+msgstr "Invalid campaign ID."
+
+#: api_app/views/reports_agent_activity_v2.py:575
+#: api_app/views/reports_centro_contacto.py:7924
+msgid "Indique rango de fechas (desde y hasta)."
+msgstr "Specify date range (from and to)."
+
+#: api_app/apps.py:1040
+msgid "Iniciar transferencia consultativa sobre la llamada propia"
+msgstr "Initiate consultative transfer on own call"
+
+#: api_app/views/reports_centro_contacto.py:7799
+msgid "Interacción no encontrada."
+msgstr "Interaction not found."
+
+#: api_app/views/verloop.py:147
+#: api_app/views/voicebot.py:146
+msgid "Invalid JSON body"
+msgstr "Invalid JSON body"
+
+#: api_app/views/voicebot_agenda.py:290
+msgid "Invalid callback_date/callback_time: the disposition was recorded without scheduling"
+msgstr "Invalid callback_date/callback_time: the disposition was recorded without scheduling"
+
+#: api_app/views/voicebot_agenda.py:262
+msgid "Invalid phone for the contact"
+msgstr "Invalid phone for the contact"
+
+#: api_app/views/verloop.py:157
+#: api_app/views/voicebot.py:156
+#: api_app/views/voicebot_agenda.py:159
+msgid "Invalid request body"
+msgstr "Invalid request body"
+
+#: api_app/views/verloop.py:520
+#: api_app/views/voicebot.py:543
+msgid "Invalid value in request"
+msgstr "Invalid value in request"
+
+#: api_app/views/agenda_contacto.py:112
+#: api_app/views/base_de_contactos.py:291
+msgid "La campaña no tiene base de contactos asociada."
+msgstr "The campaign has no associated contact database."
+
+#: api_app/apps.py:569
+msgid "Listar transferencias de una llamada (reporte centro de contacto)"
+msgstr "List call transfers (contact center report)"
+
+#: api_app/views/reports_centro_contacto.py:7208
+msgid "No autorizado para consultar esta campaña."
+msgstr "Not authorized to view this campaign."
+
+#: api_app/views/reports_centro_contacto.py:7200
+#: api_app/views/reports_centro_contacto.py:7808
+#: api_app/views/reports_centro_contacto.py:7816
+msgid "No autorizado."
+msgstr "Not authorized."
+
+#: api_app/views/supervisor.py:130
+msgid "No tiene permiso sobre el agente indicado"
+msgstr "You do not have permission for the specified agent"
+
+#: api_app/views/supervisor.py:450
+#: api_app/views/supervisor.py:490
+msgid "No tiene permiso sobre la campaña"
+msgstr "You do not have permission for this campaign"
+
+#: api_app/apps.py:646
+msgid "Obtener datos completos de un contacto por campaña"
+msgstr "Get full contact data by campaign"
+
+#: api_app/views/reports_centro_contacto.py:7784
+msgid "Parámetro interaction_id requerido."
+msgstr "Parameter interaction_id is required."
+
+#: api_app/views/agente.py:890
+msgid "Redis no inicializado"
+msgstr "Redis not initialized"
+
+#: api_app/apps.py:1016
+msgid "Reporte de KPIs de actividad de agentes (AgentActivityEventV2)"
+msgstr "Agent activity KPIs report (AgentActivityEventV2)"
+
+#: api_app/views/outbound_route.py:319
+msgid "Se actualizo el orden de las rutas salientes pero no se pudo cargar la configuración telefónica"
+msgstr "Outbound routes order was updated, but telephony configuration could not be loaded"
+
+#: api_app/views/base_de_contactos.py:306
+msgid "Se obtuvo el contacto de forma exitosa"
+msgstr "Contact retrieved successfully"
+
+#: api_app/views/reports_centro_contacto.py:1137
+#: api_app/views/reports_centro_contacto.py:1354
+#: api_app/views/reports_centro_contacto.py:2140
+#: api_app/views/reports_centro_contacto.py:2285
+#: api_app/views/reports_centro_contacto.py:3596
+msgid "Sin campaña"
+msgstr "No campaign"
+
+#: api_app/views/agenda_contacto.py:128
+msgid "Solo se permite agenda global en campañas dialer."
+msgstr "Global agenda is only allowed in dialer campaigns."
+
+#: api_app/views/verloop.py:414
+#: api_app/views/voicebot.py:423
+msgid "Summary appended to existing schedule"
+msgstr "Summary appended to existing schedule"
+
+#: api_app/views/agenda_contacto.py:137
+msgid "Teléfono inválido para el contacto."
+msgstr "Invalid phone number for the contact."
+
+#: api_app/views/voicebot.py:279
+#: api_app/views/voicebot_agenda.py:192
+msgid "The X-OML-Call-ID must be provided either in the request body or as a header"
+msgstr "The X-OML-Call-ID must be provided either in the request body or as a header"
+
+#: api_app/views/voicebot.py:242
+msgid "The X-OML-Campaign-ID must be provided either in the request body or as a header"
+msgstr "The X-OML-Campaign-ID must be provided either in the request body or as a header"
+
+#: api_app/views/voicebot.py:205
+msgid "The X-OML-Contact-ID must be provided either in the request body or as a header"
+msgstr "The X-OML-Contact-ID must be provided either in the request body or as a header"
+
+#: api_app/views/voicebot.py:299
+msgid "The X-OML-Disposition (disposition option ID) must be provided either in the request body or as a header"
+msgstr "The X-OML-Disposition (disposition option ID) must be provided either in the request body or as a header"
+
+#: api_app/views/verloop.py:243
+msgid "The X-Verloop-CampID must be provided either in the request body or as a header"
+msgstr "The X-Verloop-CampID must be provided either in the request body or as a header"
+
+#: api_app/views/verloop.py:300
+msgid "The X-Verloop-Disposition (disposition option ID) must be provided either in the request body or as a header"
+msgstr "The X-Verloop-Disposition (disposition option ID) must be provided either in the request body or as a header"
+
+#: api_app/views/verloop.py:280
+msgid "The X-Verloop-callID must be provided either in the request body or as a header"
+msgstr "The X-Verloop-callID must be provided either in the request body or as a header"
+
+#: api_app/views/verloop.py:206
+msgid "The X-Verloop-customerID must be provided either in the request body or as a header"
+msgstr "The X-Verloop-customerID must be provided either in the request body or as a header"
+
+#: api_app/views/verloop.py:190
+#: api_app/views/voicebot.py:189
+msgid "The call_summary field cannot be \"None\""
+msgstr "The call_summary field cannot be \"None\""
+
+#: api_app/views/verloop.py:262
+#: api_app/views/voicebot.py:261
+msgid "The campaign ID must be a valid positive integer"
+msgstr "The campaign ID must be a valid positive integer"
+
+#: api_app/views/voicebot_agenda.py:240
+msgid "The campaign does not have a contact database"
+msgstr "The campaign does not have a contact database"
+
+#: api_app/views/voicebot_agenda.py:273
+msgid "The campaign does not have a voicebot agent assigned"
+msgstr "The campaign does not have a voicebot agent assigned"
+
+#: api_app/views/voicebot_agenda.py:221
+msgid "The campaign with the provided ID does not exist or is not active"
+msgstr "The campaign with the provided ID does not exist or is not active"
+
+#: api_app/views/voicebot.py:224
+msgid "The contact ID must be a valid positive integer"
+msgstr "The contact ID must be a valid positive integer"
+
+#: api_app/views/voicebot_agenda.py:251
+msgid "The contact does not belong to the campaign database"
+msgstr "The contact does not belong to the campaign database"
+
+#: api_app/views/verloop.py:399
+#: api_app/views/voicebot.py:398
+msgid "The contact does not belong to the campaign database of the specified disposition option"
+msgstr "The contact does not belong to the campaign database of the specified disposition option"
+
+#: api_app/views/verloop.py:339
+#: api_app/views/voicebot.py:338
+#: api_app/views/voicebot_agenda.py:232
+msgid "The contact with the provided ID does not exist"
+msgstr "The contact with the provided ID does not exist"
+
+#: api_app/views/verloop.py:225
+msgid "The customer ID must be a valid positive integer"
+msgstr "The customer ID must be a valid positive integer"
+
+#: api_app/views/verloop.py:322
+#: api_app/views/voicebot.py:321
+msgid "The disposition option ID must be a valid positive integer"
+msgstr "The disposition option ID must be a valid positive integer"
+
+#: api_app/views/verloop.py:358
+#: api_app/views/voicebot.py:357
+msgid "The disposition option with the provided ID does not exist"
+msgstr "The disposition option with the provided ID does not exist"
+
+#: api_app/views/voicebot_agenda.py:263
+msgid "The phone must be one of the contact phone numbers"
+msgstr "The phone must be one of the contact phone numbers"
+
+#: api_app/views/voicebot_agenda.py:204
+msgid "The phone must be provided either in the request body or as a header"
+msgstr "The phone must be provided either in the request body or as a header"
+
+#: api_app/views/verloop.py:380
+#: api_app/views/voicebot.py:379
+msgid "The provided campaign ID does not match the campaign of the specified disposition option"
+msgstr "The provided campaign ID does not match the campaign of the specified disposition option"
+
+#: api_app/views/verloop.py:148
+#: api_app/views/voicebot.py:147
+#: api_app/views/voicebot_agenda.py:160
+msgid "The request body must be valid JSON"
+msgstr "The request body must be valid JSON"
+
+#: api_app/views/voicebot_agenda.py:136
+msgid "The value must be a valid positive integer"
+msgstr "The value must be a valid positive integer"
+
+#: api_app/views/reports_centro_contacto.py:5367
+msgid "Todas las campañas"
+msgstr "All campaigns"
+
+#: api_app/views/reports_centro_contacto.py:5414
+msgid "Todos los grupos de agentes"
+msgstr "All agent groups"
+
+#: api_app/apps.py:1031
+msgid "Transferencia ciega a cualquier agente READY de la propia campaña"
+msgstr "Blind transfer to any READY agent in the same campaign"
+
+#: api_app/apps.py:1028
+msgid "Transferencia ciega a otra campaña (re-encolar)"
+msgstr "Blind transfer to another campaign (re-queue)"
+
+#: api_app/apps.py:1022
+msgid "Transferencia ciega a un agente"
+msgstr "Blind transfer to an agent"
+
+#: api_app/apps.py:1025
+msgid "Transferencia ciega a un endpoint SIP/PJSIP"
+msgstr "Blind transfer to a SIP/PJSIP endpoint"
+
+#: api_app/views/verloop.py:530
+#: api_app/views/voicebot.py:553
+msgid "Type error in request processing"
+msgstr "Type error in request processing"
+
+#: api_app/views/verloop.py:158
+#: api_app/views/voicebot.py:157
+msgid "Unable to parse request body"
+msgstr "Unable to parse request body"
+
+#: api_app/views/verloop.py:545
+#: api_app/views/voicebot.py:568
+#: api_app/views/voicebot_agenda.py:387
+msgid "Unexpected error processing webhook"
+msgstr "Unexpected error processing webhook"
+
+#: api_app/views/agente.py:479
+msgid "Usuario sin perfil de agente"
+msgstr "User without agent profile"
+
+#: api_app/views/agente.py:472
+#, python-format
+msgid "Valor inválido para %(field)s"
+msgstr "Invalid value for %(field)s"
+
+#: api_app/views/agenda_contacto.py:79
+#: api_app/views/agenda_contacto.py:92
+msgid "Valor inválido."
+msgstr "Invalid value."
+
+#: api_app/apps.py:1052
+msgid "Verificación de estado de salud del servicio y Redis"
+msgstr "Service and Redis health check"
+
+#: api_app/apps.py:1061
+msgid "Webhook de agendamiento de contactos desde Voicebot"
+msgstr "Contact scheduling webhook from Voicebot"
+
+#: api_app/apps.py:1055
+msgid "Webhook de integración con Verloop"
+msgstr "Verloop integration webhook"
+
+#: api_app/apps.py:1058
+msgid "Webhook de resultados de llamadas de Voicebot"
+msgstr "Voicebot call results webhook"
+
+#: api_app/views/voicebot.py:277
+#: api_app/views/voicebot_agenda.py:191
+msgid "X-OML-Call-ID is required"
+msgstr "X-OML-Call-ID is required"
+
+#: api_app/views/voicebot.py:375
+msgid "X-OML-Campaign-ID does not match the disposition option campaign"
+msgstr "X-OML-Campaign-ID does not match the disposition option campaign"
+
+#: api_app/views/voicebot.py:240
+msgid "X-OML-Campaign-ID is required"
+msgstr "X-OML-Campaign-ID is required"
+
+#: api_app/views/voicebot.py:259
+msgid "X-OML-Campaign-ID must be a valid positive integer"
+msgstr "X-OML-Campaign-ID must be a valid positive integer"
+
+#: api_app/views/voicebot.py:203
+msgid "X-OML-Contact-ID is required"
+msgstr "X-OML-Contact-ID is required"
+
+#: api_app/views/voicebot.py:222
+msgid "X-OML-Contact-ID must be a valid positive integer"
+msgstr "X-OML-Contact-ID must be a valid positive integer"
+
+#: api_app/views/voicebot.py:297
+msgid "X-OML-Disposition is required"
+msgstr "X-OML-Disposition is required"
+
+#: api_app/views/voicebot.py:319
+msgid "X-OML-Disposition must be a valid positive integer"
+msgstr "X-OML-Disposition must be a valid positive integer"
+
+#: api_app/views/verloop.py:376
+msgid "X-Verloop-CampID does not match the disposition option campaign"
+msgstr "X-Verloop-CampID does not match the disposition option campaign"
+
+#: api_app/views/verloop.py:241
+msgid "X-Verloop-CampID is required"
+msgstr "X-Verloop-CampID is required"
+
+#: api_app/views/verloop.py:260
+msgid "X-Verloop-CampID must be a valid positive integer"
+msgstr "X-Verloop-CampID must be a valid positive integer"
+
+#: api_app/views/verloop.py:298
+msgid "X-Verloop-Disposition is required"
+msgstr "X-Verloop-Disposition is required"
+
+#: api_app/views/verloop.py:320
+msgid "X-Verloop-Disposition must be a valid positive integer"
+msgstr "X-Verloop-Disposition must be a valid positive integer"
+
+#: api_app/views/verloop.py:278
+msgid "X-Verloop-callID is required"
+msgstr "X-Verloop-callID is required"
+
+#: api_app/views/verloop.py:204
+msgid "X-Verloop-customerID is required"
+msgstr "X-Verloop-customerID is required"
+
+#: api_app/views/verloop.py:223
+msgid "X-Verloop-customerID must be a valid positive integer"
+msgstr "X-Verloop-customerID must be a valid positive integer"
+
+#: api_app/views/verloop.py:188
+#: api_app/views/voicebot.py:187
+msgid "call_summary cannot be \"None\""
+msgstr "call_summary cannot be \"None\""
+
+#: api_app/views/voicebot_agenda.py:295
+msgid "callback_valid=false: the disposition was recorded without scheduling"
+msgstr "callback_valid=false: the disposition was recorded without scheduling"
+
+#: api_app/views/reports_centro_contacto.py:7790
+msgid "interaction_id inválido."
+msgstr "Invalid interaction_id."
+
+#: api_app/views/voicebot_agenda.py:203
+msgid "phone is required"
+msgstr "phone is required"
+
+#: api_app/apps.py:755
+msgid "supervision_wombat_dialer_stats"
+msgstr "Wombat dialer supervision statistics"
+
+#: api_app/views/reports_agent_activity_v2.py:567
+#: api_app/views/reports_centro_contacto.py:7916
+msgid "task_id inválido"
+msgstr "Invalid task_id"

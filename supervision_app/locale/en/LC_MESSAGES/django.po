@@ -263,3 +263,101 @@ msgstr "On queue"
 #, python-format
 msgid "%% Abandono"
 msgstr "%% Abandoned"
+
+#: supervision_app/templates/supervision_campanas_dialers.html:75
+#: supervision_app/templates/supervision_campanas_salientes.html:42
+msgid "% Objetivo"
+msgstr "% Target"
+
+#: supervision_app/templates/supervision_dashboard.html:57
+msgid "Actualizado"
+msgstr "Updated"
+
+#: supervision_app/templates/supervision_campanas_dialers.html:74
+msgid "Contactos pendientes"
+msgstr "Pending contacts"
+
+#: supervision_app/templates/supervision_dashboard.html:15
+msgid "Dashboard de campañas"
+msgstr "Campaigns Dashboard"
+
+#: supervision_app/templates/supervision_campanas_dialers.html:62
+msgid "En linea"
+msgstr "Online"
+
+#: supervision_app/apps.py:104
+msgid "Estado Discador del Panel Dialer (JSON)"
+msgstr "Dialer Panel Dialer Status (JSON)"
+
+#: supervision_app/templates/supervision_dashboard.html:19
+msgid "Filtros"
+msgstr "Filters"
+
+#: supervision_app/templates/supervision_dashboard.html:44
+msgid "Hasta"
+msgstr "To"
+
+#: supervision_app/templates/supervision_dashboard.html:112
+msgid "Inicio"
+msgstr "Start"
+
+#: supervision_app/templates/supervision_campanas_dialers.html:65
+msgid "Libres"
+msgstr "Available"
+
+#: supervision_app/templates/supervision_dashboard.html:54
+msgid "Limpiar"
+msgstr "Clear"
+
+#: supervision_app/templates/supervision_dashboard.html:104
+msgid "Listado resumido"
+msgstr "Summary list"
+
+#: supervision_app/templates/supervision_agentes.html:129
+msgid "Llamadas activas de agentes voicebot."
+msgstr "Active voicebot agent calls."
+
+#: supervision_app/apps.py:100
+msgid "Panel Dialer de supervisión"
+msgstr "Supervision Dialer Panel"
+
+#: supervision_app/apps.py:102
+msgid "Panel Dialer por campaña"
+msgstr "Dialer Panel by campaign"
+
+#: supervision_app/apps.py:52
+msgid "Panel General"
+msgstr "General Panel"
+
+#: supervision_app/apps.py:98
+msgid "Panel general de supervisión"
+msgstr "Supervision General Panel"
+
+#: supervision_app/templates/supervision_dashboard.html:77
+msgid "Por estado"
+msgstr "By status"
+
+#: supervision_app/templates/supervision_dashboard.html:90
+msgid "Por tipo"
+msgstr "By type"
+
+#: supervision_app/templates/supervision_contact_center.html:110
+#: supervision_app/templates/supervision_panel_dialer.html:101
+msgid "Seleccione una campaña"
+msgstr "Select a campaign"
+
+#: supervision_app/templates/supervision_dashboard.html:128
+msgid "Sin campañas para los filtros seleccionados."
+msgstr "No campaigns match the selected filters."
+
+#: supervision_app/templates/supervision_dashboard.html:69
+msgid "Total de campañas"
+msgstr "Total campaigns"
+
+#: supervision_app/templates/supervision_dashboard.html:135
+msgid "Total listadas"
+msgstr "Total listed"
+
+#: supervision_app/templates/supervision_agentes.html:128
+msgid "Voicebots"
+msgstr "Voicebots"

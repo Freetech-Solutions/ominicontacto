@@ -421,6 +421,7 @@ REST_FRAMEWORK = {
 LOCALE_PATHS = (
     os.path.join(BASE_DIR, 'api_app/locale'),
     os.path.join(BASE_DIR, 'configuracion_telefonia_app/locale'),
+    os.path.join(BASE_DIR, 'dashboard_camp_app/locale'),
     os.path.join(BASE_DIR, 'email_app/locale'),
     os.path.join(BASE_DIR, 'facebook_meta_app/locale'),
     os.path.join(BASE_DIR, 'instagram_app/locale'),

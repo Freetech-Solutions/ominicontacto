@@ -1,0 +1,77 @@
+# Copyright (C) 2018 Freetech Solutions
+# This file is part of OMniLeads
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: OMniLeads\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-11 13:45-0300\n"
+"PO-Revision-Date: 2026-12-11 13:45-0300\n"
+"Last-Translator: OMniLeads\n"
+"Language-Team: English\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: dashboard_camp_app/templates/dashboard_camp_app/dashboard.html:57
+msgid "Actualizado"
+msgstr "Updated"
+
+#: dashboard_camp_app/apps.py:61
+#: dashboard_camp_app/templates/dashboard_camp_app/dashboard.html:15
+msgid "Dashboard de campañas"
+msgstr "Campaigns Dashboard"
+
+#: dashboard_camp_app/apps.py:32
+msgid "Dashboards"
+msgstr "Dashboards"
+
+#: dashboard_camp_app/templates/dashboard_camp_app/dashboard.html:19
+msgid "Filtros"
+msgstr "Filters"
+
+#: dashboard_camp_app/templates/dashboard_camp_app/dashboard.html:44
+msgid "Hasta"
+msgstr "To"
+
+#: dashboard_camp_app/templates/dashboard_camp_app/dashboard.html:112
+msgid "Inicio"
+msgstr "Start"
+
+#: dashboard_camp_app/templates/dashboard_camp_app/dashboard.html:54
+msgid "Limpiar"
+msgstr "Clear"
+
+#: dashboard_camp_app/templates/dashboard_camp_app/dashboard.html:104
+msgid "Listado resumido"
+msgstr "Summary list"
+
+#: dashboard_camp_app/apps.py:37
+msgid "Panel general"
+msgstr "General panel"
+
+#: dashboard_camp_app/templates/dashboard_camp_app/dashboard.html:77
+msgid "Por estado"
+msgstr "By status"
+
+#: dashboard_camp_app/templates/dashboard_camp_app/dashboard.html:90
+msgid "Por tipo"
+msgstr "By type"
+
+#: dashboard_camp_app/templates/dashboard_camp_app/contact_center.html:41
+msgid "Seleccione una campaña"
+msgstr "Select a campaign"
+
+#: dashboard_camp_app/templates/dashboard_camp_app/dashboard.html:128
+msgid "Sin campañas para los filtros seleccionados."
+msgstr "No campaigns match the selected filters."
+
+#: dashboard_camp_app/templates/dashboard_camp_app/dashboard.html:69
+msgid "Total de campañas"
+msgstr "Total campaigns"
+
+#: dashboard_camp_app/templates/dashboard_camp_app/dashboard.html:135
+msgid "Total listadas"
+msgstr "Total listed"
