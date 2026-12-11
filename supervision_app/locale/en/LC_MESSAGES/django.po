@@ -754,3 +754,7 @@ msgstr "campaign_id must be a valid number"
 #: supervision_app/views.py:1570
 msgid "campaign_id es requerido"
 msgstr "campaign_id is required"
+
+#: supervision_app/templates/supervision_contact_center.html:97
+msgid "Panel general"
+msgstr "General Panel"

@@ -635,3 +635,7 @@ msgstr "Messenger template group detail"
 #: models.py:18
 msgid "Texto"
 msgstr "Text"
+
+#: facebook_meta_app/api/v1/page_configuration.py
+msgid "No puede existir dependencias recursiva entre menus"
+msgstr "Recursive dependencies between menus cannot exist"

@@ -9445,3 +9445,7 @@ msgstr "User disconnected"
 #: ominicontacto_app/templates/usuarios_grupos/grupo_detalle.html:22
 msgid "segundos"
 msgstr "seconds"
+
+#: ominicontacto_app/views_base_de_datos_contacto.py
+msgid "El nombre de la primera columna debe ser telefono"
+msgstr "The name of the first column must be phone"

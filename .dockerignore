@@ -19,6 +19,9 @@ env/
 # Copiarlas rompe el build de webui (pnpm intenta purgar node_modules sin TTY).
 **/node_modules
 
+# Archivos compilados de traducción (se compilan en el build con msgfmt)
+*.mo
+
 # Archivos de configuración de IDEs y linters
 .vscode/
 .idea/

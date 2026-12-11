@@ -935,3 +935,7 @@ msgstr "Image"
 #: whatsapp_app/api/v1/linea_serializers.py:96
 msgid "Configuración incorrecta para el tipo de proveedor. Se requiere app_name, app_id y app_secret"
 msgstr "Invalid configuration for the provider type. app_name, app_id and app_secret are required"
+
+#: whatsapp_app/api/v1/linea_serializers.py
+msgid "No puede existir dependencias recursiva entre menus"
+msgstr "Recursive dependencies between menus cannot exist"

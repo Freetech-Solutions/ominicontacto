@@ -186,6 +186,7 @@ COPY --from=vuebuilder /omnileads_ui/dist/ "${INSTALL_PREFIX}/ominicontacto/omni
 COPY --from=webuibuilder /webui-app/dist/ "$INSTALL_PREFIX/ominicontacto/webui/dist"
 
 RUN set -eux; \
+    find "${INSTALL_PREFIX}/ominicontacto" -path '*/LC_MESSAGES/*.po' -exec sh -c 'for f; do msgfmt -o "${f%.po}.mo" "$f"; done' _ {} +; \
     chmod +x "${INSTALL_PREFIX}/bin/"*; \
     chown -R omnileads:omnileads "${INSTALL_PREFIX}"
 
