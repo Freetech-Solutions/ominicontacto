@@ -66,6 +66,11 @@ CONSTANCE_CONFIG = {
     # Hosts y/o CIDRs internos habilitados como servidores IMAP/SMTP de cuentas de email.
     # Ej: "mail.intranet.local, 10.20.5.0/24, 192.168.1.25"
     'EMAIL_HOST_ALLOWLIST': ('', 'EMAIL_HOST_ALLOWLIST', 'text_field'),
+    'CLICK2CALL_RATE_LIMIT_WINDOW_SECONDS': (
+        10,
+        'Segundos de la ventana de rate-limit de click2call por agente. 0 desactiva el límite.',
+        int,
+    ),
 
     # Addons configs
     'WEBPHONE_CLIENT_ENABLED': (False, 'WEBPHONE_CLIENT_ENABLED', bool),
@@ -104,6 +109,7 @@ CONSTANCE_CONFIG_FIELDSETS = {
         'fields': ('WEBPHONE_CLIENT_ENABLED', 'WEBPHONE_CLIENT_TTL', 'WEBPHONE_VIDEO_DOMAIN',
                    'LIMIT_USERS_ACTIVE', 'LIMIT_USERS_TO',
                    'LIMIT_AGENTS_CONCURRENT_ACTIVE', 'LIMIT_AGENTS_CONCURRENT_NUMBER',
+                   'AGENT_CONCURRENCY_STATE',
                    ),
         'collapse': False
     },
@@ -113,6 +119,7 @@ CONSTANCE_CONFIG_FIELDSETS = {
                    'EXTERNAL_AUTH_TYPE', 'EXTERNAL_AUTH_SERVER', 'EXTERNAL_AUTH_DN',
                    'EXTERNAL_AUTH_ACTIVATION', 'EXTERNAL_AUTH_MS_SIMPLE_AUTH',
                    'SITIO_EXTERNO_ALLOWLIST', 'EMAIL_HOST_ALLOWLIST',
+                   'CLICK2CALL_RATE_LIMIT_WINDOW_SECONDS',
                    ),
         'collapse': True
     },

@@ -18,6 +18,7 @@
 
 from __future__ import unicode_literals
 
+from constance import config as constance_config
 from django.utils.translation import gettext as _
 from django.conf import settings
 import gearman
@@ -112,7 +113,7 @@ class Click2CallOriginator(object):
         Devuelve mensaje de error si se rechaza; si no, None.
         """
         max_per_agent = int(getattr(settings, 'CLICK2CALL_RATE_LIMIT_MAX', 5))
-        window_agent = int(getattr(settings, 'CLICK2CALL_RATE_LIMIT_WINDOW_SECONDS', 10))
+        window_agent = int(constance_config.CLICK2CALL_RATE_LIMIT_WINDOW_SECONDS)
         max_global = int(getattr(settings, 'CLICK2CALL_GLOBAL_RATE_LIMIT_MAX', 200))
         window_global = int(getattr(settings, 'CLICK2CALL_GLOBAL_RATE_LIMIT_WINDOW_SECONDS', 10))
         block_when_oncall = getattr(settings, 'CLICK2CALL_BLOCK_WHEN_ONCALL', True)
